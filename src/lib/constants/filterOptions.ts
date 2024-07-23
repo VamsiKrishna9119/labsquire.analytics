@@ -45,12 +45,12 @@ export const prescribedOrNotOptions = [
 
 export const toxiTestOptions = [
   {
-    label: "Mam 6",
+    label: "6-MAM",
     value: "mam_6",
     paramValue: "test",
   },
   {
-    label: "Aminoclonazepam 7",
+    label: "7-Aminoclonazepam",
     value: "aminoclonazepam_7",
     paramValue: "test",
   },
@@ -375,7 +375,7 @@ export const toxiTestOptions = [
     paramValue: "test",
   },
   {
-    label: "Zolpidem Phenyl 4 Cooh",
+    label: "Zolpidem Phenyl 4-COOH",
     value: "zolpidem_phenyl_4_cooh",
     paramValue: "test",
   },

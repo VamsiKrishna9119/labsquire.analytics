@@ -27,9 +27,7 @@ export const ToxiPatientDetailsColumns = ({
       header: () => <span>PATIENT ID</span>,
       cell: (info: any) => {
         return (
-          <span style={{ textTransform: "capitalize" }}>
-            {info.getValue() ? info.getValue() : "--"}
-          </span>
+          <span>{info.getValue() ? info.getValue()?.toUpperCase() : "--"}</span>
         );
       },
       footer: (props: any) => props.column.id,

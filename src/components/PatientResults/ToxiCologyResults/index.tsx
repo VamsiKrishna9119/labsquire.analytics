@@ -76,7 +76,7 @@ const ToxiCologyResults = () => {
           } else {
             groupedByCategory[key].push({
               result_date: entry.result_date,
-              nodata: true, // Indicates no data for this category
+              nodata: true,
             });
           }
         }
@@ -91,7 +91,6 @@ const ToxiCologyResults = () => {
       const ranges = rangesData.find(
         (item: any) => item.mapped_key === category
       );
-
       resultDates.forEach((date) => {
         const result = groupedByCategory[category].find(
           (item: any) => item.result_date === date
@@ -278,6 +277,7 @@ const ToxiCologyResults = () => {
             pathname={pathname}
             completeData={completeData}
             testAutoCompleteOptions={testAutoCompleteOptions}
+            patientsData={patientsData}
           />
         </div>
         {toxicologyResults?.["resultDates"]?.length &&

@@ -402,6 +402,6 @@ export const formatTeamWiseSalesRepsData = (data: any) => {
 };
 export const capitalizeAndRemoveUnderscore = (text: any) => {
   return text
-    .replace(/_/g, " ")
-    .replace(/\b\w/g, (char: string) => char.toUpperCase());
+    ?.replace(/_/g, " ")
+    ?.replace(/\b\w/g, (char: string) => char.toUpperCase());
 };

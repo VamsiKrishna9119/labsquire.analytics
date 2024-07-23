@@ -13,6 +13,7 @@ import { useEffect, useState } from "react";
 import ToxiCologyResultsTable from "./ResultsTable";
 import ReactDOMServer from "react-dom/server";
 import ToxiCologyResultsTableForPrint from "./ResultsTableForPrint";
+import ExportAllGraphs from "./ExportAllGraphs";
 
 const ToxiResultsFilters = ({
   getPatientToxicologyResult,
@@ -26,11 +27,13 @@ const ToxiResultsFilters = ({
   pathname,
   completeData,
   testAutoCompleteOptions,
+  patientsData,
 }: any) => {
   const [posOrNegValue, setPosOrNegValue] = useState<any>();
   const [consistentOrnot, setConsistentOrnot] = useState<any>();
   const [prescribedOrNot, setPrescribedOrNot] = useState<any>();
   const [selectedTest, setSelectedTest] = useState<any>();
+  const [printDialogOpen, setPrintDialogOpen] = useState<any>(false);
 
   const downloadAsPdf = async () => {
     const downloadRefElement = (
@@ -269,6 +272,20 @@ const ToxiResultsFilters = ({
       >
         Export to pdf
       </Button>
+      <Button
+        onClick={() => setPrintDialogOpen(true)}
+        disabled={Object?.keys(toxicologyResults)?.length > 0 ? false : true}
+        variant="contained"
+        className="exportBtn"
+      >
+        Print Trends
+      </Button>
+      <ExportAllGraphs
+        toxicologyResults={toxicologyResults}
+        printDialogOpen={printDialogOpen}
+        setPrintDialogOpen={setPrintDialogOpen}
+        patientsData={patientsData}
+      />
     </div>
   );
 };

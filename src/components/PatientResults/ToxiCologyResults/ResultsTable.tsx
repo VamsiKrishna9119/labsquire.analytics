@@ -44,7 +44,9 @@ const ToxiCologyResultsTable = ({ toxicologyResults }: any) => {
                 backgroundColor: row?.nodata == true ? "#f0edfe" : "",
               }}
             >
-              {capitalizeAndRemoveUnderscore(row?.category)}
+              {row?.test
+                ? capitalizeAndRemoveUnderscore(row?.test)
+                : capitalizeAndRemoveUnderscore(row?.category)}
             </td>
             <td
               style={{

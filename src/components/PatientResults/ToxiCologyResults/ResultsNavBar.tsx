@@ -17,8 +17,10 @@ const ResultsNavBar = ({
           <Image alt="" src="/card.svg" height={16} width={16} />
           <div className="namesData">
             <label className="label">Patient ID</label>
-            <p className="value" style={{ textTransform: "capitalize" }}>
-              {patientsData?.patient_id ? patientsData?.patient_id : "--"}
+            <p className="value">
+              {patientsData?.patient_id
+                ? patientsData?.patient_id?.toUpperCase()
+                : "--"}
             </p>
           </div>
         </div>
