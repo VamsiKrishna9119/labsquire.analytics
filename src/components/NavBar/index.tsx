@@ -129,7 +129,6 @@ const NavBar: FC<pageProps> = ({ children }) => {
                         })}
                   </>
                 )}
-
                 {adminAccess() ? (
                   <Box
                     className={styles.navList}
@@ -155,35 +154,41 @@ const NavBar: FC<pageProps> = ({ children }) => {
                 ) : (
                   ""
                 )}
-                <Box
-                  className={styles.navList}
-                  sx={{ display: { xs: "none", sm: "block" } }}
-                >
-                  <div
-                    className={styles.profileBlock}
-                    onClick={handleOpenUserMenu}
+                {userType ? (
+                  <Box
+                    className={styles.navList}
+                    sx={{ display: { xs: "none", sm: "block" } }}
                   >
-                    <Avatar
-                      sx={{ bgcolor: "orange" }}
-                      className="navbar-avatar"
+                    <div
+                      className={styles.profileBlock}
+                      onClick={handleOpenUserMenu}
                     >
-                      {userDetails?.username?.slice(0, 1).toUpperCase()}
-                    </Avatar>
-                    <div className={styles.adminCaption}>
-                      <Typography>{userType}</Typography>
-                      <Typography variant="subtitle1">
-                        {userDetails?.first_name ? userDetails?.first_name : ""}{" "}
-                        {userDetails?.last_name ? userDetails?.last_name : ""}
-                        <Image
-                          src="/navbar/drop-down-icon.svg"
-                          alt="drop-down"
-                          width={15}
-                          height={15}
-                        />
-                      </Typography>
+                      <Avatar
+                        sx={{ bgcolor: "orange" }}
+                        className="navbar-avatar"
+                      >
+                        {userDetails?.username?.slice(0, 1).toUpperCase()}
+                      </Avatar>
+                      <div className={styles.adminCaption}>
+                        <Typography>{userType}</Typography>
+                        <Typography variant="subtitle1">
+                          {userDetails?.first_name
+                            ? userDetails?.first_name
+                            : ""}{" "}
+                          {userDetails?.last_name ? userDetails?.last_name : ""}
+                          <Image
+                            src="/navbar/drop-down-icon.svg"
+                            alt="drop-down"
+                            width={15}
+                            height={15}
+                          />
+                        </Typography>
+                      </div>
                     </div>
-                  </div>
-                </Box>
+                  </Box>
+                ) : (
+                  ""
+                )}
               </ul>
             </Grid>
           </Grid>
@@ -281,6 +286,7 @@ const NavBar: FC<pageProps> = ({ children }) => {
           <Menu
             sx={{
               mt: "45px",
+              display: userType ? "" : "none",
               "& .MuiPaper-root": {
                 boxShadow: "none",
                 border: "1px solid  #CECECE",

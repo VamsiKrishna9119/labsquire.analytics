@@ -123,6 +123,7 @@ const ToxiCologyResults = () => {
     prescribed = -searchParams?.prescribed,
     positive = searchParams?.positive,
     physician_id = searchParams?.physician_id,
+    hospital_id = searchParams?.hospital_id,
   }: any) => {
     setLoading(true);
     try {
@@ -149,6 +150,9 @@ const ToxiCologyResults = () => {
       }
       if (positive) {
         queryParams["positive"] = positive;
+      }
+      if (hospital_id) {
+        queryParams["hospital_id"] = hospital_id;
       }
       const response = await getAllToxicologyPatientResultsAPI(queryParams);
       let queryString = prepareURLEncodedParams("", queryParams);

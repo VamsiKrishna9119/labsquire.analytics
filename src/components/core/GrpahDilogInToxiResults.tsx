@@ -23,7 +23,7 @@ const GraphDialogForToxiResults = ({
         graphData.upper_limit = +graphData.upper_limit;
         graphData.cutoff = +graphData.cutoff;
         graphData.lower_limit = +graphData.lower_limit;
-
+        let color = "green";
         let max = graphData.upper_limit;
 
         if (max >= entry.result && graphData.cutoff < entry.result) {
@@ -32,12 +32,16 @@ const GraphDialogForToxiResults = ({
 
           let singleUnit = gap / units;
           entry.result = entry.result / singleUnit + graphData.cutoff;
+          color = "red";
         } else if (max < entry.result) {
           entry.result =
             graphData.cutoff * 2 +
             (graphData.cutoff - graphData.lower_limit) / 2;
+          color = "red";
+        } else if (entry.result < graphData.lower_limit) {
+          color = "red";
         }
-        return [date, entry.result];
+        return { date, result: entry.result, color };
       }
     );
     return resultArrayWithDates;
@@ -73,7 +77,7 @@ const GraphDialogForToxiResults = ({
           dashStyle: "shortdash",
           width: 2,
           label: {
-            text: `Normal (${graphData?.cutoff} ${graphData?.units})`,
+            text: `Cut Off (${graphData?.cutoff} ${graphData?.units})`,
           },
         },
         {
@@ -110,10 +114,13 @@ const GraphDialogForToxiResults = ({
     series: [
       {
         name: capitalizeAndRemoveUnderscore(graphData?.category),
-        data: getGraphValuesDataInnerTable(graphData),
-        marker: {
-          symbol: "triangle",
-        },
+        data: getGraphValuesDataInnerTable(graphData).map((item) => ({
+          y: item.result,
+          color: item.color,
+          marker: {
+            symbol: "triangle",
+          },
+        })),
       },
     ],
     legend: {

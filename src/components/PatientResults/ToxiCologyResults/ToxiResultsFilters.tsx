@@ -146,12 +146,14 @@ const ToxiResultsFilters = ({
     prescribed = searchParams?.prescribed,
     positive = searchParams?.positive,
     physician_id = searchParams?.physician_id,
+    hospital_id = searchParams?.hospital_id,
   }: Partial<{
     test: any;
     consistent: any;
     prescribed: any;
     positive: any;
     physician_id: any;
+    hospital_id: any;
   }>) => {
     const queryParams: any = {
       ...(searchParams?.from_date && {
@@ -174,9 +176,11 @@ const ToxiResultsFilters = ({
     if (positive) {
       queryParams["positive"] = positive;
     }
+    if (hospital_id) {
+      queryParams["hospital_id"] = hospital_id;
+    }
     router.replace(`${pathname}${prepareURLEncodedParams("", queryParams)}`);
     let data: any = { ...completeData };
-    // data = dataFilters({ data, test, consistent, prescribed, positive });
 
     let temp = dataFilters(queryParams, data);
     let filteredData = {
@@ -216,7 +220,7 @@ const ToxiResultsFilters = ({
         alignItems: "center",
         justifyContent: "flex-end",
         gap: "10px",
-        flexWrap:"wrap"
+        flexWrap: "wrap",
       }}
     >
       <AutoCompleteForSearch
@@ -259,7 +263,7 @@ const ToxiResultsFilters = ({
         onClick={() => {
           downloadAsPdf();
         }}
-        disabled={Object?.keys(toxicologyResults)?.length > 0 ? false : true}
+        disabled={toxicologyResults?.tableRows?.length > 0 ? false : true}
         variant="contained"
         className="exportBtn"
       >

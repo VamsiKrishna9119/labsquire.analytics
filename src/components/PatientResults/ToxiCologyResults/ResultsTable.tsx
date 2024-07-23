@@ -25,7 +25,10 @@ const ToxiCologyResultsTable = ({ toxicologyResults }: any) => {
 
           {toxicologyResults?.["resultDates"]?.map(
             (result: any, resultIndex: any) => (
-              <th style={{ minWidth: "100px",maxWidth:"100px" }} key={resultIndex}>
+              <th
+                style={{ minWidth: "100px", maxWidth: "100px" }}
+                key={resultIndex}
+              >
                 {momentWithTimezone(result)}
               </th>
             )
@@ -91,7 +94,7 @@ const ToxiCologyResultsTable = ({ toxicologyResults }: any) => {
                         }}
                       >
                         {row.results[item]?.prescribed == "true" ? (
-                          <Tooltip title="prescribed">
+                          <Tooltip title="Prescribed">
                             <Image
                               src={"/PR.svg"}
                               alt="pr"
@@ -100,7 +103,7 @@ const ToxiCologyResultsTable = ({ toxicologyResults }: any) => {
                             />
                           </Tooltip>
                         ) : (
-                          <Tooltip title="Not prescribed">
+                          <Tooltip title="Not Prescribed">
                             <Image
                               src={"/NP.svg"}
                               alt="np"
@@ -110,7 +113,7 @@ const ToxiCologyResultsTable = ({ toxicologyResults }: any) => {
                           </Tooltip>
                         )}
                         {row.results[item]?.consistent == "true" ? (
-                          <Tooltip title="consistent">
+                          <Tooltip title="Consistant">
                             <Image
                               src={"/CO.svg"}
                               alt="co"
@@ -119,7 +122,7 @@ const ToxiCologyResultsTable = ({ toxicologyResults }: any) => {
                             />
                           </Tooltip>
                         ) : (
-                          <Tooltip title="In consistent">
+                          <Tooltip title="Inconsistant">
                             <Image
                               src={"/IN.svg"}
                               alt="in"

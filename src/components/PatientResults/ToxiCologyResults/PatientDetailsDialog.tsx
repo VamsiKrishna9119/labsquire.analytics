@@ -36,10 +36,13 @@ const ToxiCologyPatientDetailsDialog = ({
       first_name: firstName,
       last_name: lastName,
       date_of_birth: dateOfBirth,
+      physician_id: params?.get("physician_id"),
+      hospital_id: params?.get("hospital_id"),
     };
     if (first_name) {
       queryParams["first_name"] = first_name;
     }
+
     if (last_name) {
       queryParams["last_name"] = last_name;
     }
@@ -67,6 +70,12 @@ const ToxiCologyPatientDetailsDialog = ({
 
   const onChangeDateOfBirth = (date: any) => {
     setDateOfBirth(date);
+  };
+  const closeDialog = () => {
+    setFirstName("");
+    setLastName("");
+    setDateOfBirth("");
+    setGetDetails([]);
   };
 
   return (
@@ -136,29 +145,34 @@ const ToxiCologyPatientDetailsDialog = ({
                   />
                 </div>
               </div>
-              <div className="eachBlocks btnBlock" >
-
-              <Button
-                className={
-                  !(firstName || lastName || dateOfBirth)
-                    ? "btnWithDisabled"
-                    : "bacKBtn"
-                }
-                variant="outlined"
-                disabled={!(firstName || lastName || dateOfBirth)}
-                onClick={() => {
-                  getPatientDetails({
-                    first_name: firstName,
-                    last_name: lastName,
-                    date_of_birth: dateFormat,
-                  });
-                }}
-              >
-                Get Details
-              </Button>
-              <Button className="closeBtn" onClick={() => setPatientsDetailsDialog(false)}>
-                Close
-              </Button>
+              <div className="eachBlocks btnBlock">
+                <Button
+                  className={
+                    !(firstName || lastName || dateOfBirth)
+                      ? "btnWithDisabled"
+                      : "bacKBtn"
+                  }
+                  variant="outlined"
+                  disabled={!(firstName || lastName || dateOfBirth)}
+                  onClick={() => {
+                    getPatientDetails({
+                      first_name: firstName,
+                      last_name: lastName,
+                      date_of_birth: dateFormat,
+                    });
+                  }}
+                >
+                  Get Details
+                </Button>
+                <Button
+                  className="closeBtn"
+                  onClick={() => {
+                    setPatientsDetailsDialog(false);
+                    closeDialog();
+                  }}
+                >
+                  Close
+                </Button>
               </div>
             </div>
           </div>
@@ -176,13 +190,12 @@ const ToxiCologyPatientDetailsDialog = ({
                   columns={ToxiPatientDetailsColumns({
                     router,
                     setPatientsDetailsDialog,
+                    closeDialog,
                   })}
                   loading={false}
                 />
               ) : !loading ? (
-                <div
-                    className="nodata"
-                >
+                <div className="nodata">
                   <Image
                     src="/Search Image.svg"
                     alt=""

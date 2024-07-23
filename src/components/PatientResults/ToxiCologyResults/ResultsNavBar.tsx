@@ -17,7 +17,7 @@ const ResultsNavBar = ({
           <Image alt="" src="/card.svg" height={16} width={16} />
           <div className="namesData">
             <label className="label">Patient ID</label>
-            <p className="value">
+            <p className="value" style={{ textTransform: "capitalize" }}>
               {patientsData?.patient_id ? patientsData?.patient_id : "--"}
             </p>
           </div>
@@ -60,18 +60,15 @@ const ResultsNavBar = ({
             </p>
           </div>
         </div>
-        {searchParams?.physician_id ? (
-          ""
-        ) : (
-          <Button
-            className="changeBtn"
-            size="small"
-            onClick={() => setPatientsDetailsDialog(true)}
-            variant="outlined"
-          >
-            {id ? "Change Patient" : "Search"}
-          </Button>
-        )}
+
+        <Button
+          className="changeBtn"
+          size="small"
+          onClick={() => setPatientsDetailsDialog(true)}
+          variant="outlined"
+        >
+          {id ? "Change Patient" : "Search"}
+        </Button>
       </div>
     </div>
   );

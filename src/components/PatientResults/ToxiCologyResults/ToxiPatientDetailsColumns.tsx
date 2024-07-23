@@ -1,9 +1,11 @@
+import { capitalizeAndRemoveUnderscore } from "@/lib/helpers/apiHelpers";
 import datePipe from "@/lib/Pipes/datePipe";
 import { Button } from "@mui/material";
 
 export const ToxiPatientDetailsColumns = ({
   router,
   setPatientsDetailsDialog,
+  closeDialog,
 }: any) => {
   return [
     {
@@ -24,7 +26,11 @@ export const ToxiPatientDetailsColumns = ({
       id: "patient_id",
       header: () => <span>PATIENT ID</span>,
       cell: (info: any) => {
-        return <span>{info.getValue() ? info.getValue() : "--"}</span>;
+        return (
+          <span style={{ textTransform: "capitalize" }}>
+            {info.getValue() ? info.getValue() : "--"}
+          </span>
+        );
       },
       footer: (props: any) => props.column.id,
       width: "150px",
@@ -72,16 +78,18 @@ export const ToxiPatientDetailsColumns = ({
       id: "actions",
       cell: (info: any) => (
         <span>
-          <Button className="viewBtn"
+          <Button
+            className="viewBtn"
             variant="outlined"
             onClick={() => {
               setPatientsDetailsDialog(false);
               router.replace(
                 `/toxicology-results/${info?.row?.original?.patient_id}`
               );
+              closeDialog();
             }}
           >
-            View Details
+            View Results
           </Button>
         </span>
       ),
