@@ -274,7 +274,7 @@ const ToxiResultsFilters = ({
       </Button>
       <Button
         onClick={() => setPrintDialogOpen(true)}
-        disabled={Object?.keys(toxicologyResults)?.length > 0 ? false : true}
+        disabled={toxicologyResults?.tableRows?.length > 0 ? false : true}
         variant="contained"
         className="exportBtn"
       >

@@ -86,11 +86,15 @@ const ToxiCologyResultsTable = ({ toxicologyResults }: any) => {
                     >
                       {row.results[item]?.result
                         ? row.results[item]?.result
-                        : "-"}
+                        : "--"}
 
                       <div
                         style={{
-                          display: row.results[item]?.result ? "flex" : "none",
+                          display:
+                            row.results[item]?.result == 0 ||
+                            row.results[item]?.result
+                              ? "flex"
+                              : "none",
                           alignItems: "center",
                           gap: "4px",
                         }}
@@ -155,7 +159,7 @@ const ToxiCologyResultsTable = ({ toxicologyResults }: any) => {
           </tr>
         ))}
       </tbody>
-      {graphDialogOpen ? (
+      {graphDialogOpen && graphData?.nodata == false ? (
         <GraphDialogForToxiResults
           graphDialogOpen={graphDialogOpen}
           setGraphDialogOpen={setGraphDialogOpen}

@@ -1,23 +1,19 @@
-import HighchartsReact from "highcharts-react-official";
-import {
-  capitalizeAndRemoveUnderscore,
-  formatMonthYear,
-} from "@/lib/helpers/apiHelpers";
-import { momentWithTimezone } from "@/lib/Pipes/timeFormat";
-import { CommentsDisabledOutlined } from "@mui/icons-material";
-import CloseIcon from "@mui/icons-material/Close";
-import { Button, Dialog, IconButton } from "@mui/material";
-import dayjs from "dayjs";
-import Highcharts from "highcharts";
-import ResultsNavBar from "./ResultsNavBar";
-import Image from "next/image";
+import { capitalizeAndRemoveUnderscore } from "@/lib/helpers/apiHelpers";
 import datePipe from "@/lib/Pipes/datePipe";
+import { momentWithTimezone } from "@/lib/Pipes/timeFormat";
+import { Button, Dialog } from "@mui/material";
+import Highcharts from "highcharts";
+import HighchartsReact from "highcharts-react-official";
+import Image from "next/image";
+import { useState } from "react";
 const ExportAllGraphs = ({
   toxicologyResults,
   printDialogOpen,
   setPrintDialogOpen,
   patientsData,
 }: any) => {
+  const [printRender, setPrintRender] = useState(false);
+
   const getGraphValuesDataInnerTable = (graphData: any) => {
     let results = JSON.parse(JSON.stringify(graphData.results));
     const resultArrayWithDates = Object.entries(results).map(
@@ -27,20 +23,24 @@ const ExportAllGraphs = ({
         graphData.lower_limit = +graphData.lower_limit;
         let max = graphData.upper_limit;
         let color = "green";
-
-        if (max >= entry.result && graphData.cutoff < entry.result) {
-          let units = graphData.cutoff;
-          let gap = max - graphData.cutoff;
-          let singleUnit = gap / units;
-          entry.result = entry.result / singleUnit + graphData.cutoff;
-          color = "red";
-        } else if (max < entry.result) {
-          entry.result =
-            graphData.cutoff * 2 +
-            (graphData.cutoff - graphData.lower_limit) / 2;
-          color = "red";
-        } else if (entry.result < graphData.lower_limit) {
-          color = "red";
+        if (entry.result !== 0) {
+          if (max >= entry.result && graphData.cutoff < entry.result) {
+            let units = graphData.cutoff;
+            let gap = max - graphData.cutoff;
+            let singleUnit = gap / units;
+            entry.result = entry.result / singleUnit + graphData.cutoff;
+            color = "red";
+          } else if (max < entry.result) {
+            entry.result =
+              graphData.cutoff * 2 +
+              (graphData.cutoff - graphData.lower_limit) / 2;
+            color = "red";
+          } else if (entry.result < graphData.lower_limit) {
+            color = "red";
+          }
+        } else {
+          color = "none";
+          entry.result = null;
         }
         return { date, result: entry.result, color };
       }
@@ -100,7 +100,7 @@ const ExportAllGraphs = ({
       series: [
         {
           name: capitalizeAndRemoveUnderscore(graphData?.category),
-          data: getGraphValuesDataInnerTable(graphData).map((item) => ({
+          data: getGraphValuesDataInnerTable(graphData)?.map((item) => ({
             y: item.result,
             color: item.color,
             marker: {
@@ -141,22 +141,38 @@ const ExportAllGraphs = ({
   return (
     <Dialog open={printDialogOpen} fullScreen>
       <>
-        <div
-          style={{
-            display: "flex",
-            flexDirection: "row",
-            alignItems: "center",
-            justifyContent: "flex-end",
-            gap: "0.5rem",
-          }}
-        >
-          <Button onClick={() => window.print()} variant="contained">
-            print
-          </Button>
-          <Button onClick={() => setPrintDialogOpen(false)} variant="outlined">
-            close
-          </Button>
-        </div>
+        {printRender == false ? (
+          <div
+            style={{
+              display: "flex",
+              flexDirection: "row",
+              alignItems: "center",
+              justifyContent: "flex-end",
+              gap: "0.5rem",
+            }}
+          >
+            <Button
+              onClick={() => {
+                setPrintRender(true);
+                setTimeout(() => {
+                  setPrintRender(false);
+                  window.print();
+                }, 100);
+              }}
+              variant="contained"
+            >
+              print
+            </Button>
+            <Button
+              onClick={() => setPrintDialogOpen(false)}
+              variant="outlined"
+            >
+              close
+            </Button>
+          </div>
+        ) : (
+          ""
+        )}
         <div id="toxicologyResults" className="patientResultstsDashboard">
           <div className="subNavBar">
             <div style={{ display: "flex" }}>
@@ -170,7 +186,7 @@ const ExportAllGraphs = ({
                       style={{ textTransform: "capitalize" }}
                     >
                       {patientsData?.patient_id
-                        ? patientsData?.patient_id
+                        ? patientsData?.patient_id.toUpperCase()
                         : "--"}
                     </p>
                   </div>
@@ -229,14 +245,16 @@ const ExportAllGraphs = ({
             </div>
           </div>
           {toxicologyResults?.tableRows?.map((item: any, index: number) => {
-            return (
-              <div className="hightChartsGraph lineGraph" key={index}>
-                <HighchartsReact
-                  highcharts={Highcharts}
-                  options={getGraphOptions(item)}
-                />
-              </div>
-            );
+            if (item?.nodata == false) {
+              return (
+                <div className="hightChartsGraph lineGraph" key={index}>
+                  <HighchartsReact
+                    highcharts={Highcharts}
+                    options={getGraphOptions(item)}
+                  />
+                </div>
+              );
+            }
           })}
         </div>
       </>

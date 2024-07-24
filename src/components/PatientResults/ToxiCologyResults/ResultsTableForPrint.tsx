@@ -79,11 +79,15 @@ const ToxiCologyResultsTableForPrint = ({ toxicologyResults }: any) => {
                     >
                       {row.results[item]?.result
                         ? row.results[item]?.result
-                        : "-"}
+                        : "--"}
 
                       <div
                         style={{
-                          display: row.results[item]?.result ? "flex" : "none",
+                          display:
+                            row.results[item]?.result == 0 ||
+                            row.results[item]?.result
+                              ? "flex"
+                              : "none",
                           alignItems: "center",
                           gap: "4px",
                         }}

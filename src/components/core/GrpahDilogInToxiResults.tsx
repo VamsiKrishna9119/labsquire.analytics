@@ -25,21 +25,25 @@ const GraphDialogForToxiResults = ({
         graphData.lower_limit = +graphData.lower_limit;
         let color = "green";
         let max = graphData.upper_limit;
+        if (entry.result !== 0) {
+          if (max >= entry.result && graphData.cutoff < entry.result) {
+            let units = graphData.cutoff;
+            let gap = max - graphData.cutoff;
 
-        if (max >= entry.result && graphData.cutoff < entry.result) {
-          let units = graphData.cutoff;
-          let gap = max - graphData.cutoff;
-
-          let singleUnit = gap / units;
-          entry.result = entry.result / singleUnit + graphData.cutoff;
-          color = "red";
-        } else if (max < entry.result) {
-          entry.result =
-            graphData.cutoff * 2 +
-            (graphData.cutoff - graphData.lower_limit) / 2;
-          color = "red";
-        } else if (entry.result < graphData.lower_limit) {
-          color = "red";
+            let singleUnit = gap / units;
+            entry.result = entry.result / singleUnit + graphData.cutoff;
+            color = "red";
+          } else if (max < entry.result) {
+            entry.result =
+              graphData.cutoff * 2 +
+              (graphData.cutoff - graphData.lower_limit) / 2;
+            color = "red";
+          } else if (entry.result < graphData.lower_limit) {
+            color = "red";
+          }
+        } else {
+          color = "none";
+          entry.result = null;
         }
         return { date, result: entry.result, color };
       }
