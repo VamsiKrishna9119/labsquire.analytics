@@ -45,7 +45,7 @@ const ToxiCologyResultsTable = ({ toxicologyResults }: any) => {
               }}
             >
               {row?.test
-                ? capitalizeAndRemoveUnderscore(row?.test)
+                ? row?.display_name
                 : capitalizeAndRemoveUnderscore(row?.category)}
             </td>
             <td
