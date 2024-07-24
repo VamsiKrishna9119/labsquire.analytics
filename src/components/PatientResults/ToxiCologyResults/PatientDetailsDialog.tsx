@@ -19,7 +19,7 @@ const ToxiCologyPatientDetailsDialog = ({
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
-  const [dateOfBirth, setDateOfBirth] = useState<any>("");
+  const [dateOfBirth, setDateOfBirth] = useState<any>();
   let dateFormat = datePipe(dateOfBirth, "YYYY-MM-DD");
   const [loading, setLoading] = useState(false);
   const [getDetails, setGetDetails] = useState<any[]>([]);
@@ -35,7 +35,6 @@ const ToxiCologyPatientDetailsDialog = ({
     let queryParams: any = {
       first_name: firstName,
       last_name: lastName,
-      date_of_birth: dateOfBirth,
       physician_id: params?.get("physician_id"),
       hospital_id: params?.get("hospital_id"),
     };
@@ -47,7 +46,7 @@ const ToxiCologyPatientDetailsDialog = ({
       queryParams["last_name"] = last_name;
     }
     if (date_of_birth) {
-      queryParams["date_of_birth"] = date_of_birth;
+      queryParams["dob"] = dateFormat;
     }
     let queryString = prepareURLEncodedParams("", queryParams);
 
@@ -130,15 +129,18 @@ const ToxiCologyPatientDetailsDialog = ({
                   />
                 </div>
               </div>
+
               <div className="eachBlocks b-right">
-                <Image alt="" src="/calendar.svg" height={14} width={14} />
+                <Image alt="" src="/calendar.svg" height={20} width={20} />
                 <div className="namesData patientLabel">
                   <label className="label">Date of Birth</label>
                   <DatePicker
-                    className="inputItemDate"
                     placeholder="Select Date of Birth"
                     format="MM/dd/yyyy"
                     value={dateOfBirth ? new Date(dateOfBirth) : null}
+                    disabledDate={(date: any) => {
+                      return date.getTime() >= new Date().getTime();
+                    }}
                     onChange={(newValue) => {
                       onChangeDateOfBirth(newValue);
                     }}
