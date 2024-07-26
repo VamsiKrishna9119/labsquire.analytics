@@ -115,7 +115,9 @@ const NavBar: FC<pageProps> = ({ children }) => {
                               onClick={() => router.push(`/${item?.link}`)}
                               className={`text-white font-normal capitalize cursor-pointer hover:text-[#DD5050] leading-5 focus:text-white text-md hover:no-underline focus:no-underline text-sm ${
                                 styles[
-                                  pathname?.includes(`/${item?.link}`)
+                                  pathname?.includes(`/${item?.link}`) ||
+                                  (item.title == "Upload" &&
+                                    pathname?.includes("/upload-file"))
                                     ? "activePagename"
                                     : "active"
                                 ]
@@ -268,7 +270,7 @@ const NavBar: FC<pageProps> = ({ children }) => {
               2.Toxicology Results
             </MenuItem>
 
-            {/* {!pathname?.includes("billing") ? (
+            {!pathname?.includes("billing") ? (
               <MenuItem
                 className={styles.dropDownMenu}
                 onClick={() => {
@@ -280,7 +282,7 @@ const NavBar: FC<pageProps> = ({ children }) => {
               </MenuItem>
             ) : (
               ""
-            )} */}
+            )}
           </Menu>
 
           <Menu
