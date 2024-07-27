@@ -1,5 +1,5 @@
 import { addSerial } from "@/lib/Pipes/addSerial";
-import { sortAndGetData, sortData } from "@/lib/Pipes/sortAndGetData";
+import { sortAndGetData } from "@/lib/Pipes/sortAndGetData";
 import {
   changeDateToUTC,
   getUniqueMonths,
@@ -20,6 +20,7 @@ import {
   useSearchParams,
 } from "next/navigation";
 import { useEffect, useState } from "react";
+import { useSelector } from "react-redux";
 import SingleCaseTypeFacilitiesTable from "./SingleCaseTypeFacilityDetails";
 import SingleCaseTypeFilters from "./SingleCaseTypeFilters";
 
@@ -29,6 +30,7 @@ const SingleCaseTypeDetails = () => {
   const { id } = useParams();
   const params = useSearchParams();
   const [loading, setLoading] = useState<boolean>(false);
+
   const [searchParams, setSearchParams] = useState(
     Object.fromEntries(new URLSearchParams(Array.from(params.entries())))
   );
@@ -78,6 +80,7 @@ const SingleCaseTypeDetails = () => {
     if (sales_rep) {
       queryParams["sales_rep"] = sales_rep;
     }
+
     try {
       await getSingleCaseTypeDetails(queryParams);
       setTargetRowData({});

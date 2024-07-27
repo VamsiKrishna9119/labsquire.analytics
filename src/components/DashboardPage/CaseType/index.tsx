@@ -16,7 +16,12 @@ import { Backdrop, Tab, Tabs } from "@mui/material";
 import Highcharts from "highcharts";
 import HighchartsReact from "highcharts-react-official";
 import Image from "next/image";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import {
+  useParams,
+  usePathname,
+  useRouter,
+  useSearchParams,
+} from "next/navigation";
 import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import {
@@ -41,6 +46,7 @@ const CaseTypes = ({
   const params = useSearchParams();
   const router = useRouter();
   const pathName = usePathname();
+  const { id } = useParams();
   const [selectedDates, setSelectedDates] = useState<any>([]);
   const userType = useSelector(
     (state: any) => state.auth.user?.user_details?.user_type
@@ -138,7 +144,7 @@ const CaseTypes = ({
     },
     plotOptions: {
       pie: {
-        innerSize: "60%", // Make it a donut chart by setting innerSize
+        innerSize: "60%",
         allowPointSelect: true,
         cursor: "pointer",
         dataLabels: {
@@ -158,11 +164,11 @@ const CaseTypes = ({
 
   const renderTableColoumnsByConditions = () => {
     if (pathName.includes("facilities")) {
-      return VolumecolumnsForFacilities(searchParams, router);
+      return VolumecolumnsForFacilities(searchParams, router, id);
     } else {
       return dayWiseTargetsEnable
-        ? VolumecolumnsWithDayWiseTargets(searchParams, router)
-        : VolumecolumnsTargets(searchParams, router);
+        ? VolumecolumnsWithDayWiseTargets(searchParams, router, id)
+        : VolumecolumnsTargets(searchParams, router, id);
     }
   };
 

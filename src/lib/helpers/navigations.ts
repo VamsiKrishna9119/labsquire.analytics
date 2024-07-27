@@ -50,6 +50,9 @@ export const gotoSingleCaseTypeDetails = (
   if (searchParams?.["to_date"]) {
     queryParams["to_date"] = searchParams["to_date"] || defaulttoDate;
   }
+  if (searchParams?.sales_rep) {
+    queryParams["sales_rep"] = searchParams["sales_rep"];
+  }
   if (id) {
     queryParams["case_type_id"] = id;
   }

@@ -5,7 +5,8 @@ import { gotoSingleCaseTypeDetails } from "@/lib/helpers/navigations";
 
 export const VolumecolumnsWithDayWiseTargets = (
   searchParams: any,
-  router: any
+  router: any,
+  id: any
 ) => {
   return [
     {
@@ -13,6 +14,9 @@ export const VolumecolumnsWithDayWiseTargets = (
       id: "case_type_name",
       header: () => <span className={styles.tableHeading}>CASE TYPE</span>,
       cell: (info: any, index: number) => {
+        let sales_rep_id = id;
+        let queryParams = { ...searchParams };
+        queryParams["sales_rep"] = sales_rep_id;
         return (
           <span
             className={styles.caseTypeRow}
@@ -20,7 +24,7 @@ export const VolumecolumnsWithDayWiseTargets = (
             onClick={() =>
               gotoSingleCaseTypeDetails(
                 info.row.original.case_type_id,
-                searchParams,
+                queryParams,
                 router
               )
             }
@@ -82,13 +86,20 @@ export const VolumecolumnsWithDayWiseTargets = (
   ];
 };
 
-export const VolumecolumnsTargets = (searchParams: any, router: any) => {
+export const VolumecolumnsTargets = (
+  searchParams: any,
+  router: any,
+  id: any
+) => {
   return [
     {
       accessorFn: (row: any) => row.case_type_name,
       id: "case_type_name",
       header: () => <span className={styles.tableHeading}>CASE TYPE</span>,
       cell: (info: any, index: number) => {
+        let sales_rep_id = id;
+        let queryParams = { ...searchParams };
+        queryParams["sales_rep"] = sales_rep_id;
         return (
           <span
             className={styles.caseTypeRow}
@@ -96,7 +107,7 @@ export const VolumecolumnsTargets = (searchParams: any, router: any) => {
             onClick={() =>
               gotoSingleCaseTypeDetails(
                 info.row.original.case_type_id,
-                searchParams,
+                queryParams,
                 router
               )
             }
@@ -144,13 +155,20 @@ export const VolumecolumnsTargets = (searchParams: any, router: any) => {
   ];
 };
 
-export const VolumecolumnsForFacilities = (searchParams: any, router: any) => {
+export const VolumecolumnsForFacilities = (
+  searchParams: any,
+  router: any,
+  id: any
+) => {
   return [
     {
       accessorFn: (row: any) => row.case_type_name,
       id: "case_type_name",
       header: () => <span className={styles.tableHeading}>CASE TYPE</span>,
       cell: (info: any, index: number) => {
+        let sales_rep_id = id;
+        let queryParams = { ...searchParams };
+        queryParams[""] = sales_rep_id;
         return (
           <span
             className={styles.caseTypeRow}

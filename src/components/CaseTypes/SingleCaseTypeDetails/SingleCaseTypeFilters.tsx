@@ -13,6 +13,7 @@ import Grid from "@mui/material/Grid";
 import InputAdornment from "@mui/material/InputAdornment";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { ChangeEvent, useEffect, useState } from "react";
+import { useSelector } from "react-redux";
 
 const SingleCaseTypeFilters = ({
   onUpdateData,
@@ -31,6 +32,9 @@ const SingleCaseTypeFilters = ({
   targetsRowData,
 }: any) => {
   const params = useSearchParams();
+  const userDetails = useSelector(
+    (state: any) => state.auth.user?.user_details
+  );
   const [status, setStatus] = useState("all");
   const [search, setSearch] = useState("");
   const router: any = useRouter();
@@ -94,14 +98,18 @@ const SingleCaseTypeFilters = ({
                 }}
               />
             </li>
-            <li className="eachFilterLists">
-              <SalesRepsAutoComplete
-                selectedSalesRepValue={selectedSalesRepValue}
-                setSelectedSalesRepValue={setSelectedSalesRepValue}
-                queryParams={searchParams}
-                queryPreparations={queryPreparations}
-              />
-            </li>
+            {userDetails?.user_type == "MARKETER" ? (
+              ""
+            ) : (
+              <li className="eachFilterLists">
+                <SalesRepsAutoComplete
+                  selectedSalesRepValue={selectedSalesRepValue}
+                  setSelectedSalesRepValue={setSelectedSalesRepValue}
+                  queryParams={searchParams}
+                  queryPreparations={queryPreparations}
+                />
+              </li>
+            )}
             <li className="eachFilterLists">
               <ExportButton
                 onClick={() => {

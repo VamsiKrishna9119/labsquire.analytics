@@ -3,7 +3,6 @@ import HighchartsReact from "highcharts-react-official";
 import { useSearchParams } from "next/navigation";
 
 const AreaGraphForBillingAndRevenue = ({ data, graphColor, tabValue }: any) => {
-  console.log(data, "afskdfkdsa");
   const params = useSearchParams();
   let billedSeries = [
     {
