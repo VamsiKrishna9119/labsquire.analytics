@@ -1,7 +1,10 @@
 import LoadingComponent from "@/components/core/LoadingComponent";
 import { addSerial } from "@/lib/Pipes/addSerial";
 import { prepareURLEncodedParams } from "@/lib/prepareUrlEncodedParams";
-import { getAllToxocologyPatientDetailsAPI } from "@/services/patientResults/getAllPatientResultsAPIs";
+import {
+  getAllPatientDetailsAPI,
+  getAllToxocologyPatientDetailsAPI,
+} from "@/services/patientResults/getAllPatientResultsAPIs";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import PatientDetails from "../PatientDetails";
@@ -26,6 +29,16 @@ const ToxiCologyPatientDetailsDialog = ({
   const [firstName, setFirstName] = useState<any>("");
   const [lastName, setLastName] = useState<any>("");
 
+  const getApiByPathname = (queryParams: any) => {
+    let response;
+    if (pathname?.includes("patient-results")) {
+      response = getAllPatientDetailsAPI(queryParams);
+    } else {
+      response = getAllToxocologyPatientDetailsAPI(queryParams);
+    }
+    return response;
+  };
+
   const getPatientDetails = async ({
     first_name,
     last_name,
@@ -46,12 +59,16 @@ const ToxiCologyPatientDetailsDialog = ({
       queryParams["last_name"] = last_name;
     }
     if (date_of_birth) {
-      queryParams["dob"] = dateFormat;
+      if (pathname?.includes("patient-results")) {
+        queryParams["date_of_birth"] = dateFormat;
+      } else {
+        queryParams["dob"] = dateFormat;
+      }
     }
     let queryString = prepareURLEncodedParams("", queryParams);
 
     try {
-      const response = await getAllToxocologyPatientDetailsAPI(queryParams);
+      const response = await getApiByPathname(queryParams);
       if (response.status == 200 || response.status == 201) {
         const modifieData = addSerial(
           response?.data,
@@ -193,6 +210,7 @@ const ToxiCologyPatientDetailsDialog = ({
                     router,
                     setPatientsDetailsDialog,
                     closeDialog,
+                    pathname,
                   })}
                   loading={false}
                 />

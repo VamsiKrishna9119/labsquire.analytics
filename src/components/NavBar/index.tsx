@@ -57,7 +57,10 @@ const NavBar: FC<pageProps> = ({ children }) => {
   };
 
   const getClassNames = () => {
-    if (pathname.includes("/toxicology-results")) {
+    if (
+      pathname.includes("/toxicology-results") ||
+      pathname.includes("/patient-results")
+    ) {
       return `${styles.primaryNavbar} ${styles.toxicologyHeader}`;
     } else {
       return `${styles.primaryNavbar}`;

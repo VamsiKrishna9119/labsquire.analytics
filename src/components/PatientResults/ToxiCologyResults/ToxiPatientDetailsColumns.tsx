@@ -6,6 +6,7 @@ export const ToxiPatientDetailsColumns = ({
   router,
   setPatientsDetailsDialog,
   closeDialog,
+  pathname,
 }: any) => {
   return [
     {
@@ -81,9 +82,14 @@ export const ToxiPatientDetailsColumns = ({
             variant="outlined"
             onClick={() => {
               setPatientsDetailsDialog(false);
-              router.replace(
-                `/toxicology-results/${info?.row?.original?.patient_id}`
-              );
+              if (pathname?.includes("toxicology-results")) {
+                router.replace(
+                  `/toxicology-results/${info?.row?.original?.patient_id}`
+                );
+              } else {
+                router.replace(`/patient-results/${info?.row?.original?._id}`);
+              }
+
               closeDialog();
             }}
           >

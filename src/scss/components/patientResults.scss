@@ -172,9 +172,13 @@
     margin-top: 1.5rem;
 
     .tableHeading {
-      color: #273480;
-      font-size: 1.2rem;
+      color: #1b2459;
+      font-size: 0.9rem;
       margin: 0;
+      line-height: 100% !important;
+      font-weight: 500;
+      font-family: $font-poppins;
+      margin-bottom: 0.3rem;
     }
 
     .allPatientResultTable {
@@ -285,6 +289,7 @@
   border-radius: 4px;
   margin-right: 1rem;
   box-shadow: none;
+  font-family: $font-poppins;
 
   &:hover {
     background-color: #273480;

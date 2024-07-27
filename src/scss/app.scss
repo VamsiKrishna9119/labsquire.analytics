@@ -5,7 +5,29 @@ ul {
   padding: 0 !important;
   list-style: none;
 }
+* {
+  /* width */
+  &::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
 
+  /* Track */
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  /* Handle */
+  &::-webkit-scrollbar-thumb {
+    background: #888;
+    border-radius: 10px;
+  }
+
+  /* Handle on hover */
+  &::-webkit-scrollbar-thumb:hover {
+    background: #555;
+  }
+}
 #salesRepresentativesPage {
   border-radius: 15px;
   overflow: hidden;
@@ -185,28 +207,6 @@ table {
   max-height: calc(100vh - 174px);
   overflow-y: auto;
   position: relative;
-
-  /* width */
-  &::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
-  }
-
-  /* Track */
-  &::-webkit-scrollbar-track {
-    background: transparent;
-  }
-
-  /* Handle */
-  &::-webkit-scrollbar-thumb {
-    background: #888;
-    border-radius: 10px;
-  }
-
-  /* Handle on hover */
-  &::-webkit-scrollbar-thumb:hover {
-    background: #555;
-  }
 
   table {
     // width: 100%;
