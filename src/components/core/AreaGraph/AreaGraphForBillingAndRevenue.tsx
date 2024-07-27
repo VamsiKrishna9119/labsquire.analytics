@@ -1,7 +1,10 @@
 import Highcharts from "highcharts";
 import HighchartsReact from "highcharts-react-official";
+import { useSearchParams } from "next/navigation";
 
 const AreaGraphForBillingAndRevenue = ({ data, graphColor, tabValue }: any) => {
+  console.log(data, "afskdfkdsa");
+  const params = useSearchParams();
   let billedSeries = [
     {
       name: "Cases",
@@ -43,8 +46,8 @@ const AreaGraphForBillingAndRevenue = ({ data, graphColor, tabValue }: any) => {
 
   let options = {
     chart: {
-      height: 50,
-      width: 100,
+      height: 40,
+      width: 70,
       type: "area",
       animation: {
         duration: 1000,
@@ -136,7 +139,7 @@ const AreaGraphForBillingAndRevenue = ({ data, graphColor, tabValue }: any) => {
       },
     },
 
-    series: tabValue == "billed" ? billedSeries : revenueSeries,
+    series: params?.get("tab") == "billed" ? billedSeries : revenueSeries,
   };
 
   return (

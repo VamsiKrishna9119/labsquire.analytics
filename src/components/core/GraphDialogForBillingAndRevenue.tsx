@@ -102,10 +102,8 @@ const GraphDialogForBillingAndReveune = ({
         this: Highcharts.TooltipFormatterContextObject | any
       ): string {
         let month = this.point.category;
-        let totalCases =
-          this.series.chart.series[1].data[this.point.index].y.toLocaleString();
-        let totalTargets =
-          this.series.chart.series[0].data[this.point.index].y.toLocaleString();
+        let totalCases = this.series.chart.series[1].data[this.point.index].y;
+        let totalTargets = this.series.chart.series[0].data[this.point.index].y;
         let pointColor = this.point.color;
 
         if (tabValue == "revenue")
@@ -124,7 +122,7 @@ const GraphDialogForBillingAndReveune = ({
             month +
             "<br>" +
             "Cases: <b>" +
-            totalTargets +
+            totalTargets.toLocaleString() +
             "</b><br>" +
             "Billed: <b>" +
             formatMoney(totalCases) +

@@ -257,6 +257,7 @@ const InsuranceWiseDetails = ({ searchParams }: any) => {
               graphValuesData={graphValuesData}
               graphColor={graphColor}
               tabValue={searchParams?.tab}
+              label={"insurance_name"}
             />
           </div>
         </div>

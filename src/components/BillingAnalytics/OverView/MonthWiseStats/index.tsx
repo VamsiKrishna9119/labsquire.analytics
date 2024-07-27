@@ -183,7 +183,7 @@ const MonthWiseCaseTypesStats = ({ searchParams, pathName }: any) => {
   }, [searchParams]);
 
   return (
-    <div id="billingMothWiseCaseTypeData" >
+    <div id="billingMothWiseCaseTypeData">
       <div style={{ position: "relative" }}>
         <div className="eachDataCard">
           <div className="cardHeader">
@@ -273,11 +273,10 @@ const MonthWiseCaseTypesStats = ({ searchParams, pathName }: any) => {
               graphValuesData={graphValuesData}
               graphColor={graphColor}
               tabValue={searchParams?.tab}
+              label={"case_type_name"}
             />
           </div>
         </div>
-
-
       </div>
     </div>
   );
