@@ -273,7 +273,7 @@ const NavBar: FC<pageProps> = ({ children }) => {
               2.Toxicology Results
             </MenuItem>
 
-            {!pathname?.includes("billing") ? (
+            {/* {!pathname?.includes("billing") ? (
               <MenuItem
                 className={styles.dropDownMenu}
                 onClick={() => {
@@ -285,7 +285,7 @@ const NavBar: FC<pageProps> = ({ children }) => {
               </MenuItem>
             ) : (
               ""
-            )}
+            )} */}
           </Menu>
 
           <Menu
