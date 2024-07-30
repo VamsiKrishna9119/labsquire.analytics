@@ -17,9 +17,12 @@ export const getAllPatientResultsAPI = async (params: any) => {
   }
 };
 
-export const getSinglePatientResultAPI = async (id: any) => {
+export const getSinglePatientResultAPI = async (params: any) => {
   try {
-    const { success, data } = await $LabsquireFetch.get(`/patients/${id}`);
+    const { success, data } = await $globalFetch.get(
+      `/patient-results/details`,
+      params
+    );
     if (!success) {
       return handleAPIErrorResponse(data);
     }
@@ -33,21 +36,6 @@ export const getAllPatientNamesAPI = async (params: any) => {
   try {
     const { success, data } = await $globalFetch.get(
       "/patient-results/tests",
-      params
-    );
-    if (!success) {
-      return handleAPIErrorResponse(data);
-    }
-    return data;
-  } catch (err) {
-    throw err;
-  }
-};
-
-export const getAllPatientDetailsAPI = async (params: any) => {
-  try {
-    const { success, data } = await $LabsquireFetch.get(
-      "/patients-list",
       params
     );
     if (!success) {
@@ -89,7 +77,21 @@ export const getAllToxicologyPatientRangesAPI = async (params: any) => {
   }
 };
 
-export const getAllToxocologyPatientDetailsAPI = async (params: any) => {
+export const getAllPatientDetailsAPI = async (params: any) => {
+  try {
+    const { success, data } = await $globalFetch.get(
+      "/patient-results/details",
+      params
+    );
+    if (!success) {
+      return handleAPIErrorResponse(data);
+    }
+    return data;
+  } catch (err) {
+    throw err;
+  }
+};
+export const getAllPatientDetailsOfToxiAPI = async (params: any) => {
   try {
     const { success, data } = await $globalFetch.get(
       "/toxicology-results/patient-details",

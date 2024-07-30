@@ -65,8 +65,8 @@ const BloodResultsTable = ({
             <tr key={testIndex}>
               <td>{test.result_name ? test.result_name : "--"}</td>
               <td>
-                {test.reference_range + " " + test.units
-                  ? test.reference_range + " " + test.units
+                {test.reference_range
+                  ? test.reference_range + " " + test.units || ""
                   : "--"}
               </td>
               {patientResultsData[title].map(

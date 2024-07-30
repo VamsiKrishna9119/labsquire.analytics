@@ -255,18 +255,18 @@ const NavBar: FC<pageProps> = ({ children }) => {
               className={styles.dropDownMenu}
               id="admin-settings-menu-items"
               onClick={() => {
-                window.open("/patient-results", "_blank");
+                window.open("/patient-results/blood-results", "_blank");
                 handleCloseAdminMenu();
               }}
             >
-              1. Patient Results
+              1. Blood Results
             </MenuItem>
 
             <MenuItem
               className={styles.dropDownMenu}
               id="admin-settings-menu-items"
               onClick={() => {
-                window.open("/toxicology-results", "_blank");
+                window.open("/patient-results/toxicology-results", "_blank");
                 handleCloseAdminMenu();
               }}
             >

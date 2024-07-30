@@ -84,10 +84,12 @@ export const ToxiPatientDetailsColumns = ({
               setPatientsDetailsDialog(false);
               if (pathname?.includes("toxicology-results")) {
                 router.replace(
-                  `/toxicology-results/${info?.row?.original?.patient_id}`
+                  `/patient-results/toxicology-results/${info?.row?.original?.patient_id}`
                 );
               } else {
-                router.replace(`/patient-results/${info?.row?.original?._id}`);
+                router.replace(
+                  `/patient-results/blood-results/${info?.row?.original?.patient_id}`
+                );
               }
 
               closeDialog();

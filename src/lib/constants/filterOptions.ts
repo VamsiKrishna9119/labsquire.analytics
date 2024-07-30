@@ -43,6 +43,11 @@ export const prescribedOrNotOptions = [
   },
 ];
 
+export const patientResultsOptions = [
+  { title: "Toxicology", value: "toxicology-results" },
+  { title: "Blood", value: "patient-results" },
+];
+
 export const toxiTestOptions = [
   {
     label: "6-MAM",

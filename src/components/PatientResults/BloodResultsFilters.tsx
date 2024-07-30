@@ -6,8 +6,8 @@ import { useState } from "react";
 
 const BloodResultsFilters = ({
   sortedPatientNames,
-  selectedPatient,
-  setSelectedPatient,
+  selectedPatientTest,
+  setSelectedPatientTest,
   patientDetails,
   getPatientResults,
   patientResultsData,
@@ -24,14 +24,9 @@ const BloodResultsFilters = ({
   };
 
   const downloadAsPdf = async () => {
-    const downloadRefElement = "C";
-    //   <PatientResultsExport
-    //     patientResultsData={patientResultsData}
-    //     handleGraphClick={handleGraphClick}
-    //     setPatientSingleRowData={setPatientSingleRowData}
-    //     patientsData={patientsData}
-    //     getGraphValuesData={getGraphValuesData}
-    //   />
+    const downloadRefElement = (
+      <PatientResultsExport patientResultsData={patientResultsData} />
+    );
 
     const htmlString = ReactDOMServer.renderToString(downloadRefElement);
 
@@ -55,7 +50,7 @@ const BloodResultsFilters = ({
       printWindow.document.write(htmlString);
       printWindow.document.close();
       setTimeout(() => {
-        printWindow.focus(); // necessary for IE >= 10*/
+        printWindow.focus();
         printWindow.print();
         printWindow.close();
       }, 100);
@@ -69,11 +64,11 @@ const BloodResultsFilters = ({
       <Autocomplete
         className="defaultAutoComplete"
         options={sortedPatientNames}
-        value={selectedPatient}
+        value={selectedPatientTest ? selectedPatientTest : null}
         onChange={(event, newValue) => {
-          setSelectedPatient(newValue);
+          setSelectedPatientTest(newValue);
           getPatientResults({
-            result_name: newValue,
+            result_name: newValue ? newValue : "",
             patient_id: patientDetails?.patient_id,
           });
         }}

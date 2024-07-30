@@ -5,26 +5,36 @@ import {
   getSinglePatientResultAPI,
 } from "@/services/patientResults/getAllPatientResultsAPIs";
 import Image from "next/image";
-import { useParams, useRouter, useSearchParams } from "next/navigation";
+import {
+  useParams,
+  usePathname,
+  useRouter,
+  useSearchParams,
+} from "next/navigation";
 import { useEffect, useState } from "react";
 import LoadingComponent from "../core/LoadingComponent";
 import BloodResultsFilters from "./BloodResultsFilters";
 import BloodResultsTable from "./BloodResultsTable";
-import ResultsNavBar from "./ToxiCologyResults/ResultsNavBar";
 import ToxiCologyPatientDetailsDialog from "./ToxiCologyResults/PatientDetailsDialog";
+import ResultsNavBar from "./ToxiCologyResults/ResultsNavBar";
+import { prepareURLEncodedParams } from "../utils/prepareUrlEncodedParams";
 
 const BloodResults = () => {
   const { id } = useParams();
   const router = useRouter();
   const params = useSearchParams();
+  const pathname = usePathname();
   const [loading, setLoading] = useState(true);
+
   const [showLoading, setShowLoading] = useState(false);
   const [patientDetails, setPatientDetails] = useState<any>();
   const [rowResultsdata, setRowResultsData] = useState<number[]>([]);
   const [patientsData, setPatientsData] = useState<any>({});
   const [patientResultsData, setPatientResultsData] = useState<any>([]);
   const [resultsTestNames, setResultsTestNames] = useState<any[]>([]);
-  const [selectedPatient, setSelectedPatient] = useState<string | null>(null);
+  const [selectedPatientTest, setSelectedPatientTest] = useState<string | null>(
+    null
+  );
   const [patientsDetailsDialog, setPatientsDetailsDialog] = useState<any>();
   const [searchParams, setSearchParams] = useState(
     Object.fromEntries(new URLSearchParams(Array.from(params.entries())))
@@ -35,13 +45,16 @@ const BloodResults = () => {
   );
 
   const getPatientResults = async ({ patient_id, result_name }: any) => {
-    setShowLoading(true);
+    setLoading(true);
     try {
       let queryParams: any = {
         patient_id: patient_id,
         result_name: result_name,
       };
+
       const response = await getAllPatientResultsAPI(queryParams);
+      let queryString = prepareURLEncodedParams("", queryParams);
+      router.replace(`${pathname}${queryString}`);
       if (response.status == 200 || response.status == 201) {
         let groupedPatientResultsData = transformData(
           response?.data[0]?.final_results
@@ -52,28 +65,28 @@ const BloodResults = () => {
     } catch (err) {
       console.error(err);
     } finally {
-      setShowLoading(false);
+      setLoading(false);
     }
   };
 
-  const getSinglePatientResult = async () => {
-    setLoading(true);
+  const getSinglePatientResult = async ({ patient_id, result_name }: any) => {
+    let params = {
+      patient_id: id,
+    };
     try {
-      const response = await getSinglePatientResultAPI(id);
+      const response = await getSinglePatientResultAPI(params);
       if (response.status == 200 || response.status == 201) {
-        setPatientDetails(response?.data);
-        console.log(response?.data, "sdapsdppsdp");
+        setPatientDetails(response?.data[0]);
         getPatientResults({
-          patient_id: response?.data?.patient_id,
+          result_name: result_name ? result_name : "",
+          patient_id: response?.data?.[0]?.patient_id,
         });
         getTestNames({
-          patient_id: response?.data?.patient_id,
+          patient_id: response?.data?.[0]?.patient_id,
         });
       }
     } catch (err) {
       console.error(err);
-    } finally {
-      setLoading(false);
     }
   };
 
@@ -85,6 +98,12 @@ const BloodResults = () => {
       const response = await getAllPatientNamesAPI(queryParams);
       if (response.status == 200 || response.status == 201) {
         setResultsTestNames(response?.data);
+        if (params?.get("result_name")) {
+          let option = response?.data?.find(
+            (item: any) => params?.get("result_name") == item
+          );
+          setSelectedPatientTest(option);
+        }
       }
     } catch (err) {
       console.error(err);
@@ -128,7 +147,12 @@ const BloodResults = () => {
   };
 
   useEffect(() => {
-    getSinglePatientResult();
+    if (id) {
+      getSinglePatientResult({
+        patient_id: params?.get("patient_id"),
+        result_name: params?.get("result_name"),
+      });
+    }
   }, []);
 
   return (
@@ -160,8 +184,8 @@ const BloodResults = () => {
           <h2 className="tableHeading">{"Blood Results"}</h2>
           <BloodResultsFilters
             sortedPatientNames={sortedPatientNames}
-            selectedPatient={selectedPatient}
-            setSelectedPatient={setSelectedPatient}
+            selectedPatientTest={selectedPatientTest}
+            setSelectedPatientTest={setSelectedPatientTest}
             patientDetails={patientDetails}
             getPatientResults={getPatientResults}
             patientResultsData={patientResultsData}

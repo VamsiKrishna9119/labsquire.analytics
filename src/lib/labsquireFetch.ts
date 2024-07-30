@@ -25,7 +25,8 @@ class FetchService {
     const accessToken = state?.auth?.user?.access_token;
 
     // IMPLEMENT STORE/COOCIKES DATA HERE
-    config.headers["Authorization"] = accessToken;
+    config.headers["Authorization"] =
+      "vmto8CaVq6Obd09k9eK0A0R2ZOpSVx74DZiErWDz";
   }
 
   setDefualtHeaders(config: any, includeHeaders: boolean) {

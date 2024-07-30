@@ -1,19 +1,19 @@
 import LoadingComponent from "@/components/core/LoadingComponent";
+import SingleColumnTable from "@/components/core/Table/SingleColumn/SingleColumnTable";
 import { addSerial } from "@/lib/Pipes/addSerial";
+import datePipe from "@/lib/Pipes/datePipe";
 import { prepareURLEncodedParams } from "@/lib/prepareUrlEncodedParams";
 import {
   getAllPatientDetailsAPI,
-  getAllToxocologyPatientDetailsAPI,
+  getAllPatientDetailsOfToxiAPI,
 } from "@/services/patientResults/getAllPatientResultsAPIs";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
-import PatientDetails from "../PatientDetails";
 import { Button, Dialog, TextField } from "@mui/material";
-import datePipe from "@/lib/Pipes/datePipe";
 import Image from "next/image";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useState } from "react";
 import { DatePicker } from "rsuite";
-import SingleColumnTable from "@/components/core/Table/SingleColumn/SingleColumnTable";
 import { ToxiPatientDetailsColumns } from "./ToxiPatientDetailsColumns";
+import "rsuite/dist/rsuite.css";
 
 const ToxiCologyPatientDetailsDialog = ({
   patientsDetailsDialog,
@@ -29,12 +29,12 @@ const ToxiCologyPatientDetailsDialog = ({
   const [firstName, setFirstName] = useState<any>("");
   const [lastName, setLastName] = useState<any>("");
 
-  const getApiByPathname = (queryParams: any) => {
+  const getPathNameBasedAPI = (queryParams: any) => {
     let response;
-    if (pathname?.includes("patient-results")) {
-      response = getAllPatientDetailsAPI(queryParams);
+    if (pathname?.includes("toxicology-results")) {
+      response = getAllPatientDetailsOfToxiAPI(queryParams);
     } else {
-      response = getAllToxocologyPatientDetailsAPI(queryParams);
+      response = getAllPatientDetailsAPI(queryParams);
     }
     return response;
   };
@@ -59,16 +59,12 @@ const ToxiCologyPatientDetailsDialog = ({
       queryParams["last_name"] = last_name;
     }
     if (date_of_birth) {
-      if (pathname?.includes("patient-results")) {
-        queryParams["date_of_birth"] = dateFormat;
-      } else {
-        queryParams["dob"] = dateFormat;
-      }
+      queryParams["dob"] = dateFormat;
     }
     let queryString = prepareURLEncodedParams("", queryParams);
 
     try {
-      const response = await getApiByPathname(queryParams);
+      const response = await getPathNameBasedAPI(queryParams);
       if (response.status == 200 || response.status == 201) {
         const modifieData = addSerial(
           response?.data,
@@ -154,6 +150,7 @@ const ToxiCologyPatientDetailsDialog = ({
                   <DatePicker
                     placeholder="Select Date of Birth"
                     format="MM/dd/yyyy"
+                    editable={false}
                     value={dateOfBirth ? new Date(dateOfBirth) : null}
                     disabledDate={(date: any) => {
                       return date.getTime() >= new Date().getTime();

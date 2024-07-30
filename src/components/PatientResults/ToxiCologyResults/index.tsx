@@ -1,6 +1,7 @@
 import LoadingComponent from "@/components/core/LoadingComponent";
 import { prepareURLEncodedParams } from "@/lib/prepareUrlEncodedParams";
 import {
+  getAllPatientDetailsOfToxiAPI,
   getAllToxicologyPatientRangesAPI,
   getAllToxicologyPatientResultsAPI,
 } from "@/services/patientResults/getAllPatientResultsAPIs";
@@ -178,6 +179,20 @@ const ToxiCologyResults = () => {
     }
   };
 
+  const getSinglePatientDetails = async () => {
+    let queryParams = {
+      patient_id: id,
+    };
+    try {
+      let response = await getAllPatientDetailsOfToxiAPI(queryParams);
+      if (response?.status == 200 || response?.status == 201) {
+        setPatientsData(response?.data[0]);
+      }
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
   const dataFilters = (criteria: any, data: any) => {
     const filteredData = [];
     for (const row of data.tableRows) {
@@ -244,6 +259,7 @@ const ToxiCologyResults = () => {
         prescribed: params?.get("prescribed"),
         positive: params?.get("positive"),
       });
+      getSinglePatientDetails();
     }
   }, [params]);
 
