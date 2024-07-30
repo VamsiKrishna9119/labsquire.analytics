@@ -24,7 +24,7 @@ const BloodResults = () => {
   const router = useRouter();
   const params = useSearchParams();
   const pathname = usePathname();
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
 
   const [showLoading, setShowLoading] = useState(false);
   const [patientDetails, setPatientDetails] = useState<any>();
@@ -140,6 +140,11 @@ const BloodResults = () => {
         const dateA = new Date(a.date);
         const dateB = new Date(b.date);
         return dateA.getTime() - dateB.getTime();
+      });
+      result[category].forEach((dateEntry: { results: any[] }) => {
+        dateEntry.results.sort((a, b) =>
+          a.result_name.localeCompare(b.result_name)
+        );
       });
     });
 

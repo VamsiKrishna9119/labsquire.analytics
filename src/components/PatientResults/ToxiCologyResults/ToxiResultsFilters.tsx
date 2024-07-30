@@ -28,6 +28,8 @@ const ToxiResultsFilters = ({
   completeData,
   testAutoCompleteOptions,
   patientsData,
+  testNamesOptions,
+  setTestNamesOptions,
 }: any) => {
   const [posOrNegValue, setPosOrNegValue] = useState<any>();
   const [consistentOrnot, setConsistentOrnot] = useState<any>();
@@ -230,7 +232,7 @@ const ToxiResultsFilters = ({
         placeholder={"Select Tests"}
         selectedValue={selectedTest}
         setSelectedValue={setSelectedTest}
-        autocompleteOptions={toxiTestOptions}
+        autocompleteOptions={testNamesOptions}
         label={"label"}
         onUpdateData={onUpdateData}
       />

@@ -1,7 +1,13 @@
+import { patientResultsOptions } from "@/lib/constants/filterOptions";
 import datePipe from "@/lib/Pipes/datePipe";
-import { Button, TextField } from "@mui/material";
+import { Autocomplete, Button, TextField } from "@mui/material";
 import Image from "next/image";
-import { useParams } from "next/navigation";
+import {
+  useParams,
+  usePathname,
+  useRouter,
+  useSearchParams,
+} from "next/navigation";
 
 const ResultsNavBar = ({
   patientsData,
@@ -9,10 +15,47 @@ const ResultsNavBar = ({
   searchParams,
 }: any) => {
   const { id } = useParams();
+  const router = useRouter();
+  const parmas = useSearchParams();
+  const pathName = usePathname();
 
+  const handleOnChange = (_: any, newvalue: any) => {
+    if (newvalue) {
+      router.replace(newvalue?.value);
+    }
+  };
   return (
     <div style={{ display: "flex" }}>
       <div className="SubNavPointsBlock">
+        <div className="namesData">
+          <Autocomplete
+            className="defaultAutoComplete"
+            value={
+              pathName?.includes("blood-results")
+                ? patientResultsOptions[1]
+                : patientResultsOptions[0]
+            }
+            disablePortal
+            options={patientResultsOptions?.length ? patientResultsOptions : []}
+            getOptionLabel={(option: any) =>
+              typeof option === "string" ? option : option?.["title"]
+            }
+            onChange={handleOnChange}
+            sx={{
+              "& .MuiFormControl-root": {
+                width: "190px",
+                background: "#fff",
+              },
+            }}
+            renderInput={(params) => (
+              <TextField
+                {...params}
+                placeholder={"Select Result Type"}
+                size="small"
+              />
+            )}
+          />
+        </div>
         <div className="eachBlocks">
           <Image alt="" src="/card.svg" height={16} width={16} />
           <div className="namesData">

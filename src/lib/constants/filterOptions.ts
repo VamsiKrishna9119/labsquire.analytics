@@ -44,8 +44,8 @@ export const prescribedOrNotOptions = [
 ];
 
 export const patientResultsOptions = [
-  { title: "Toxicology", value: "toxicology-results" },
-  { title: "Blood", value: "patient-results" },
+  { title: "Toxicology Results", value: "/patient-results/toxicology-results" },
+  { title: "Blood Results", value: "/patient-results/blood-results" },
 ];
 
 export const toxiTestOptions = [

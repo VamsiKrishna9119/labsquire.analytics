@@ -32,6 +32,7 @@ const ToxiCologyResults = () => {
   const [searchParams, setSearchParams] = useState(
     Object.fromEntries(new URLSearchParams(Array.from(params.entries())))
   );
+  const [testNamesOptions, setTestNamesOptions] = useState<any>([]);
   const [patientsDetailsDialog, setPatientsDetailsDialog] =
     useState<boolean>(false);
   const [testAutoCompleteOptions, setTestAutoCompleteOptions] = useState<any>(
@@ -241,6 +242,12 @@ const ToxiCologyResults = () => {
     try {
       const response = await getAllToxicologyPatientRangesAPI(queryParams);
       if (response.status == 200 || response.status == 201) {
+        const transformedArray = response?.data.map((item: any) => ({
+          label: item.display_name,
+          value: item.mapped_key,
+          paramValue: "test",
+        }));
+        setTestNamesOptions(transformedArray);
         return response?.data;
       }
     } catch (err) {
@@ -294,6 +301,8 @@ const ToxiCologyResults = () => {
             completeData={completeData}
             testAutoCompleteOptions={testAutoCompleteOptions}
             patientsData={patientsData}
+            testNamesOptions={testNamesOptions}
+            setTestNamesOptions={setTestNamesOptions}
           />
         </div>
         {toxicologyResults?.["resultDates"]?.length &&
