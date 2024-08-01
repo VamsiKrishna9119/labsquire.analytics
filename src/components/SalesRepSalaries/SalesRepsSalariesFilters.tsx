@@ -2,13 +2,15 @@ import SearchIcon from "@mui/icons-material/Search";
 import { TextField } from "@mui/material";
 import Grid from "@mui/material/Grid";
 import InputAdornment from "@mui/material/InputAdornment";
-import dayjs from "dayjs";
 import { useSearchParams } from "next/navigation";
 import { ChangeEvent, useEffect, useState } from "react";
-import GlobalYearFilter from "../core/GlobalYearFilter";
+import YearAutocompleteFilter from "../core/YearAutocompleteFilter";
+
 const SalesRepsSalariesFilters = ({
+    getData,
     dateFilterDefaultValue,
     setDateFilterDefaultValue,
+    searchParams
 }: any) => {
     const params = useSearchParams();
     const [search, setSearch] = useState("");
@@ -17,14 +19,6 @@ const SalesRepsSalariesFilters = ({
         setSearch(params.get("search") ? (params.get("search") as string) : "");
     }, [params]);
 
-    const onChangeData = (year: any) => {
-        if (year) {
-            setDateFilterDefaultValue({ month: year });
-        } else {
-            const currentMonthYear = dayjs().format("MM-YYYY");
-            setDateFilterDefaultValue({ month: currentMonthYear });
-        }
-    };
     return (
         <div className="tableFiltersContainer">
             <Grid container alignItems="center">
@@ -34,10 +28,11 @@ const SalesRepsSalariesFilters = ({
                 <Grid item xs={9}>
                     <ul className="filterLists">
                         <li className="eachFilterLists">
-                            <GlobalYearFilter
-                                onChangeData={onChangeData}
+                            <YearAutocompleteFilter
+                                getData={getData}
                                 defaultYearValue={dateFilterDefaultValue}
                                 setDefaultYearValue={setDateFilterDefaultValue}
+                                searchParams={searchParams}
                             />
                         </li>
                         <li className="eachFilterLists">
