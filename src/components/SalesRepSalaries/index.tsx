@@ -18,12 +18,20 @@ const SalesRepsSalaries = () => {
     const [loading, setLoading] = useState<boolean>(true);
     const [allSalariesData, setAllSalariesData] = useState<any>([]);
     const [totalSumValues, setTotalSumValues] = useState<any>([]);
-    const [headerMonths, setHeaderMonths] = useState<any>([]);
     const [coloumSums, setColoumnsSums] = useState({});
     const [defaultYearValue, setDefaultYearValue] = useState<any>();
+    const [monthData, setMonthData] = useState<any>({});
+    const [open, setOpen] = useState(false);
     const [searchParams, setSearchParams] = useState(
         Object.fromEntries(new URLSearchParams(Array.from(params.entries())))
     );
+
+    const handleClickOpen = () => {
+        setOpen(true);
+    };
+    const handleCose = () => {
+        setOpen(false);
+    };
 
     const getAllSalesRepSalaries = async ({
         year = searchParams?.year
@@ -44,7 +52,6 @@ const SalesRepsSalaries = () => {
                 let modifieData = addSerial(response?.data, 1, response?.data.length);
                 setAllSalariesData(modifieData);
                 let uniqueMonths = getUniqueMonths(response?.data);
-                setHeaderMonths(uniqueMonths);
             } else {
                 throw response;
             }
@@ -77,7 +84,13 @@ const SalesRepsSalaries = () => {
             />
             <MultipleColumnsTableForTargets
                 data={allSalariesData}
-                columns={salesRepSalariescolumnDef}
+                columns={salesRepSalariescolumnDef({
+                    handleClickOpen: { handleClickOpen },
+                    handleCose: { handleCose },
+                    open: { open },
+                    setMonthData: { setMonthData },
+                    monthData: { monthData }
+                })}
                 loading={loading}
                 searchParams={searchParams}
                 getData={getAllSalesRepSalaries}
