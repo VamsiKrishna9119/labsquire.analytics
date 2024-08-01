@@ -55,6 +55,7 @@ const ToxiCologyResults = () => {
       "updated_at",
       "hospital_id",
       "physician_id",
+      "prescribed_sync"
     ];
 
     const groupedByCategory: any = {};
@@ -306,7 +307,7 @@ const ToxiCologyResults = () => {
           />
         </div>
         {toxicologyResults?.["resultDates"]?.length &&
-        toxicologyResults?.tableRows?.length ? (
+          toxicologyResults?.tableRows?.length ? (
           <div className="eachPatientResultTable">
             <div className="allPatientResultTable">
               <div className="tableContainer">
