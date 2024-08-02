@@ -1,6 +1,6 @@
 import CloseIcon from "@mui/icons-material/Close";
 import SaveIcon from "@mui/icons-material/Save";
-import { IconButton, TextField, Tooltip } from "@mui/material";
+import { IconButton, InputAdornment, TextField, Tooltip } from "@mui/material";
 
 export const salesRepSalariescolumnDef = ({
     handleClickOpen,
@@ -83,7 +83,7 @@ export const salesRepSalariescolumnDef = ({
                 {
                     accessorFn: (row: any) => row[`${month}_h`],
                     id: `${month}_h`,
-                    header: () => <span style={{ whiteSpace: "nowrap" }}>HOURS</span>,
+                    header: () => <span style={{ whiteSpace: "nowrap" }}>HOURS (hr)</span>,
                     footer: (props: any) => props.column.id,
                     width: "110px",
                     maxWidth: "110px",
@@ -100,9 +100,12 @@ export const salesRepSalariescolumnDef = ({
                                     name={`${month}_h`}
                                     value={monthData[`${month}_h`] || 0}
                                     onChange={handleChange}
+                                    InputProps={{
+                                        endAdornment: <InputAdornment position='end'>hr</InputAdornment>,
+                                    }}
                                 />
                             ) : (
-                                <span style={{ cursor: "pointer" }}>{info.row.original[`${month}_h`]}</span>
+                                <span style={{ cursor: "pointer" }}>{info.row.original[`${month}_h`]} hr</span>
                             )}
                         </>
                     )
@@ -110,7 +113,7 @@ export const salesRepSalariescolumnDef = ({
                 {
                     accessorFn: (row: any) => row[`${month}_s`],
                     id: `${month}_s`,
-                    header: () => <span style={{ whiteSpace: "nowrap" }}>AMOUNT</span>,
+                    header: () => <span style={{ whiteSpace: "nowrap" }}>AMOUNT ($)</span>,
                     footer: (props: any) => props.column.id,
                     width: "110px",
                     maxWidth: "110px",
@@ -127,9 +130,12 @@ export const salesRepSalariescolumnDef = ({
                                     name={`${month}_s`}
                                     value={monthData[`${month}_s`] || 0}
                                     onChange={handleChange}
+                                    InputProps={{
+                                        startAdornment: <InputAdornment position="start">$</InputAdornment>,
+                                    }}
                                 />
                             ) : (
-                                <span style={{ cursor: "pointer" }}>{info.row.original[`${month}_s`]}</span>
+                                <span style={{ cursor: "pointer" }}>${info.row.original[`${month}_s`]}</span>
                             )}
                         </>
                     )
