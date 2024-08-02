@@ -12,7 +12,9 @@ export const salesRepSalariescolumnDef = ({
     id,
     updateTargets,
     setFocusedField,
-    focusedField
+    focusedField,
+    setMonthsArray,
+    monthsArray
 }: any) => {
 
     const calculateTotals = (data: any) => {
@@ -74,7 +76,7 @@ export const salesRepSalariescolumnDef = ({
             cell: (info: any) =>
                 <span style={{ cursor: "pointer" }}>{info.row.original.sales_rep_name}</span>
         },
-        ...["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec", "total"].map(month => ({
+        ...[...monthsArray, "total"].map(month => ({
             id: month,
             header: (props: any) => <span style={{ whiteSpace: "nowrap" }}>{month.toUpperCase()}</span>,
             columns: [

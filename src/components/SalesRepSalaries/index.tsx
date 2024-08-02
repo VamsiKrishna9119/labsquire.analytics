@@ -25,6 +25,7 @@ const SalesRepsSalaries = () => {
     const [id, setId] = useState<any>()
     const [open, setOpen] = useState(false);
     const [focusedField, setFocusedField] = useState<any>();
+    const [monthsArray, setMonthsArray] = useState<any>(["jan", "feb", "mar", "apr"]);
     const [searchParams, setSearchParams] = useState(
         Object.fromEntries(new URLSearchParams(Array.from(params.entries())))
     );
@@ -37,7 +38,7 @@ const SalesRepsSalaries = () => {
     };
 
     const getAllSalesRepSalaries = async ({
-        year = searchParams?.year
+        year = searchParams?.year ? searchParams?.year : "2024"
     }: any) => {
         setLoading(true);
         let queryParams: any = {
@@ -99,7 +100,7 @@ const SalesRepsSalaries = () => {
         getAllSalesRepSalaries({
             year: searchParams?.year
         });
-    }, []);
+    }, [monthsArray]);
 
     return (
         <div>
@@ -108,6 +109,8 @@ const SalesRepsSalaries = () => {
                 dateFilterDefaultValue={defaultYearValue}
                 setDateFilterDefaultValue={setDefaultYearValue}
                 searchParams={searchParams}
+                setMonthsArray={setMonthsArray}
+                monthsArray={monthsArray}
             />
             <MultipleColumnsTableForTargets
                 data={allSalariesData}
@@ -121,7 +124,9 @@ const SalesRepsSalaries = () => {
                     id,
                     updateTargets,
                     setFocusedField,
-                    focusedField
+                    focusedField,
+                    setMonthsArray,
+                    monthsArray
                 })}
                 loading={loading}
                 searchParams={searchParams}
