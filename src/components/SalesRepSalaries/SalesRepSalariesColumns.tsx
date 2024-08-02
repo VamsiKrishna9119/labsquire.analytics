@@ -61,18 +61,18 @@ export const salesRepSalariescolumnDef = ({
             accessorFn: (row: any) => row.serial, id: "id",
             header: () => <span>S.No</span>,
             footer: (props: any) => props.column.id,
-            width: "60px",
-            minWidth: "60px",
-            maxWidth: "60px"
+            width: "100px",
+            minWidth: "100px",
+            maxWidth: "100px"
         },
         {
             accessorFn: (row: any) => row.sales_rep_name,
             id: "sales_rep_name",
             header: () => <span style={{ whiteSpace: "nowrap" }}>NAME</span>,
             footer: (props: any) => props.column.id,
-            width: "220px",
-            maxWidth: "220px",
-            minWidth: "220px",
+            width: "200px",
+            maxWidth: "200px",
+            minWidth: "200px",
             cell: (info: any) =>
                 <span style={{ cursor: "pointer" }}>{info.row.original.sales_rep_name}</span>
         },
@@ -85,15 +85,27 @@ export const salesRepSalariescolumnDef = ({
                     id: `${month}_h`,
                     header: () => <span style={{ whiteSpace: "nowrap" }}>HOURS (hr)</span>,
                     footer: (props: any) => props.column.id,
-                    width: "110px",
-                    maxWidth: "110px",
-                    minWidth: "110px",
+                    width: "80px",
+                    maxWidth: "80px",
+                    minWidth: "80px",
                     cell: (info: any) => (
                         <>
                             {open && id === info.row.original.id ? (
                                 <TextField
                                     variant='outlined'
                                     size='small'
+                                    sx={{
+                                        "& .MuiInputBase-root": {
+                                            height: "27px",
+                                            fontSize: "12px",
+                                            paddingRight: "15px !important",
+                                            padding: "0.5px",
+                                            backgroundColor: "#ffffff",
+                                            borderRadius: "4px",
+                                            overflow: "hidden",
+                                            border: "1px solid rgba(0, 0, 0, 0.23)"
+                                        }
+                                    }}
                                     onFocus={() => handleFocus(`${month}_h`)}
                                     autoFocus={isFirstEditableField(`${month}_h`)}
                                     disabled={`${month}_h` == "total_h"}
@@ -124,6 +136,18 @@ export const salesRepSalariescolumnDef = ({
                                 <TextField
                                     variant='outlined'
                                     size='small'
+                                    sx={{
+                                        "& .MuiInputBase-root": {
+                                            height: "27px",
+                                            fontSize: "12px",
+                                            paddingRight: "15px !important",
+                                            padding: "0.5px",
+                                            backgroundColor: "#ffffff",
+                                            borderRadius: "4px",
+                                            overflow: "hidden",
+                                            border: "1px solid rgba(0, 0, 0, 0.23)"
+                                        }
+                                    }}
                                     onFocus={() => handleFocus(`${month}_s`)}
                                     autoFocus={isFirstEditableField(`${month}_s`)}
                                     disabled={`${month}_s` == "total_s"}

@@ -1,11 +1,11 @@
 import formatMoney from "@/lib/Pipes/moneyFormat";
 import {
-    SortingState,
-    flexRender,
-    getCoreRowModel,
-    getFilteredRowModel,
-    getSortedRowModel,
-    useReactTable,
+  SortingState,
+  flexRender,
+  getCoreRowModel,
+  getFilteredRowModel,
+  getSortedRowModel,
+  useReactTable,
 } from "@tanstack/react-table";
 import Image from "next/image";
 import { FC, useState } from "react";
@@ -129,7 +129,7 @@ const MultipleColumnsTableForTargets: FC<pageProps> = ({
   const sortAndGetData = (header: any) => {
     if (
       (header.id == "select_rows" || header.id == "actions",
-      header.id.includes("1_"))
+        header.id.includes("1_"))
     ) {
       return;
     }

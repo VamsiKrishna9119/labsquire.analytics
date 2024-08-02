@@ -103,7 +103,7 @@ const SalesRepsSalaries = () => {
     }, [monthsArray]);
 
     return (
-        <div>
+        <div id="salesRepSalaries">
             <SalesRepsSalariesFilters
                 getData={getAllSalesRepSalaries}
                 dateFilterDefaultValue={defaultYearValue}
