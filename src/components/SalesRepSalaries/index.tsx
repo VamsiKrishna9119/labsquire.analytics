@@ -1,14 +1,15 @@
 "use client"
-import { getSalesRepSalariesAPI } from "@/services/salesRepSalariesAPIs";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
+import { toast, Toaster } from "sonner";
+import { getUniqueMonths } from "@/lib/helpers/apiHelpers";
 import { addSerial } from "@/lib/Pipes/addSerial";
+import { getSalesRepSalariesAPI, updateSalesRepsSalariesAPI } from "@/services/salesRepSalariesAPIs";
 import LoadingComponent from "../core/LoadingComponent";
 import MultipleColumnsTableForTargets from "../core/Table/MultitpleColumn/MultipleColumnTableForTargets";
+import { prepareURLEncodedParams } from "../utils/prepareUrlEncodedParams";
 import { salesRepSalariescolumnDef } from "./SalesRepSalariesColumns";
 import SalesRepsSalariesFilters from "./SalesRepsSalariesFilters";
-import { getUniqueMonths } from "@/lib/helpers/apiHelpers";
-import { prepareURLEncodedParams } from "../utils/prepareUrlEncodedParams";
 
 const SalesRepsSalaries = () => {
     const router = useRouter();
@@ -20,8 +21,10 @@ const SalesRepsSalaries = () => {
     const [totalSumValues, setTotalSumValues] = useState<any>([]);
     const [coloumSums, setColoumnsSums] = useState({});
     const [defaultYearValue, setDefaultYearValue] = useState<any>();
-    const [monthData, setMonthData] = useState<any>({});
+    const [monthData, setMonthData] = useState({});
+    const [id, setId] = useState<any>()
     const [open, setOpen] = useState(false);
+    const [focusedField, setFocusedField] = useState<any>();
     const [searchParams, setSearchParams] = useState(
         Object.fromEntries(new URLSearchParams(Array.from(params.entries())))
     );
@@ -62,6 +65,30 @@ const SalesRepsSalaries = () => {
         }
     };
 
+    const updateTargets = async (id: any) => {
+        setLoading(true);
+        try {
+            let body = {
+                ...monthData,
+            };
+
+            const response = await updateSalesRepsSalariesAPI(body, id);
+            if (response.status == 200 || response.status == 201) {
+                toast.success(response.message);
+                handleCose();
+                setMonthData({});
+                setId(null);
+                getAllSalesRepSalaries({});
+            } else {
+                toast.error(response.message);
+            }
+        } catch (err) {
+            console.error(err);
+        } finally {
+            setLoading(false);
+        }
+    };
+
     useEffect(() => {
         setSearchParams(
             Object.fromEntries(new URLSearchParams(Array.from(params.entries())))
@@ -85,11 +112,16 @@ const SalesRepsSalaries = () => {
             <MultipleColumnsTableForTargets
                 data={allSalariesData}
                 columns={salesRepSalariescolumnDef({
-                    handleClickOpen: { handleClickOpen },
-                    handleCose: { handleCose },
-                    open: { open },
-                    setMonthData: { setMonthData },
-                    monthData: { monthData }
+                    handleClickOpen,
+                    handleCose,
+                    open,
+                    setMonthData,
+                    monthData,
+                    setId,
+                    id,
+                    updateTargets,
+                    setFocusedField,
+                    focusedField
                 })}
                 loading={loading}
                 searchParams={searchParams}
@@ -98,6 +130,7 @@ const SalesRepsSalaries = () => {
                 anotherSumValues={totalSumValues}
             />
             <LoadingComponent loading={loading} />
+            <Toaster richColors closeButton position="top-right" />
         </div>
     );
 }
