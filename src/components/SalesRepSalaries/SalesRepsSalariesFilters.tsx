@@ -5,8 +5,11 @@ import InputAdornment from "@mui/material/InputAdornment";
 import { useSearchParams } from "next/navigation";
 import { ChangeEvent, useEffect, useState } from "react";
 import YearAutocompleteFilter from "../core/YearAutocompleteFilter";
+import dayjs from "dayjs";
 
 const SalesRepsSalariesFilters = ({
+    onUpdateData,
+    queryPreparations,
     getData,
     dateFilterDefaultValue,
     setDateFilterDefaultValue,
@@ -21,6 +24,22 @@ const SalesRepsSalariesFilters = ({
         q2: false,
         q3: false,
     });
+
+    const onChangeData = (year: any) => {
+
+        if (year) {
+            queryPreparations({ year: year });
+            setDateFilterDefaultValue({ year: year });
+        } else {
+            const currentMonthYear = dayjs().format("YYYY");
+            setDateFilterDefaultValue({ year: currentMonthYear });
+            queryPreparations({ year: currentMonthYear });
+        }
+    };
+
+    useEffect(() => {
+        setSearch(searchParams?.search ? searchParams?.search : "");
+    }, [searchParams?.search]);
 
     const handleCheckboxChange = (event: ChangeEvent<HTMLInputElement>, months: string[]) => {
         const { name, checked } = event.target;
@@ -44,10 +63,6 @@ const SalesRepsSalariesFilters = ({
         setMonthsArray(updatedMonthsArray);
     };
 
-    useEffect(() => {
-        setSearch(params.get("search") ? (params.get("search") as string) : "");
-    }, [params]);
-
     return (
         <div className="tableFiltersContainer">
             <Grid container alignItems="center">
@@ -58,6 +73,7 @@ const SalesRepsSalariesFilters = ({
                     <ul className="filterLists">
                         <li className="eachFilterLists">
                             <YearAutocompleteFilter
+                                onChangeData={onChangeData}
                                 getData={getData}
                                 defaultYearValue={dateFilterDefaultValue}
                                 setDefaultYearValue={setDateFilterDefaultValue}
@@ -117,6 +133,7 @@ const SalesRepsSalariesFilters = ({
                                 className="formItemInput"
                                 onChange={(e: ChangeEvent<HTMLInputElement>) => {
                                     setSearch(e.target.value);
+                                    onUpdateData({ search: e.target.value });
                                 }}
                             />
                         </li>

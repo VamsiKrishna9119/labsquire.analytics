@@ -2,13 +2,18 @@ import { salariesYearOptions } from "@/lib/constants/filterOptions";
 import { Autocomplete, TextField } from "@mui/material";
 import { useEffect } from "react";
 
-const YearAutocompleteFilter = ({ getData, defaultYearValue, setDefaultYearValue, searchParams }: any) => {
+const YearAutocompleteFilter = ({ onChangeData, getData, defaultYearValue, setDefaultYearValue, searchParams }: any) => {
 
     useEffect(() => {
         if (searchParams?.year) {
             setDefaultYearValue({
                 label: searchParams?.year,
                 value: searchParams?.year
+            })
+        } else {
+            setDefaultYearValue({
+                label: "2024",
+                value: "2024"
             })
         }
     }, [searchParams?.year])

@@ -10,6 +10,8 @@ import MultipleColumnsTableForTargets from "../core/Table/MultitpleColumn/Multip
 import { prepareURLEncodedParams } from "../utils/prepareUrlEncodedParams";
 import { salesRepSalariescolumnDef } from "./SalesRepSalariesColumns";
 import SalesRepsSalariesFilters from "./SalesRepsSalariesFilters";
+import dayjs from "dayjs";
+import { customSortByMonth } from "@/lib/Pipes/sortAndGetData";
 
 const SalesRepsSalaries = () => {
     const router = useRouter();
@@ -19,6 +21,7 @@ const SalesRepsSalaries = () => {
     const [loading, setLoading] = useState<boolean>(true);
     const [allSalariesData, setAllSalariesData] = useState<any>([]);
     const [totalSumValues, setTotalSumValues] = useState<any>([]);
+    const [completeData, setCompleteData] = useState([]);
     const [coloumSums, setColoumnsSums] = useState({});
     const [defaultYearValue, setDefaultYearValue] = useState<any>();
     const [monthData, setMonthData] = useState({});
@@ -37,25 +40,66 @@ const SalesRepsSalaries = () => {
         setOpen(false);
     };
 
-    const getAllSalesRepSalaries = async ({
-        year = searchParams?.year ? searchParams?.year : "2024"
+    const queryPreparations = async ({
+        year,
+        search = searchParams?.search,
+        orderBy = searchParams?.order_by,
+        orderType = searchParams?.order_type,
     }: any) => {
-        setLoading(true);
+        const currentYear = defaultYearValue?.value
         let queryParams: any = {
-            year: year,
+            year: currentYear
         };
         if (year) {
             queryParams["year"] = year;
         }
-        let queryString = prepareURLEncodedParams("", queryParams);
+        if (search) {
+            queryParams["search"] = search;
+        }
+        if (orderBy) {
+            queryParams["order_by"] = orderBy;
+        }
+        if (orderType) {
+            queryParams["order_type"] = orderType;
+        }
 
-        router.push(`${pathname}${queryString}`);
         try {
+            await getAllSalesRepSalaries(queryParams);
+        } catch (err: any) {
+            console.error(err);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const getAllSalesRepSalaries = async (queryParams: any) => {
+        setLoading(true);
+
+        try {
+            let queryString = prepareURLEncodedParams("", queryParams);
+
+            router.push(`${pathname}${queryString}`);
             const response = await getSalesRepSalariesAPI(queryParams);
             if (response.status == 200 || response.status == 201) {
                 let modifieData = addSerial(response?.data, 1, response?.data.length);
                 setAllSalariesData(modifieData);
+                setCompleteData(response?.data);
+
                 let uniqueMonths = getUniqueMonths(response?.data);
+                if (queryParams.search) {
+                    uniqueMonths = uniqueMonths.filter((item: any) =>
+                        item.sales_rep_name
+                            ?.toLowerCase()
+                            ?.includes(queryParams.search?.toLowerCase()?.trim())
+                    );
+                }
+                if (queryParams.order_by) {
+                    modifieData = customSortByMonth(
+                        modifieData,
+                        queryParams.order_type,
+                        queryParams.order_by
+                    );
+                }
             } else {
                 throw response;
             }
@@ -79,7 +123,10 @@ const SalesRepsSalaries = () => {
                 handleCose();
                 setMonthData({});
                 setId(null);
-                getAllSalesRepSalaries({});
+                await queryPreparations({
+                    year: searchParams?.year,
+                    search: searchParams?.search,
+                });
             } else {
                 toast.error(response.message);
             }
@@ -90,6 +137,61 @@ const SalesRepsSalaries = () => {
         }
     };
 
+    const onUpdateData = ({
+        search = searchParams?.search,
+        orderBy = searchParams?.order_by,
+        orderType = searchParams?.order_type as "asc" | "desc",
+    }: Partial<{
+        search: string;
+        orderBy: string;
+        orderType: "asc" | "desc";
+    }>) => {
+        let queryParams: any = {};
+        if (search) {
+            queryParams["search"] = search;
+        }
+        if (orderBy) {
+            queryParams["order_by"] = orderBy;
+        }
+        if (orderType) {
+            queryParams["order_type"] = orderType;
+        }
+        if (params.get("year")) {
+            queryParams["year"] = params.get("year");
+        }
+
+        router.push(`${pathname}${prepareURLEncodedParams("", queryParams)}`);
+        let data = [...completeData];
+
+        if (orderBy && orderType) {
+            if (orderBy) {
+                data = customSortByMonth(
+                    data,
+                    queryParams.order_type,
+                    queryParams.order_by
+                );
+            }
+            if (search) {
+                data = data.filter((item: any) =>
+                    item.sales_rep_name
+                        ?.toLowerCase()
+                        ?.includes(search?.toLowerCase()?.trim())
+                );
+            }
+        } else {
+            data = [...completeData];
+            if (search) {
+                data = data.filter((item: any) =>
+                    item.sales_rep_name
+                        ?.toLowerCase()
+                        ?.includes(search?.toLowerCase()?.trim())
+                );
+            }
+        }
+        const modifieData = addSerial(data, 1, data?.length);
+        setAllSalariesData(modifieData);
+    };
+
     useEffect(() => {
         setSearchParams(
             Object.fromEntries(new URLSearchParams(Array.from(params.entries())))
@@ -98,13 +200,15 @@ const SalesRepsSalaries = () => {
 
     useEffect(() => {
         getAllSalesRepSalaries({
-            year: searchParams?.year
+            year: searchParams?.year ? searchParams?.year : "2024"
         });
     }, [monthsArray]);
 
     return (
         <div id="salesRepSalaries">
             <SalesRepsSalariesFilters
+                onUpdateData={onUpdateData}
+                queryPreparations={queryPreparations}
                 getData={getAllSalesRepSalaries}
                 dateFilterDefaultValue={defaultYearValue}
                 setDateFilterDefaultValue={setDefaultYearValue}

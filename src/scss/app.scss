@@ -566,7 +566,7 @@ table {
     position: sticky !important;
     right: 220px !important;
     background: #f0edff !important;
-    // z-index: 999;
+    z-index: 999;
   }
 
   .tableContainer .thead .table-row .cell:nth-child(20) {
@@ -574,7 +574,7 @@ table {
     position: sticky !important;
     right: 100px !important;
     background: #f0edff !important;
-    // z-index: 999;
+    z-index: 999;
   }
 
   .tableContainer .tbody .table-row .cell:nth-child(19) {
@@ -582,7 +582,7 @@ table {
     position: sticky !important;
     right: 220px !important;
     background: #fff !important;
-    // z-index: 999;
+    z-index: 999;
   }
 
   .tableContainer .tbody .table-row .cell:nth-child(20) {
@@ -606,7 +606,7 @@ table {
     position: sticky !important;
     right: 0px !important;
     background: #f0edff !important;
-    // z-index: 9999;
+    z-index: 9999;
   }
 
   .tableContainer .tbody .table-row .cell:last-child {
@@ -656,7 +656,7 @@ table {
     position: sticky !important;
     right: 100px !important;
     background: #eff1fa !important;
-    // z-index: 999;
+    z-index: 999;
   }
 
   .tableContainer .tfootRow .radiusLastChild .cell:last-child {
@@ -664,7 +664,7 @@ table {
     position: sticky !important;
     right: 0px !important;
     background: #eff1fa !important;
-    // z-index: 999;
+    z-index: 999;
   }
 
   .tableContainer .tfootRow .radiusLastChild .cell:nth-child(19) {
@@ -672,7 +672,7 @@ table {
     position: sticky !important;
     right: 220px !important;
     background: #eff1fa !important;
-    // z-index: 999;
+    z-index: 999;
   }
 }
 
