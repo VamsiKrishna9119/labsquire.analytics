@@ -200,7 +200,8 @@ const SalesRepsSalaries = () => {
 
     useEffect(() => {
         getAllSalesRepSalaries({
-            year: searchParams?.year ? searchParams?.year : "2024"
+            year: searchParams?.year ? searchParams?.year : "2024",
+            search: searchParams?.search ? searchParams?.search : ""
         });
     }, [monthsArray]);
 
