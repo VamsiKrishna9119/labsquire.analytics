@@ -152,7 +152,7 @@ const BillingAndRevenueFacilities = () => {
   };
 
   const calculateTotalForEachColumn = (data: any[]) => {
-    const keysForBilledTab = ["total_cases", "billed_cases", "billed_amount"];
+    const keysForBilledTab = ["billed_cases", "billed_amount"];
     const keysForRevenueTab = ["targeted_amount", "received_amount"];
     const aggregateKeys = (keys: string[]) =>
       keys.reduce((aggregates: any, key: string) => {
@@ -177,7 +177,6 @@ const BillingAndRevenueFacilities = () => {
 
     if (params.get("tab") === "billed") {
       result.push(
-        { value: aggregates["total_cases"], dolorSymbol: false },
         { value: aggregates["billed_cases"], dolorSymbol: false },
         { value: aggregates["billed_amount"], dolorSymbol: true },
         { value: null, dolorSymbol: false }

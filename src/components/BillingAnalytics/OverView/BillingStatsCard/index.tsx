@@ -35,8 +35,7 @@ const BillingStatsCards: FC<BillingOverViewStatsCardTypes> = ({
               <h4 className="text-[17px] text-white font-normal mb-2">
                 Billing
               </h4>
-              <div className="flex justify-between">
-                <div className="eachValue">
+              {/* <div className="eachValue">
                   <h5 className="text-white text-[15px] mb-0 font-normal">
                     Total Cases
                   </h5>
@@ -51,24 +50,24 @@ const BillingStatsCards: FC<BillingOverViewStatsCardTypes> = ({
                       />
                     )}
                   </h2>
-                </div>
-                <div className="eachValue">
-                  <h5 className="text-white text-[15px] mb-0 font-normal">
-                    Cases Billed
-                  </h5>
-                  <h2 className="text-white text-[22px] font-normal leading-7">
-                    {loading ? (
-                      <Skeleton width={100} height={50} />
-                    ) : (
-                      <CountUp
-                        start={0}
-                        decimal="."
-                        end={billingCardsDetails?.[0]?.["cases_billed"]}
-                      />
-                    )}
-                  </h2>
-                </div>
-                <div className="eachValue">
+                </div> */}
+              <div className="eachValue text-center">
+                <h5 className="text-white text-[15px] mb-0 font-normal">
+                  Cases Billed
+                </h5>
+                <h2 className="text-white text-[22px] font-normal leading-7">
+                  {loading ? (
+                    <Skeleton width={100} height={50} />
+                  ) : (
+                    <CountUp
+                      start={0}
+                      decimal="."
+                      end={billingCardsDetails?.[0]?.["cases_billed"]}
+                    />
+                  )}
+                </h2>
+              </div>
+              {/* <div className="eachValue">
                   <h5 className="text-white text-[15px] mb-0 font-normal">
                     Cases Unbilled
                   </h5>
@@ -83,8 +82,8 @@ const BillingStatsCards: FC<BillingOverViewStatsCardTypes> = ({
                       />
                     )}
                   </h2>
-                </div>
-              </div>
+                </div> */}
+
               <hr className="mt-2 mb-2" />
               <div>
                 <div className="eachValue text-center">

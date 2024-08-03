@@ -144,12 +144,7 @@ const BillingAndRevenueInsurances = () => {
   };
 
   const calculateTotalForEachColumn = (data: any[]) => {
-    const keysForBilledTab = [
-      "total_cases",
-      "billed_cases",
-      "unbilled_cases",
-      "billed_amount",
-    ];
+    const keysForBilledTab = ["billed_cases", "billed_amount"];
     const keysForRevenueTab = ["targeted_amount", "received_amount"];
     const aggregateKeys = (keys: string[]) =>
       keys.reduce((aggregates: any, key: string) => {
@@ -173,9 +168,7 @@ const BillingAndRevenueInsurances = () => {
 
     if (selectedTabValue === "billed") {
       result.push(
-        { value: aggregates["total_cases"], dolorSymbol: false },
         { value: aggregates["billed_cases"], dolorSymbol: false },
-        { value: aggregates["unbilled_cases"], dolorSymbol: false },
         { value: aggregates["billed_amount"], dolorSymbol: true },
         { value: null, dolorSymbol: false }
       );

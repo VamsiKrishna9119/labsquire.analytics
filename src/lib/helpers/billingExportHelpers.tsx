@@ -203,7 +203,6 @@ export const exportToExcelBilledFacilitiesData = (
       index + 1,
       obj.facility_name,
       obj.sales_rep_name,
-      obj.total_cases,
       obj.billed_cases,
       formatMoney(obj.billed_amount),
     ];
@@ -212,7 +211,6 @@ export const exportToExcelBilledFacilitiesData = (
     "Sl.No",
     "Facility Name",
     "Marketer Name",
-    "Total Cases",
     "Billed Cases",
     "Billed Amount",
   ];
@@ -222,8 +220,7 @@ export const exportToExcelBilledFacilitiesData = (
     "",
     "",
     totalSumValue[3]?.value,
-    totalSumValue[4]?.value,
-    formatMoney(totalSumValue[5]?.value),
+    formatMoney(totalSumValue[4]?.value),
   ];
   let totalData = [...[headers], ...formattedData, ...[totalSumSortedValues]];
   coreExportFunction(totalData, headers, "billed-facilities-data.xlsx");
@@ -269,28 +266,17 @@ export const exportToExcelBilledInsurancesData = (
     return [
       index + 1,
       obj.insurance_payer_name,
-      obj.total_cases,
       obj.billed_cases,
-      obj.unbilled_cases,
       formatMoney(obj.billed_amount),
     ];
   });
-  let headers = [
-    "Sl.No",
-    "Insurance Name",
-    "Total Cases",
-    "Billed Cases",
-    "UnBilled Amount",
-    "Billed Amount",
-  ];
+  let headers = ["Sl.No", "Insurance Name", "Billed Cases", "Billed Amount"];
 
   let totalSumSortedValues = [
     "Total",
     "",
     totalSumValue[2]?.value,
-    totalSumValue[3]?.value,
-    totalSumValue[4]?.value,
-    formatMoney(totalSumValue[5]?.value),
+    formatMoney(totalSumValue[3]?.value),
   ];
   let totalData = [...[headers], ...formattedData, ...[totalSumSortedValues]];
   coreExportFunction(totalData, headers, "billed-insurances-data.xlsx");

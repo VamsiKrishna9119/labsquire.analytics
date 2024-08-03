@@ -57,18 +57,18 @@ const BillingFacilitiesColumns = ({ searchParams, router }: any) => {
         );
       },
     },
-    {
-      accessorFn: (row: any) => row.total_cases,
-      id: "total_cases",
-      header: () => <span style={{ whiteSpace: "nowrap" }}>TOTAL CASES</span>,
-      footer: (props: any) => props.column.id,
-      width: "200px",
-      maxWidth: "200px",
-      minWidth: "200px",
-      cell: ({ getValue }: any) => {
-        return <span>{getValue()?.toLocaleString()}</span>;
-      },
-    },
+    // {
+    //   accessorFn: (row: any) => row.total_cases,
+    //   id: "total_cases",
+    //   header: () => <span style={{ whiteSpace: "nowrap" }}>TOTAL CASES</span>,
+    //   footer: (props: any) => props.column.id,
+    //   width: "200px",
+    //   maxWidth: "200px",
+    //   minWidth: "200px",
+    //   cell: ({ getValue }: any) => {
+    //     return <span>{getValue()?.toLocaleString()}</span>;
+    //   },
+    // },
 
     {
       accessorFn: (row: any) => row.billed_cases,
@@ -78,7 +78,7 @@ const BillingFacilitiesColumns = ({ searchParams, router }: any) => {
       maxWidth: "200px",
       minWidth: "200px",
       cell: ({ getValue }: any) => {
-        return <span>{getValue() || "--"}</span>;
+        return <span>{getValue() || 0}</span>;
       },
     },
     {
