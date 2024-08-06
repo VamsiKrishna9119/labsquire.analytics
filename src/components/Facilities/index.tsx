@@ -17,6 +17,7 @@ import {
 } from "rsuite/esm/internals/utils/date";
 import dayjs from "dayjs";
 import { useSelector } from "react-redux";
+import FacilitiesSaleRepsSalariesDialog from "./FacilitiesSaleRepsSalariesDialog";
 
 const FacilitiesList = () => {
   const router = useRouter();
@@ -30,6 +31,16 @@ const FacilitiesList = () => {
   const [completeData, setCompleteData] = useState([]);
   const [dateFilterDefaultValue, setDateFilterDefaultValue] = useState<any>();
   const [loading, setLoading] = useState<boolean>(true);
+  const [open, setOpen] = useState(false);
+  const [facilityName, setFacilityName] = useState<any>();
+  const [facilityId, setFacilityId] = useState<any>();
+
+  const handleClickOpen = () => {
+    setOpen(true);
+  };
+  const handleClose = () => {
+    setOpen(false);
+  };
 
   //query preparation method
   const queryPreparations = async ({
@@ -167,11 +178,11 @@ const FacilitiesList = () => {
     let queryString = "";
     let thisMonth =
       dayjs(startOfMonth(new Date())).format("YYYY-MM-DD") ==
-      dayjs().format("YYYY-MM-DD")
+        dayjs().format("YYYY-MM-DD")
         ? [
-            startOfMonth(addMonths(new Date(), -1)),
-            endOfMonth(addMonths(new Date(), -1)),
-          ]
+          startOfMonth(addMonths(new Date(), -1)),
+          endOfMonth(addMonths(new Date(), -1)),
+        ]
         : [startOfMonth(new Date()), new Date()];
     let defaultfromDate = new Date(
       Date.UTC(
@@ -224,9 +235,12 @@ const FacilitiesList = () => {
         return (
           <span
             style={{ cursor: "pointer" }}
-            onClick={() =>
-              gotoSingleFacilityPage(info.row.original.facility_id)
-            }
+            onClick={() => {
+              // gotoSingleFacilityPage(info.row.original.facility_id)
+              handleClickOpen();
+              setFacilityName(info.row.original.facility_name);
+              setFacilityId(info.row.original.facility_id);
+            }}
           >
             {info.row.original.facility_name}
           </span>
@@ -245,9 +259,12 @@ const FacilitiesList = () => {
         return (
           <span
             style={{ cursor: "pointer" }}
-            onClick={() =>
-              gotoSingleSalesRepPage(info.row.original.sales_rep_id)
-            }
+            onClick={() => {
+              // gotoSingleFacilityPage(info.row.original.facility_id)
+              handleClickOpen();
+              setFacilityName(info.row.original.facility_name);
+              setFacilityId(info.row.original.facility_id);
+            }}
           >
             {info.row.original.sales_rep_name}
           </span>
@@ -279,9 +296,12 @@ const FacilitiesList = () => {
           <span>
             <Button
               className="actionButton"
-              onClick={() =>
-                gotoSingleFacilityPage(info.row.original.facility_id)
-              }
+              onClick={() => {
+                // gotoSingleFacilityPage(info.row.original.facility_id)
+                handleClickOpen();
+                setFacilityName(info.row.original.facility_name);
+                setFacilityId(info.row.original.facility_id);
+              }}
             >
               View
             </Button>
@@ -408,6 +428,14 @@ const FacilitiesList = () => {
         totalSumValues={totalSumValues}
         searchParams={searchParams}
         getData={onUpdateData}
+      />
+      <FacilitiesSaleRepsSalariesDialog
+        open={open}
+        handleClose={handleClose}
+        facilityName={facilityName}
+        setFacilityName={setFacilityName}
+        setFacilityId={setFacilityId}
+        facilityId={facilityId}
       />
       <LoadingComponent loading={loading} />
     </div>
