@@ -12,6 +12,7 @@ import { addSerial } from '@/lib/Pipes/addSerial';
 import { getAllCollectorsSalesRepsSalariesAPI, getAllSalesRepsSalariesAPI } from '@/services/facilitiesAPIs';
 import GlobalDateRangeFilter from '../core/GlobalDateRangeFilter';
 import LoadingComponent from '../core/LoadingComponent';
+import { useRouter } from 'next/navigation';
 
 
 const BootstrapDialog = styled(Dialog)(({ theme }) => ({
@@ -28,6 +29,7 @@ const FacilitiesSaleRepsSalariesDialog = ({
     setFacilityId,
     facilityId
 }: any) => {
+    const router = useRouter();
 
     const [dateFilterDefaultValue, setDateFilterDefaultValue] = useState<any>();
     const [fromDate, setFromDate] = useState<any>();
@@ -179,6 +181,10 @@ const FacilitiesSaleRepsSalariesDialog = ({
                                         {groupedByYearData[year].map((name: any, nameIndex: any) => (
                                             <th
                                                 key={nameIndex}
+                                                style={{ cursor: 'pointer' }}
+                                                onClick={() => {
+                                                    router.push(`/sales-salaries?search=${name?.sales_rep_name}&year=${year}`)
+                                                }}
                                             >
                                                 {name?.sales_rep_name}
                                             </th>
@@ -189,9 +195,18 @@ const FacilitiesSaleRepsSalariesDialog = ({
                                     {/* {groupedByYearData[year].map((item: any, index: any) => ( */}
                                     <tr>
                                         <td>{yearIndex + 1}</td>
-                                        <td>{year}</td>
+                                        <td
+                                            style={{ cursor: 'pointer' }}
+                                            onClick={() => {
+                                                router.push(`/sales-salaries?year=${year}`)
+                                            }}
+                                        >{year}</td>
                                         {groupedByYearData[year].map((item: any, index: any) => (
-                                            <td key={index}>{totalSum(item)}</td>
+                                            <td
+                                                key={index}
+                                            >
+                                                {totalSum(item)}
+                                            </td>
                                         ))}
                                     </tr>
 

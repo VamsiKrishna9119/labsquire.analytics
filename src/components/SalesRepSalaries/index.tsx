@@ -81,18 +81,17 @@ const SalesRepsSalaries = () => {
             router.push(`${pathname}${queryString}`);
             const response = await getSalesRepSalariesAPI(queryParams);
             if (response.status == 200 || response.status == 201) {
-                let modifieData = addSerial(response?.data, 1, response?.data.length);
-                setAllSalariesData(modifieData);
-                setCompleteData(response?.data);
 
-                let uniqueMonths = getUniqueMonths(response?.data);
+                let modifieData = addSerial(response?.data, 1, response?.data.length);
+                setCompleteData(response?.data);
                 if (queryParams.search) {
-                    uniqueMonths = uniqueMonths.filter((item: any) =>
+                    modifieData = modifieData.filter((item: any) =>
                         item.sales_rep_name
                             ?.toLowerCase()
                             ?.includes(queryParams.search?.toLowerCase()?.trim())
                     );
                 }
+
                 if (queryParams.order_by) {
                     modifieData = customSortByMonth(
                         modifieData,
@@ -100,6 +99,9 @@ const SalesRepsSalaries = () => {
                         queryParams.order_by
                     );
                 }
+
+                setAllSalariesData(modifieData);
+
             } else {
                 throw response;
             }
