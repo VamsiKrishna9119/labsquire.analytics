@@ -297,10 +297,10 @@ const FacilitiesList = () => {
             <Button
               className="actionButton"
               onClick={() => {
-                // gotoSingleFacilityPage(info.row.original.facility_id)
-                handleClickOpen();
-                setFacilityName(info.row.original.facility_name);
-                setFacilityId(info.row.original.facility_id);
+                gotoSingleFacilityPage(info.row.original.facility_id)
+                // handleClickOpen();
+                // setFacilityName(info.row.original.facility_name);
+                // setFacilityId(info.row.original.facility_id);
               }}
             >
               View
@@ -429,14 +429,14 @@ const FacilitiesList = () => {
         searchParams={searchParams}
         getData={onUpdateData}
       />
-      <FacilitiesSaleRepsSalariesDialog
-        open={open}
-        handleClose={handleClose}
-        facilityName={facilityName}
-        setFacilityName={setFacilityName}
-        setFacilityId={setFacilityId}
+      {/* <FacilitiesSaleRepsSalariesDialog
+        // open={open}
+        // handleClose={handleClose}
+        // facilityName={facilityName}
+        // setFacilityName={setFacilityName}
+        // setFacilityId={setFacilityId}
         facilityId={facilityId}
-      />
+      /> */}
       <LoadingComponent loading={loading} />
     </div>
   );
