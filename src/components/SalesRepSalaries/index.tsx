@@ -208,7 +208,7 @@ const SalesRepsSalaries = () => {
     }, [monthsArray]);
 
     return (
-        <div id="salesRepSalaries">
+        <div  id="salesRepSalaries">
             <SalesRepsSalariesFilters
                 onUpdateData={onUpdateData}
                 queryPreparations={queryPreparations}

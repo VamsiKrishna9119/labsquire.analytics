@@ -186,28 +186,27 @@ const FacilitiesSaleRepsSalariesDialog = ({
 
     return (
 
-        <div style={{ position: "relative" }}>
-            <div style={{ display: "flex", justifyContent: "space-between", paddingBottom: "20px" }}>
-                <div style={{ display: "flex", alignItems: "center", justifyContent: "flex-start", gap: 10 }}>
-
+        <div className='eachDataCard s-no-column' style={{ position: "relative" }}>
+            <div className="cardHeader" >
+                <h3  >
                     <Image alt="" src="/tableDataIcon.svg" height={20} width={20} />
-                    <Typography>
                         Month Wise Sales Reps Salaries
-                    </Typography>
-                </div>
+                </h3>
                 <GlobalDateRangeFilter
                     onChangeData={onChangeData}
                     dateFilterDefaultValue={dateFilterDefaultValue}
                 />
             </div>
-
-            <FacilityTypeSalesRepsSalariesTable
+<div className="cardBody">
+<FacilityTypeSalesRepsSalariesTable
                 data={groupedByYearDataArray}
                 columns={addAddtionalColoumns}
                 totalSumValues={totalSumValues}
                 loading={loading}
                 headerMonths={headerMonths}
             />
+</div>
+        
             {
                 loading ? (
                     <Backdrop
