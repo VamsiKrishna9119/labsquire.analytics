@@ -219,6 +219,7 @@ const SalesRepsSalaries = () => {
                 setMonthsArray={setMonthsArray}
                 monthsArray={monthsArray}
             />
+            <div className="s-no" >
             <MultipleColumnsTableForTargets
                 data={allSalariesData}
                 columns={salesRepSalariescolumnDef({
@@ -243,6 +244,8 @@ const SalesRepsSalaries = () => {
             />
             <LoadingComponent loading={loading} />
             <Toaster richColors closeButton position="top-right" />
+            </div>
+          
         </div>
     );
 }
