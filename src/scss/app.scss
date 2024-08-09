@@ -630,11 +630,39 @@ table {
     background: #f0edff !important;
     // z-index: 9999;
   }
+  .tableContainer .thead .table-row .highlight-cell {
+    border-left: 0.633951px solid #e0e0e0 !important;
+    // position: sticky !important;
+    // right: 230px !important;
+    background: #f0edff !important;
+    // z-index: 9999;
+  }
+  // .tableContainer .thead .table-row .cell:nth-last-child(2){
+  //   border-left: 0.633951px solid #e0e0e0 !important;
+  //   position: sticky !important;
+  //   right: 115px !important;
+  //   background: #f0edff !important;
+  //   // z-index: 9999;
+  // }
 
   .tableContainer .tbody .table-row .cell:last-child {
     border-left: 0.633951px solid #e0e0e0 !important;
     position: sticky !important;
     right: 0px !important;
+    background: #fff !important;
+    // z-index: 999;
+  }
+  // .tableContainer .tbody .table-row .cell:nth-last-child(2) {
+  //   border-left: 0.633951px solid #e0e0e0 !important;
+  //   position: sticky !important;
+  //   right: 115px !important;
+  //   background: #fff !important;
+  //   // z-index: 999;
+  // }
+  .tableContainer .tbody .table-row .highlight-cell{
+    border-left: 0.633951px solid #e0e0e0 !important;
+    // position: sticky !important;
+    // right: 230px !important;
     background: #fff !important;
     // z-index: 999;
   }

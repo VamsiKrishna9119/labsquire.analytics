@@ -171,9 +171,9 @@ const MultipleColumnsTableForTargets: FC<pageProps> = ({
             .map((headerGroup: any, mainIndex: number) => (
               <tr className="table-row" key={headerGroup.id}>
                 {headerGroup.headers.map((header: any, index: number) => {
-                  const fieldName = header.column.id;
+                  const highlight = header.column.id;
                   const additionalClass =
-                    fieldName === "total_h" || fieldName === "total_s"
+                  highlight === "total_h" 
                       ? "highlight-cell"
                       : "";
                   return (
@@ -224,7 +224,7 @@ const MultipleColumnsTableForTargets: FC<pageProps> = ({
                   {row.getVisibleCells().map((cell: any, index: number) => {
                     const highlight = cell.column.id;
                     const additionalClass =
-                      highlight === "total_h" || highlight === "total_s"
+                      highlight === "total_h" 
                         ? "highlight-cell"
                         : "";
                     return (
