@@ -1,4 +1,3 @@
-import formatMoney from "@/lib/Pipes/moneyFormat";
 import {
     SortingState,
     flexRender,
@@ -18,8 +17,6 @@ interface pageProps {
     totalSumValues?: any;
     loading: boolean;
     headerMonths: any;
-    tabValue?: string;
-    newFacilities?: any;
 }
 const FacilityTypeSalesRepsSalariesTable: FC<pageProps> = ({
     columns,
@@ -27,11 +24,8 @@ const FacilityTypeSalesRepsSalariesTable: FC<pageProps> = ({
     totalSumValues,
     loading,
     headerMonths,
-    tabValue,
-    newFacilities
 }) => {
-    const [graphDialogOpen, setGraphDialogOpen] = useState<boolean>(false);
-    const [newgraphDialogOpen, setNewGraphDialogOpen] = useState<boolean>(false);
+
     const [sorting, setSorting] = useState<SortingState>([]);
 
     const table = useReactTable({
@@ -245,40 +239,12 @@ const FacilityTypeSalesRepsSalariesTable: FC<pageProps> = ({
                         {headerMonths?.map((item: any, index: number) => {
                             return (
                                 <td key={index} className="cell">
-                                    {tabValue == "Revenue"
-                                        ? formatMoney(totalSumValues[item])
-                                        : totalSumValues[item]?.toLocaleString()}
+                                    {totalSumValues[item.value]?.toLocaleString() || 0}
                                 </td>
                             );
                         })}
                     </tr>
                     <br></br>
-                    {newFacilities && Object?.keys(newFacilities)?.length ? (
-                        <tr
-                            className="table-row"
-                            style={{
-                                fontSize: "clamp(12px, 0.62vw, 14px)",
-                                border: "1px solid #a5a5a5",
-                                fontWeight: "600",
-                                color: "#1B2459",
-                                background: "#90EE90",
-                            }}
-                        >
-                            <td className="cell">Active Facilities</td>
-                            <td className="cell"></td>
-                            {newFacilities && Object?.keys(newFacilities)?.length && headerMonths?.map((item: any, index: number) => {
-                                return (
-                                    <td key={index} className="cell">
-                                        {tabValue == "Revenue"
-                                            ? formatMoney(newFacilities[item])
-                                            : newFacilities[item]?.toLocaleString()}
-                                    </td>
-                                );
-                            })}
-                        </tr>
-                    ) : (
-                        ""
-                    )}
                 </tfoot>
             </table>
         </div>

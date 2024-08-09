@@ -1,23 +1,20 @@
-import { addSerial } from "@/lib/Pipes/addSerial";
-import formatMoney from "@/lib/Pipes/moneyFormat";
-import { sortAndGetData } from "@/lib/Pipes/sortAndGetData";
-import { getFacilitiesAPI } from "@/services/facilitiesAPIs";
 import { Button } from "@mui/material";
+import dayjs from "dayjs";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import LoadingComponent from "../core/LoadingComponent";
-import MultipleColumnsTableForSalesRep from "../core/Table/MultitpleColumn/MultipleColumnsTableForSalesRep";
-import { prepareURLEncodedParams } from "../utils/prepareUrlEncodedParams";
-import FacilitiesFilters from "./FacilitiesFilters";
-import { changeDateToUTC } from "@/lib/helpers/apiHelpers";
 import {
   addMonths,
   endOfMonth,
   startOfMonth,
 } from "rsuite/esm/internals/utils/date";
-import dayjs from "dayjs";
-import { useSelector } from "react-redux";
-import FacilitiesSaleRepsSalariesDialog from "./FacilitiesSaleRepsSalariesDialog";
+import { changeDateToUTC } from "@/lib/helpers/apiHelpers";
+import { addSerial } from "@/lib/Pipes/addSerial";
+import { sortAndGetData } from "@/lib/Pipes/sortAndGetData";
+import { getFacilitiesAPI } from "@/services/facilitiesAPIs";
+import LoadingComponent from "../core/LoadingComponent";
+import MultipleColumnsTableForSalesRep from "../core/Table/MultitpleColumn/MultipleColumnsTableForSalesRep";
+import { prepareURLEncodedParams } from "../utils/prepareUrlEncodedParams";
+import FacilitiesFilters from "./FacilitiesFilters";
 
 const FacilitiesList = () => {
   const router = useRouter();
@@ -429,14 +426,6 @@ const FacilitiesList = () => {
         searchParams={searchParams}
         getData={onUpdateData}
       />
-      {/* <FacilitiesSaleRepsSalariesDialog
-        // open={open}
-        // handleClose={handleClose}
-        // facilityName={facilityName}
-        // setFacilityName={setFacilityName}
-        // setFacilityId={setFacilityId}
-        facilityId={facilityId}
-      /> */}
       <LoadingComponent loading={loading} />
     </div>
   );

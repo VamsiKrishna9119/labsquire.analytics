@@ -1,20 +1,13 @@
-import CloseIcon from '@mui/icons-material/Close';
-import Button from '@mui/material/Button';
+import { Backdrop, Typography } from '@mui/material';
 import Dialog from '@mui/material/Dialog';
-import DialogContent from '@mui/material/DialogContent';
-import DialogTitle from '@mui/material/DialogTitle';
-import IconButton from '@mui/material/IconButton';
 import { styled } from '@mui/material/styles';
 import Image from 'next/image';
-import { useState } from 'react';
-import { changeDateToUTC, createMonthYearArray, getUniqueYears } from '@/lib/helpers/apiHelpers';
-import { addSerial } from '@/lib/Pipes/addSerial';
-import { getAllCollectorsSalesRepsSalariesAPI, getAllSalesRepsSalariesAPI } from '@/services/facilitiesAPIs';
-import GlobalDateRangeFilter from '../core/GlobalDateRangeFilter';
-import LoadingComponent from '../core/LoadingComponent';
 import { useRouter } from 'next/navigation';
+import { useState } from 'react';
+import { changeDateToUTC, createMonthYearArray } from '@/lib/helpers/apiHelpers';
+import { getAllSalesRepsSalariesAPI } from '@/services/facilitiesAPIs';
+import GlobalDateRangeFilter from '../core/GlobalDateRangeFilter';
 import FacilityTypeSalesRepsSalariesTable from './FacilityTypeSalesRepsSalariesTable';
-import { Typography } from '@mui/material';
 
 
 const BootstrapDialog = styled(Dialog)(({ theme }) => ({
@@ -88,6 +81,8 @@ const FacilitiesSaleRepsSalariesDialog = ({
 
             if (response.status === 200 || response.status === 201) {
 
+                let months = createMonthYearArray(fromDate, toDate)
+
                 setHeaderMonths(createMonthYearArray(fromDate, toDate));
                 let groupData: any = groupByYear(response?.data);
 
@@ -99,6 +94,7 @@ const FacilitiesSaleRepsSalariesDialog = ({
                 })
 
                 setGroupedByYearDataArray(arrayOfData);
+                getColoumnWiseTotalCount(arrayOfData, months);
 
             } else {
                 throw response;
@@ -114,24 +110,21 @@ const FacilitiesSaleRepsSalariesDialog = ({
     };
 
     //get the coloumn wise sum count
-    const getColoumnWiseTotalCount = (modifieData: any) => {
+    const getColoumnWiseTotalCount = (modifiedData: any, months: any) => {
         const caseTypeTotals: { [key: string]: number } = {};
-        modifieData.forEach((obj: any) => {
-            Object.values(obj.monthwiseData).forEach((monthData: any) => {
-                Object.entries(monthData).forEach(([caseType, value]: any) => {
-                    caseTypeTotals[caseType] = (caseTypeTotals[caseType] || 0) + value;
-                });
+
+        // Calculate totals for each month
+        modifiedData.forEach((row: any) => {
+            months.forEach((month: any) => {
+                const value = row[month.value] || 0;
+                caseTypeTotals[month.value] = (caseTypeTotals[month.value] || 0) + value;
             });
         });
-        setColoumnsSums(caseTypeTotals);
-        let rowTotalSum = 0;
-        modifieData.forEach((obj: any) => {
-            rowTotalSum += obj.rowTotal;
-        });
 
-        const totalSums = [rowTotalSum];
-        setTotalSumValues(totalSums);
+        // Update the state with calculated totals
+        setTotalSumValues(caseTypeTotals);
     };
+
 
     const columnDef = [
         {
@@ -190,14 +183,6 @@ const FacilitiesSaleRepsSalariesDialog = ({
     ];
 
 
-    // Calculate the total sum of the monthly salaries
-    const totalSum = (item: any): number => {
-        const { sales_rep_id, sales_rep_name, serial, user_type, year, ...monthlyData } = item;
-
-        return Object.values(monthlyData).reduce((acc: number, value: any) => acc + parseFloat(value || 0), 0);
-    }
-
-
 
     return (
 
@@ -222,10 +207,36 @@ const FacilitiesSaleRepsSalariesDialog = ({
                 totalSumValues={totalSumValues}
                 loading={loading}
                 headerMonths={headerMonths}
-                // tabValue={tabValue}
-                newFacilities={{}}
             />
-            <LoadingComponent loading={loading} />
+            {
+                loading ? (
+                    <Backdrop
+                        open={true}
+                        style={{
+                            zIndex: 9999,
+                            color: "red",
+                            position: "absolute",
+                            top: 0,
+                            left: 0,
+                            right: 0,
+                            bottom: 0,
+                            display: "flex",
+                            justifyContent: "center",
+                            alignItems: "center",
+                            background: "rgba(256,256,256,0.8)",
+                        }}
+                    >
+                        <object
+                            type="image/svg+xml"
+                            data={"/core/loading.svg"}
+                            width={150}
+                            height={150}
+                        />
+                    </Backdrop>
+                ) : (
+                    ""
+                )
+            }
         </div>
     );
 }
