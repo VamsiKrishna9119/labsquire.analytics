@@ -129,7 +129,7 @@ const MultipleColumnsTableForTargets: FC<pageProps> = ({
   const sortAndGetData = (header: any) => {
     if (
       (header.id == "select_rows" || header.id == "actions",
-        header.id.includes("1_"))
+      header.id.includes("1_"))
     ) {
       return;
     }
@@ -171,9 +171,14 @@ const MultipleColumnsTableForTargets: FC<pageProps> = ({
             .map((headerGroup: any, mainIndex: number) => (
               <tr className="table-row" key={headerGroup.id}>
                 {headerGroup.headers.map((header: any, index: number) => {
+                  const fieldName = header.column.id;
+                  const additionalClass =
+                    fieldName === "total_h" || fieldName === "total_s"
+                      ? "highlight-cell"
+                      : "";
                   return (
                     <th
-                      className="cell"
+                      className={`cell ${additionalClass}`}
                       key={index}
                       align="center"
                       colSpan={header.colSpan}
@@ -217,9 +222,14 @@ const MultipleColumnsTableForTargets: FC<pageProps> = ({
               return (
                 <tr className="table-row" key={mainIndex}>
                   {row.getVisibleCells().map((cell: any, index: number) => {
+                    const highlight = cell.column.id;
+                    const additionalClass =
+                      highlight === "total_h" || highlight === "total_s"
+                        ? "highlight-cell"
+                        : "";
                     return (
                       <td
-                        className="cell"
+                        className={`cell ${additionalClass}`}
                         key={index}
                         style={{
                           width: "100%",
