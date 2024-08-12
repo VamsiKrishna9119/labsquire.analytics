@@ -1,11 +1,11 @@
 import formatMoney from "@/lib/Pipes/moneyFormat";
 import {
-    SortingState,
-    flexRender,
-    getCoreRowModel,
-    getFilteredRowModel,
-    getSortedRowModel,
-    useReactTable,
+  SortingState,
+  flexRender,
+  getCoreRowModel,
+  getFilteredRowModel,
+  getSortedRowModel,
+  useReactTable,
 } from "@tanstack/react-table";
 import Image from "next/image";
 import { FC, useState } from "react";
@@ -171,9 +171,14 @@ const MultipleColumnsTableForTargets: FC<pageProps> = ({
             .map((headerGroup: any, mainIndex: number) => (
               <tr className="table-row" key={headerGroup.id}>
                 {headerGroup.headers.map((header: any, index: number) => {
+                  const highlight = header.column.id;
+                  const additionalClass =
+                  highlight === "total_h" 
+                      ? "highlight-cell"
+                      : "";
                   return (
                     <th
-                      className="cell"
+                      className={`cell ${additionalClass}`}
                       key={index}
                       align="center"
                       colSpan={header.colSpan}
@@ -217,9 +222,14 @@ const MultipleColumnsTableForTargets: FC<pageProps> = ({
               return (
                 <tr className="table-row" key={mainIndex}>
                   {row.getVisibleCells().map((cell: any, index: number) => {
+                    const highlight = cell.column.id;
+                    const additionalClass =
+                      highlight === "total_h" 
+                        ? "highlight-cell"
+                        : "";
                     return (
                       <td
-                        className="cell"
+                        className={`cell ${additionalClass}`}
                         key={index}
                         style={{
                           width: "100%",

@@ -1,22 +1,20 @@
-import { addSerial } from "@/lib/Pipes/addSerial";
-import formatMoney from "@/lib/Pipes/moneyFormat";
-import { sortAndGetData } from "@/lib/Pipes/sortAndGetData";
-import { getFacilitiesAPI } from "@/services/facilitiesAPIs";
 import { Button } from "@mui/material";
+import dayjs from "dayjs";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import LoadingComponent from "../core/LoadingComponent";
-import MultipleColumnsTableForSalesRep from "../core/Table/MultitpleColumn/MultipleColumnsTableForSalesRep";
-import { prepareURLEncodedParams } from "../utils/prepareUrlEncodedParams";
-import FacilitiesFilters from "./FacilitiesFilters";
-import { changeDateToUTC } from "@/lib/helpers/apiHelpers";
 import {
   addMonths,
   endOfMonth,
   startOfMonth,
 } from "rsuite/esm/internals/utils/date";
-import dayjs from "dayjs";
-import { useSelector } from "react-redux";
+import { changeDateToUTC } from "@/lib/helpers/apiHelpers";
+import { addSerial } from "@/lib/Pipes/addSerial";
+import { sortAndGetData } from "@/lib/Pipes/sortAndGetData";
+import { getFacilitiesAPI } from "@/services/facilitiesAPIs";
+import LoadingComponent from "../core/LoadingComponent";
+import MultipleColumnsTableForSalesRep from "../core/Table/MultitpleColumn/MultipleColumnsTableForSalesRep";
+import { prepareURLEncodedParams } from "../utils/prepareUrlEncodedParams";
+import FacilitiesFilters from "./FacilitiesFilters";
 
 const FacilitiesList = () => {
   const router = useRouter();
@@ -30,6 +28,16 @@ const FacilitiesList = () => {
   const [completeData, setCompleteData] = useState([]);
   const [dateFilterDefaultValue, setDateFilterDefaultValue] = useState<any>();
   const [loading, setLoading] = useState<boolean>(true);
+  const [open, setOpen] = useState(false);
+  const [facilityName, setFacilityName] = useState<any>();
+  const [facilityId, setFacilityId] = useState<any>();
+
+  const handleClickOpen = () => {
+    setOpen(true);
+  };
+  const handleClose = () => {
+    setOpen(false);
+  };
 
   //query preparation method
   const queryPreparations = async ({
@@ -167,11 +175,11 @@ const FacilitiesList = () => {
     let queryString = "";
     let thisMonth =
       dayjs(startOfMonth(new Date())).format("YYYY-MM-DD") ==
-      dayjs().format("YYYY-MM-DD")
+        dayjs().format("YYYY-MM-DD")
         ? [
-            startOfMonth(addMonths(new Date(), -1)),
-            endOfMonth(addMonths(new Date(), -1)),
-          ]
+          startOfMonth(addMonths(new Date(), -1)),
+          endOfMonth(addMonths(new Date(), -1)),
+        ]
         : [startOfMonth(new Date()), new Date()];
     let defaultfromDate = new Date(
       Date.UTC(
@@ -224,9 +232,12 @@ const FacilitiesList = () => {
         return (
           <span
             style={{ cursor: "pointer" }}
-            onClick={() =>
-              gotoSingleFacilityPage(info.row.original.facility_id)
-            }
+            onClick={() => {
+              // gotoSingleFacilityPage(info.row.original.facility_id)
+              handleClickOpen();
+              setFacilityName(info.row.original.facility_name);
+              setFacilityId(info.row.original.facility_id);
+            }}
           >
             {info.row.original.facility_name}
           </span>
@@ -245,9 +256,12 @@ const FacilitiesList = () => {
         return (
           <span
             style={{ cursor: "pointer" }}
-            onClick={() =>
-              gotoSingleSalesRepPage(info.row.original.sales_rep_id)
-            }
+            onClick={() => {
+              // gotoSingleFacilityPage(info.row.original.facility_id)
+              handleClickOpen();
+              setFacilityName(info.row.original.facility_name);
+              setFacilityId(info.row.original.facility_id);
+            }}
           >
             {info.row.original.sales_rep_name}
           </span>
@@ -279,9 +293,12 @@ const FacilitiesList = () => {
           <span>
             <Button
               className="actionButton"
-              onClick={() =>
+              onClick={() => {
                 gotoSingleFacilityPage(info.row.original.facility_id)
-              }
+                // handleClickOpen();
+                // setFacilityName(info.row.original.facility_name);
+                // setFacilityId(info.row.original.facility_id);
+              }}
             >
               View
             </Button>

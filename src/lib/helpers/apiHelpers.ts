@@ -9,6 +9,33 @@ export const getUniqueMonths = (data: any) => {
   return uniqueMonths;
 };
 
+export const getUniqueYears = (data: any) => {
+  let monthArray = data?.map((item: any) => item.year);
+  let uniqueYears = Array.from(new Set(monthArray));
+  return uniqueYears;
+};
+
+export const createMonthYearArray = (fromDate: string, toDate: string) => {
+  const result = [];
+  const start = new Date(fromDate);
+  const end = new Date(toDate);
+
+  let current = new Date(start);
+  while (current <= end) {
+    const month = current.toLocaleString('default', { month: 'short' });
+    const year = current.getFullYear().toString().slice(-2);
+    const valueMonth = current.toLocaleString('default', { month: 'short' }).toLowerCase();
+    const valueYear = current.getFullYear();
+    result.push({
+      title: `${month}'${year}`,
+      value: `${valueMonth}_${valueYear}`,
+    });
+    current.setMonth(current.getMonth() + 1);
+  }
+
+  return result;
+};
+
 export const getUniqueMonthsInBilling = (data: any) => {
   let monthArray = data?.flatMap((item: any) =>
     item.month_wise.map((monthItem: any) => monthItem.month.replace(/\s/g, ""))

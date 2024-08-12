@@ -5,6 +5,7 @@ ul {
   padding: 0 !important;
   list-style: none;
 }
+
 * {
   /* width */
   &::-webkit-scrollbar {
@@ -28,6 +29,7 @@ ul {
     background: #555;
   }
 }
+
 #salesRepresentativesPage {
   border-radius: 15px;
   overflow: hidden;
@@ -524,6 +526,215 @@ table {
   }
 }
 
+#salesRepSalaries {
+  .table {
+    padding: 0;
+  }
+
+  .s-no {
+    table {
+      thead th:first-child,
+      tbody td:first-child,
+      tfoot td:first-child {
+        width: 50px !important;
+        max-width: 50px !important;
+      }
+
+      // tfoot td:first-child {
+      //   font-size: 10px;
+      // }
+    }
+  }
+  .tableContainer {
+    overflow: auto;
+    padding: 0 !important;
+    td {
+      input {
+        max-width: 100%;
+      }
+    }
+  }
+
+  .tableContainer .thead .table-row .cell:first-child {
+    border-left: 0.633951px solid #e0e0e0 !important;
+    position: sticky !important;
+    left: 0 !important;
+    background: #f0edff !important;
+    z-index: 9;
+  }
+
+  .tableContainer .tbody .table-row .cell:first-child {
+    border-left: 0.633951px solid #e0e0e0 !important;
+    position: sticky !important;
+    left: 0 !important;
+    background: #fff !important;
+    z-index: 999;
+  }
+
+  .tableContainer .thead .table-row .cell:nth-child(2) {
+    border-left: 0.633951px solid #e0e0e0 !important;
+    position: sticky !important;
+    left: 100px !important;
+    background: #f0edff !important;
+    z-index: 9999;
+  }
+
+  .tableContainer .highlight-cell {
+    background: red !important;
+  }
+
+  // .tableContainer .thead .table-row .cell:nth-child(19) {
+  //   border-left: 0.633951px solid #e0e0e0 !important;
+  //   // position: sticky !important;
+  //   right: 220px !important;
+  //   background: #f0edff !important;
+  //   z-index: 999;
+  // }
+
+  // .tableContainer .thead .table-row .cell:nth-child(20) {
+  //   border-left: 0.633951px solid #e0e0e0 !important;
+  //   // position: sticky !important;
+  //   right: 100px !important;
+  //   background: #f0edff !important;
+  //   z-index: 999;
+  // }
+
+  // .tableContainer .tbody .table-row .cell:nth-child(19) {
+  //   border-left: 0.633951px solid #e0e0e0 !important;
+  //   // position: sticky !important;
+  //   right: 220px !important;
+  //   background: #fff !important;
+  //   z-index: 999;
+  // }
+
+  // .tableContainer .tbody .table-row .cell:nth-child(20) {
+  //   border-left: 0.633951px solid #e0e0e0 !important;
+  //   // position: sticky !important;
+  //   right: 100px !important;
+  //   background: #fff !important;
+  //   z-index: 999;
+  // }
+
+  .tableContainer .tbody .table-row .cell:nth-child(2) {
+    border-right: 0.633951px solid #e0e0e0 !important;
+    position: sticky !important;
+    left: 100px !important;
+    background: #fff !important;
+    z-index: 999;
+  }
+
+  .tableContainer .thead .table-row .cell:last-child {
+    border-left: 0.633951px solid #e0e0e0 !important;
+    position: sticky !important;
+    right: 0px !important;
+    background: #f0edff !important;
+    // z-index: 9999;
+  }
+  .tableContainer .thead .table-row .highlight-cell {
+    border-left: 0.633951px solid #e0e0e0 !important;
+    // position: sticky !important;
+    // right: 230px !important;
+    background: #f0edff !important;
+    // z-index: 9999;
+  }
+  // .tableContainer .thead .table-row .cell:nth-last-child(2){
+  //   border-left: 0.633951px solid #e0e0e0 !important;
+  //   position: sticky !important;
+  //   right: 115px !important;
+  //   background: #f0edff !important;
+  //   // z-index: 9999;
+  // }
+
+  .tableContainer .tbody .table-row .cell:last-child {
+    border-left: 0.633951px solid #e0e0e0 !important;
+    position: sticky !important;
+    right: 0px !important;
+    background: #fff !important;
+    // z-index: 999;
+  }
+  // .tableContainer .tbody .table-row .cell:nth-last-child(2) {
+  //   border-left: 0.633951px solid #e0e0e0 !important;
+  //   position: sticky !important;
+  //   right: 115px !important;
+  //   background: #fff !important;
+  //   // z-index: 999;
+  // }
+  .tableContainer .tbody .table-row .highlight-cell{
+    border-left: 0.633951px solid #e0e0e0 !important;
+    // position: sticky !important;
+    // right: 230px !important;
+    background: #fff !important;
+    // z-index: 999;
+  }
+  .tableContainer .tfootRow {
+    display: none;
+  }
+  .tableContainer .tfootRow .radiusLastChild .cell:first-child {
+    border-left: 0.633951px solid #e0e0e0 !important;
+    border-radius: 5px 0px 0px 5px !important;
+    position: sticky !important;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.12) !important;
+    left: 0 !important;
+    background: #eff1fa !important;
+  }
+
+  .tableContainer .tfootRow .radiusLastChild .cell:first-child {
+    border-left: 0.633951px solid #e0e0e0 !important;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.12) !important;
+    border-radius: 5px 0px 0px 5px !important;
+    position: sticky !important;
+    left: 0 !important;
+    background: #eff1fa !important;
+  }
+
+  .tableContainer .tfootRow .radiusLastChild .cell:nth-child(2) {
+    border-right: 0.633951px solid #e0e0e0 !important;
+    border-radius: 5px 0px 0px 5px !important;
+    position: sticky !important;
+    left: 50px !important;
+    background: #eff1fa !important;
+  }
+
+  .tableContainer .tfootRow .radiusLastChild .cell:nth-child(2) {
+    border-right: 0.633951px solid #e0e0e0 !important;
+    border-radius: 5px 0px 0px 5px !important;
+    position: sticky !important;
+    left: 50px !important;
+    background: #eff1fa !important;
+  }
+
+  // .tableContainer .tfootRow .radiusLastChild .cell:nth-child(20) {
+  //   border-left: 0.633951px solid #e0e0e0 !important;
+  //   // position: sticky !important;
+  //   right: 100px !important;
+  //   background: #eff1fa !important;
+  //   z-index: 999;
+  // }
+
+  .tableContainer .tfootRow .radiusLastChild .cell:last-child {
+    border-left: 0.633951px solid #e0e0e0 !important;
+    position: sticky !important;
+    right: 0px !important;
+    background: #eff1fa !important;
+    // z-index: 999;
+  }
+
+  // .tableContainer .tfootRow .radiusLastChild .cell:nth-child(19) {
+  //   border-left: 0.633951px solid #e0e0e0 !important;
+  //   // position: sticky !important;
+  //   right: 220px !important;
+  //   background: #eff1fa !important;
+  //   z-index: 999;
+  // }
+}
+#salesRepSalaries {
+  border-radius: 15px;
+  overflow: hidden;
+}
+#salesRepSalaries .tableContainer .tbody .table-row .cell:nth-child(2),
+#salesRepSalaries .tableContainer .tbody .table-row .cell:first-child {
+  z-index: 1 !important;
+}
 #caseTypesData {
   .table {
     padding: 0;
@@ -1721,6 +1932,7 @@ input:-webkit-autofill {
       z-index: 1;
     }
   }
+
   // .remove-tooltip {
   //   .highcharts-container {
   //     height: 30px !important;
@@ -1730,6 +1942,7 @@ input:-webkit-autofill {
     height: 30px !important;
   }
 }
+
 .lineGraph {
   .highcharts-yaxis-labels {
     display: none !important;

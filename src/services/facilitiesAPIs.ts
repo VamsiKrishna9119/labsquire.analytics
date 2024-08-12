@@ -103,48 +103,77 @@ export const getRevenueOfInsurancePayorsByFacilitiesIdAPI = async ({
     }
 };
 export const getTrendsForRevenueByFacilityIdAPI = async ({
-  pageName,
-  id,
-  queryParams,
+    pageName,
+    id,
+    queryParams,
 }: {
-  pageName: string;
-  id: string;
-  queryParams: any;
+    pageName: string;
+    id: string;
+    queryParams: any;
 }) => {
-  try {
-    const { success, data } = await $fetch.get(
-      `/${pageName}/${id}/trends/revenue`,
-      queryParams
-    );
-    if (!success) {
-      return handleAPIErrorResponse(data);
+    try {
+        const { success, data } = await $fetch.get(
+            `/${pageName}/${id}/trends/revenue`,
+            queryParams
+        );
+        if (!success) {
+            return handleAPIErrorResponse(data);
+        }
+        return data;
+    } catch (err) {
+        throw err;
     }
-    return data;
-  } catch (err) {
-    throw err;
-  }
 };
 export const getTrendsForVolumeByFacilityIdAPI = async ({
-  pageName,
-  id,
-  queryParams,
+    pageName,
+    id,
+    queryParams,
 }: {
-  pageName: string;
-  id: string;
-  queryParams: any;
+    pageName: string;
+    id: string;
+    queryParams: any;
 }) => {
-  try {
-    const { success, data } = await $fetch.get(
-      `/${pageName}/${id}/trends/volume`,
-      queryParams
-    );
+    try {
+        const { success, data } = await $fetch.get(
+            `/${pageName}/${id}/trends/volume`,
+            queryParams
+        );
 
-    if (!success) {
-      return handleAPIErrorResponse(data);
+        if (!success) {
+            return handleAPIErrorResponse(data);
+        }
+        return data;
+    } catch (err) {
+        throw err;
     }
-    return data;
-  } catch (err) {
-    throw err;
-  }
 };
 
+export const getAllCollectorsSalesRepsSalariesAPI = async (facilityId: any, params: any) => {
+    try {
+        const { success, data } = await $fetch.get(
+            `/sales-reps-salaries/facilities/${facilityId}/collectors`,
+            params
+        );
+        if (!success) {
+            return handleAPIErrorResponse(data);
+        }
+        return data;
+    } catch (err) {
+        throw err;
+    }
+};
+
+export const getAllSalesRepsSalariesAPI = async (facilityId: any, params: any) => {
+    try {
+        const { success, data } = await $fetch.get(
+            `/sales-reps-salaries/facilities/${facilityId}/sales-reps`,
+            params
+        );
+        if (!success) {
+            return handleAPIErrorResponse(data);
+        }
+        return data;
+    } catch (err) {
+        throw err;
+    }
+};

@@ -650,6 +650,7 @@ const SalesCaseTypeWiseTargets = () => {
   }, [params]);
 
   return (
+    
     <div className="s-no-column" id="salesTarget">
       <div>
         <SalesRepsTargetsFilters

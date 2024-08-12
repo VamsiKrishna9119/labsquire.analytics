@@ -30,6 +30,7 @@ import {
   rearrangeDataWithCasetypes,
 } from "@/lib/helpers/apiHelpers";
 import { useSelector } from "react-redux";
+import FacilitiesSaleRepsSalariesDialog from "../FacilitiesSaleRepsSalariesDialog";
 
 const FacilitiesView = () => {
   const { id } = useParams();
@@ -367,6 +368,11 @@ const FacilitiesView = () => {
                 searchParams={searchParams}
                 pageName={"facilities"}
                 tabValue={tabValue}
+              />
+            </Grid>
+            <Grid item xs={12}>
+              <FacilitiesSaleRepsSalariesDialog
+                facilityId={id}
               />
             </Grid>
           </Grid>
