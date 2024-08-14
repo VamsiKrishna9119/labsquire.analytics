@@ -11,7 +11,7 @@ import { prepareURLEncodedParams } from "../utils/prepareUrlEncodedParams";
 import { salesRepSalariescolumnDef } from "./SalesRepSalariesColumns";
 import SalesRepsSalariesFilters from "./SalesRepsSalariesFilters";
 import dayjs from "dayjs";
-import { customSortByMonth } from "@/lib/Pipes/sortAndGetData";
+import { customSortByMonth, sortByMonth } from "@/lib/Pipes/sortAndGetData";
 
 const SalesRepsSalaries = () => {
     const router = useRouter();
@@ -93,7 +93,7 @@ const SalesRepsSalaries = () => {
                 }
 
                 if (queryParams.order_by) {
-                    modifieData = customSortByMonth(
+                    modifieData = sortByMonth(
                         modifieData,
                         queryParams.order_type,
                         queryParams.order_by
@@ -163,11 +163,11 @@ const SalesRepsSalaries = () => {
         }
 
         router.push(`${pathname}${prepareURLEncodedParams("", queryParams)}`);
-        let data = [...completeData];
+        let data: any = [...completeData];
 
         if (orderBy && orderType) {
             if (orderBy) {
-                data = customSortByMonth(
+                data = sortByMonth(
                     data,
                     queryParams.order_type,
                     queryParams.order_by
@@ -208,7 +208,7 @@ const SalesRepsSalaries = () => {
     }, [monthsArray]);
 
     return (
-        <div  id="salesRepSalaries">
+        <div id="salesRepSalaries">
             <SalesRepsSalariesFilters
                 onUpdateData={onUpdateData}
                 queryPreparations={queryPreparations}
@@ -220,32 +220,32 @@ const SalesRepsSalaries = () => {
                 monthsArray={monthsArray}
             />
             <div className="s-no" >
-            <MultipleColumnsTableForTargets
-                data={allSalariesData}
-                columns={salesRepSalariescolumnDef({
-                    handleClickOpen,
-                    handleCose,
-                    open,
-                    setMonthData,
-                    monthData,
-                    setId,
-                    id,
-                    updateTargets,
-                    setFocusedField,
-                    focusedField,
-                    setMonthsArray,
-                    monthsArray
-                })}
-                loading={loading}
-                searchParams={searchParams}
-                getData={getAllSalesRepSalaries}
-                totalSumValues={coloumSums}
-                anotherSumValues={totalSumValues}
-            />
-            <LoadingComponent loading={loading} />
-            <Toaster richColors closeButton position="top-right" />
+                <MultipleColumnsTableForTargets
+                    data={allSalariesData}
+                    columns={salesRepSalariescolumnDef({
+                        handleClickOpen,
+                        handleCose,
+                        open,
+                        setMonthData,
+                        monthData,
+                        setId,
+                        id,
+                        updateTargets,
+                        setFocusedField,
+                        focusedField,
+                        setMonthsArray,
+                        monthsArray
+                    })}
+                    loading={loading}
+                    searchParams={searchParams}
+                    getData={getAllSalesRepSalaries}
+                    totalSumValues={coloumSums}
+                    anotherSumValues={totalSumValues}
+                />
+                <LoadingComponent loading={loading} />
+                <Toaster richColors closeButton position="top-right" />
             </div>
-          
+
         </div>
     );
 }
