@@ -1,36 +1,50 @@
 "use client";
 import SalesRepsTable from "@/components/DashboardPage/SalesRep/SalesRepsTable";
+import ExportButton from "@/components/core/ExportButton/ExportButton";
 import GlobalDateRangeFilter from "@/components/core/GlobalDateRangeFilter";
 import { addSerial } from "@/lib/Pipes/addSerial";
+import { getDatesForStatsCards } from "@/lib/helpers/apiHelpers";
+import { exportToExcelSalesRepTable } from "@/lib/helpers/exportsHelpers";
 import { getSalesRepsAPI } from "@/services/salesRepsAPIs";
-import { Backdrop } from "@mui/material";
+import { Backdrop, Button } from "@mui/material";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
+import { useSelector } from "react-redux";
+import {
+  addMonths,
+  endOfMonth,
+  startOfMonth,
+} from "rsuite/esm/internals/utils/date";
 
-const SalesRep = () => {
+const SalesRep = ({ searchParams }: any) => {
   const [salesReps, setSalesReps] = useState([]);
   const [totalRevenueSum, setTotalSumValues] = useState<any>([]);
   const [loading, setLoading] = useState<boolean>(true);
-  const [fromDate, setFromDate] = useState("")
-  const [toDate, setToDate] = useState("")
+  const [fromDate, setFromDate] = useState("");
+  const [toDate, setToDate] = useState("");
+  const [salesRepQueryParams, setSalesRepQueryParams] = useState<any>({});
+
   //query preparation method
-  const queryPreparations = async ({ fromDate = "", toDate = "" }: any) => {
-    let queryParams: any = {};
+  const queryPreparations = async (fromDate: any, toDate: any) => {
+    let queryParams: any = {
+      general_sales_reps_exclude_count: false,
+    };
     if (fromDate) {
       queryParams["from_date"] = fromDate;
     }
     if (toDate) {
       queryParams["to_date"] = toDate;
     }
+    setSalesRepQueryParams(queryParams);
     try {
-      await getAllSalesReps(queryParams)
+      await getAllSalesReps(queryParams);
     } catch (err: any) {
       console.error(err);
     } finally {
       setLoading(false);
     }
-  }
+  };
   const getAllSalesReps = async (queryParams: any) => {
     try {
       setLoading(true);
@@ -41,42 +55,7 @@ const SalesRep = () => {
 
         const modifieData = addSerial(data, 1, data?.length);
         setSalesReps(modifieData);
-
-        const totalCases = response?.data.reduce(
-          (sum: any, item: any) => sum + +item.total_cases,
-          0
-        );
-        const targeted_amount = response?.data.reduce(
-          (sum: any, item: any) => sum + +item.expected_amount,
-          0
-        );
-
-        const billedAmoumnt = response?.data.reduce(
-          (sum: any, item: any) => sum + +item.generated_amount,
-          0
-        );
-        const paidRevenueSum = response?.data.reduce(
-          (sum: any, item: any) => sum + +item.paid_amount,
-          0
-        );
-        const pendingAmoumnt = response?.data.reduce(
-          (sum: any, item: any) => sum + +item.pending_amount,
-          0
-        );
-
-        const result = [
-          { value: "Total", dolorSymbol: false },
-          { value: null, dolorSymbol: false },
-          { value: totalCases, dolorSymbol: false },
-          { value: targeted_amount, dolorSymbol: true },
-          { value: billedAmoumnt, dolorSymbol: true },
-          { value: paidRevenueSum, dolorSymbol: true },
-          { value: pendingAmoumnt, dolorSymbol: true },
-          { value: null, dolorSymbol: false },
-
-        ];
-
-        setTotalSumValues(result);
+        setFooterValuData(data);
       } else {
         throw response;
       }
@@ -86,16 +65,59 @@ const SalesRep = () => {
       setLoading(false);
     }
   };
+  const setFooterValuData = (data: any[]) => {
+    const totalFacilities = data.reduce(
+      (sum: any, item: any) => sum + +item.total_facilities,
+      0
+    );
+    const activeFacilities = data.reduce(
+      (sum: any, item: any) => sum + +item.active_facilities,
+      0
+    );
+    const targetVolume = data.reduce(
+      (sum: any, item: any) =>
+        sum + +(item.total_targets ? item.total_targets : 0),
+      0
+    );
+    const totalVolume = data.reduce(
+      (sum: any, item: any) => sum + +item.total_cases,
+      0
+    );
+
+    const result: any = [
+      { value: "Total", dolorSymbol: false },
+      { value: null, dolorSymbol: false },
+      { value: null, dolorSymbol: false },
+      { value: totalFacilities, dolorSymbol: false },
+      { value: activeFacilities, dolorSymbol: false },
+      { value: targetVolume, dolorSymbol: false },
+      { value: totalVolume, dolorSymbol: false },
+      { value: null, dolorSymbol: false },
+      { value: null, dolorSymbol: false },
+    ];
+    setTotalSumValues(result);
+  };
+
+  const callFunctionDefaultParams = () => {
+    let yesterday = new Date();
+    yesterday.setDate(yesterday.getDate() - 1);
+    let thisMonth = [startOfMonth(new Date()), new Date()];
+    let lastmonth = [
+      startOfMonth(addMonths(new Date(), -1)),
+      endOfMonth(addMonths(new Date(), -1)),
+    ];
+    let defaultDates = getDatesForStatsCards(thisMonth);
+    queryPreparations(defaultDates[0], defaultDates[1]);
+  };
 
   useEffect(() => {
-    queryPreparations({});
-  }, []);
+    if (Object.keys(salesRepQueryParams)?.length) {
+      queryPreparations(searchParams?.from_date, searchParams?.to_date);
+    } else {
+      callFunctionDefaultParams();
+    }
+  }, [searchParams]);
 
-  const onChangeData = (fromDate: any, toDate: any) => {
-    queryPreparations({ fromDate, toDate });
-    setFromDate(fromDate);
-    setToDate(toDate);
-  };
   return (
     <div
       className="eachDataCard mb-10 s-no-column"
@@ -107,7 +129,15 @@ const SalesRep = () => {
           <Image alt="" src="/tableDataIcon.svg" height={20} width={20} />
           Sales Representatives
         </h3>
-        <GlobalDateRangeFilter onChangeData={onChangeData} />
+        <div style={{ display: "flex", flexDirection: "row", gap: "0.9rem" }}>
+          {/* <GlobalDateRangeFilter onChangeData={onChangeData} /> */}
+          <ExportButton
+            onClick={() => {
+              exportToExcelSalesRepTable(salesReps, totalRevenueSum);
+            }}
+            disabled={salesReps?.length === 0 ? true : false}
+          />
+        </div>
       </div>
       <div className="cardBody">
         <SalesRepsTable

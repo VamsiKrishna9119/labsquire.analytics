@@ -1,11 +1,21 @@
+import { changeDateToUTC } from "@/lib/helpers/apiHelpers";
+import { exportToExcelCaseTypesTable } from "@/lib/helpers/exportsHelpers";
 import SearchIcon from "@mui/icons-material/Search";
 import { TextField } from "@mui/material";
 import Grid from "@mui/material/Grid";
 import InputAdornment from "@mui/material/InputAdornment";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ChangeEvent, useEffect, useState } from "react";
+import ExportButton from "../core/ExportButton/ExportButton";
 import GlobalDateRangeFilter from "../core/GlobalDateRangeFilter";
-const CaseTypeFilters = ({ onUpdateData, queryPreparations, dateFilterDefaultValue, setDateFilterDefaultValue }: any) => {
+const CaseTypeFilters = ({
+  onUpdateData,
+  queryPreparations,
+  dateFilterDefaultValue,
+  setDateFilterDefaultValue,
+  totalSumValues,
+  completeData,
+}: any) => {
   const params = useSearchParams();
   const [status, setStatus] = useState("all");
   const [search, setSearch] = useState("");
@@ -18,12 +28,10 @@ const CaseTypeFilters = ({ onUpdateData, queryPreparations, dateFilterDefaultVal
   const onChangeData = (fromDate: any, toDate: any) => {
     if (fromDate) {
       queryPreparations({ fromDate, toDate });
-      setDateFilterDefaultValue([new Date(fromDate), new Date(toDate)])
-    }
-    else {
-      setDateFilterDefaultValue("", "")
+      setDateFilterDefaultValue(changeDateToUTC(fromDate, toDate));
+    } else {
+      setDateFilterDefaultValue("", "");
       queryPreparations({});
-
     }
   };
   return (
@@ -34,9 +42,11 @@ const CaseTypeFilters = ({ onUpdateData, queryPreparations, dateFilterDefaultVal
         </Grid>
         <Grid item xs={9}>
           <ul className="filterLists">
-
             <li className="eachFilterLists">
-              <GlobalDateRangeFilter onChangeData={onChangeData} dateFilterDefaultValue={dateFilterDefaultValue} />
+              <GlobalDateRangeFilter
+                onChangeData={onChangeData}
+                dateFilterDefaultValue={dateFilterDefaultValue}
+              />
             </li>
             <li className="eachFilterLists">
               <TextField
@@ -58,7 +68,14 @@ const CaseTypeFilters = ({ onUpdateData, queryPreparations, dateFilterDefaultVal
                 }}
               />
             </li>
-
+            <li className="eachFilterLists">
+              <ExportButton
+                onClick={() => {
+                  exportToExcelCaseTypesTable(completeData, totalSumValues);
+                }}
+                disabled={completeData?.length === 0 ? true : false}
+              />
+            </li>
           </ul>
         </Grid>
       </Grid>

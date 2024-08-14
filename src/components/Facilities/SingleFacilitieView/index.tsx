@@ -24,6 +24,13 @@ import SingleFacilitieCaseTypeDetails from "./SingleFacilitiesCaseTypeDetails";
 import InsurancePayorsForFacilities from "@/components/InsurancePayors/InsurancePayorsForFacilities";
 import GlobalTabsForSinglePage from "@/components/core/GlobalTabsForSinglePage";
 import GlobalCaseTypesAutoComplete from "@/components/core/GlobalCaseTypesAutoComplete";
+import TrendsForFacilities from "./Trends";
+import {
+  changeDateToUTC,
+  rearrangeDataWithCasetypes,
+} from "@/lib/helpers/apiHelpers";
+import { useSelector } from "react-redux";
+import FacilitiesSaleRepsSalariesDialog from "../FacilitiesSaleRepsSalariesDialog";
 
 const FacilitiesView = () => {
   const { id } = useParams();
@@ -42,34 +49,42 @@ const FacilitiesView = () => {
   const [caseTypeLoading, setCaseTypeLoading] = useState(true);
   const [tabValue, setTabValue] = useState("Volume");
   const [singleFacilityDetails, setSingleFacilityDetails] = useState<any>();
-  const [selectedCaseValueForInsurance, setSelectedCaseValueForInsurance] = useState<any>(null);
-
-
+  const [selectedCaseValueForInsurance, setSelectedCaseValueForInsurance] =
+    useState<any>(null);
+  const userType = useSelector(
+    (state: any) => state.auth.user?.user_details?.user_type
+  );
   //get revenue stats count
   const getRevenueStatsCount = async (queryParams: any) => {
     setLoading(true);
     try {
-      const response = await getFacilitiesRevenueStatsDetailsAPI(id, queryParams);
+      const response = await getFacilitiesRevenueStatsDetailsAPI(
+        id,
+        queryParams
+      );
       setRevenueStatsDetails(response?.data);
     } catch (error) {
       console.error("Error fetching data:", error);
     } finally {
       setLoading(false);
     }
-  }
+  };
 
   //get volume stats count
   const getVolumeStatsCount = async (queryParams: any) => {
     setLoading(true);
     try {
-      const response = await getFacilitiesVolumeStatsDetailsAPI(id, queryParams);
+      const response = await getFacilitiesVolumeStatsDetailsAPI(
+        id,
+        queryParams
+      );
       setVolumeStatsDetails(response?.data);
     } catch (error) {
       console.error("Error fetching data:", error);
     } finally {
       setLoading(false);
     }
-  }
+  };
 
   //get the stats counts
   const getStatsCounts = async (fromDate: any, toDate: any) => {
@@ -86,11 +101,10 @@ const FacilitiesView = () => {
 
       let queryString = prepareURLEncodedParams("", queryParams);
 
-      router.push(`${pathName}${queryString}`);
+      router.replace(`${pathName}${queryString}`);
 
       await getRevenueStatsCount(queryParams);
-      await getVolumeStatsCount(queryParams)
-
+      await getVolumeStatsCount(queryParams);
     } catch (error) {
       console.error("Error fetching data:", error);
     } finally {
@@ -99,7 +113,11 @@ const FacilitiesView = () => {
   };
 
   //query preparation method
-  const queryPreparations = async (fromDate: any, toDate: any, tabValue: string) => {
+  const queryPreparations = async (
+    fromDate: any,
+    toDate: any,
+    tabValue: string
+  ) => {
     let queryParams: any = {};
 
     if (fromDate) {
@@ -110,9 +128,8 @@ const FacilitiesView = () => {
     }
     try {
       if (tabValue == "Revenue") {
-        await getCaseTypesRevenueStats(queryParams)
-      }
-      else {
+        await getCaseTypesRevenueStats(queryParams);
+      } else {
         await getCaseTypesVolumeStats(queryParams);
       }
     } catch (err: any) {
@@ -120,15 +137,16 @@ const FacilitiesView = () => {
     } finally {
       setLoading(false);
     }
-  }
-
+  };
 
   //get the caseTypesRevenue data
   const getCaseTypesRevenueStats = async (queryParams: any) => {
     setCaseTypeLoading(true);
     try {
-
-      const response = await getSingleFacilityCaseTypesRevenueAPI(id as string, queryParams);
+      const response = await getSingleFacilityCaseTypesRevenueAPI(
+        id as string,
+        queryParams
+      );
       if (response.status == 200 || response?.status == 201) {
         let paidRevenueSum = 0;
         let totalRevenueSum = 0;
@@ -149,7 +167,8 @@ const FacilitiesView = () => {
           { value: pendingRevenueSum, dolorSymbol: true },
         ];
         setTotalSumValues(result);
-        setCaseTypesStatsData(response?.data);
+        let rearrangedData = rearrangeDataWithCasetypes(response?.data);
+        setCaseTypesStatsData(rearrangedData);
       }
     } catch (err) {
       console.error(err);
@@ -162,7 +181,10 @@ const FacilitiesView = () => {
   const getCaseTypesVolumeStats = async (queryParams: any) => {
     setCaseTypeLoading(true);
     try {
-      const response = await getSingleFacilityCaseTypesVolumeAPI(id as string, queryParams);
+      const response = await getSingleFacilityCaseTypesVolumeAPI(
+        id as string,
+        queryParams
+      );
       if (response.status == 200 || response?.status == 201) {
         let totalCases = 0;
         let completedCases = 0;
@@ -181,7 +203,8 @@ const FacilitiesView = () => {
           { value: pendingCases, dolorSymbol: false },
         ];
         setTotalSumValues(result);
-        setCaseTypesStatsData(response?.data);
+        let rearrangedData = rearrangeDataWithCasetypes(response?.data);
+        setCaseTypesStatsData(rearrangedData);
       }
     } catch (err) {
       console.error(err);
@@ -199,14 +222,12 @@ const FacilitiesView = () => {
   const onChangeData = (fromDate: any, toDate: any) => {
     if (fromDate) {
       getStatsCounts(fromDate, toDate);
-      setDateFilterDefaultValue([new Date(fromDate), new Date(toDate)]);
+      setDateFilterDefaultValue(changeDateToUTC(fromDate, toDate));
       queryPreparations(fromDate, toDate, tabValue);
-
-    }
-    else {
+    } else {
       setDateFilterDefaultValue("");
       getStatsCounts("", "");
-      router.push(`/facilities/${id}`);
+      router.replace(`/facilities/${id}`);
       queryPreparations(fromDate, toDate, tabValue);
     }
   };
@@ -233,16 +254,15 @@ const FacilitiesView = () => {
       getSingleFacilityDetails();
     }
     if (searchParams?.from_date) {
-      setDateFilterDefaultValue([
-        new Date(searchParams?.from_date),
-        new Date(searchParams?.to_date),
-      ]);
+      setDateFilterDefaultValue(
+        changeDateToUTC(searchParams?.from_date, searchParams?.to_date)
+      );
     }
   }, []);
 
   useEffect(() => {
     queryPreparations(searchParams?.from_date, searchParams?.to_date, tabValue);
-  }, [tabValue])
+  }, [tabValue]);
 
   return (
     <div>
@@ -276,10 +296,6 @@ const FacilitiesView = () => {
               </div>
             </div>
             <div className="gridItem flex items-center justify-end">
-              <GlobalTabsForSinglePage
-                setTabValue={setTabValue}
-                tabValue={tabValue}
-              />
               <GlobalDateRangeFilter
                 onChangeData={onChangeData}
                 dateFilterDefaultValue={dateFilterDefaultValue}
@@ -330,10 +346,11 @@ const FacilitiesView = () => {
                     />
                     Insurance Payors
                   </h3>
-                  <div style={{ width: "30%" }}>
+                  <div style={{ width: "20%" }} className="searchInput">
                     <GlobalCaseTypesAutoComplete
                       selectedCaseValue={selectedCaseValueForInsurance}
-                      setSelectedCaseValue={setSelectedCaseValueForInsurance} />
+                      setSelectedCaseValue={setSelectedCaseValueForInsurance}
+                    />
                   </div>
                 </div>
                 <div className="cardBody">
@@ -342,13 +359,21 @@ const FacilitiesView = () => {
                     pageName={"facilities"}
                     tabValue={tabValue}
                     selectedCaseValue={selectedCaseValueForInsurance}
-
                   />
                 </div>
               </div>
             </Grid>
             <Grid item xs={5}>
-              <Trends searchParams={searchParams} pageName={"facilities"} tabValue={tabValue} />
+              <TrendsForFacilities
+                searchParams={searchParams}
+                pageName={"facilities"}
+                tabValue={tabValue}
+              />
+            </Grid>
+            <Grid item xs={12}>
+              <FacilitiesSaleRepsSalariesDialog
+                facilityId={id}
+              />
             </Grid>
           </Grid>
         </div>

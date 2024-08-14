@@ -1,5 +1,5 @@
 import { formatMonthYear } from "@/lib/helpers/apiHelpers";
-import { } from "@/services/revenueAPIs";
+import {} from "@/services/revenueAPIs";
 import {
   getTrendsForRevenueBySalesRepIdAPI,
   getTrendsForVolumeBySalesRepIdAPI,
@@ -11,7 +11,15 @@ import Image from "next/image";
 import { useParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
-const TrendsDataGraph = ({ graphType, searchParams, pageName }: { graphType: string, searchParams: any, pageName: string }) => {
+const TrendsDataGraph = ({
+  graphType,
+  searchParams,
+  pageName,
+}: {
+  graphType: string;
+  searchParams: any;
+  pageName: string;
+}) => {
   const [trendsData, setTrendsData] = useState<any>([]);
 
   const { id } = useParams();
@@ -20,7 +28,6 @@ const TrendsDataGraph = ({ graphType, searchParams, pageName }: { graphType: str
   const getSalesRepRevenue = async (fromDate: any, toDate: any) => {
     setLoading(true);
     try {
-
       let queryParams: any = {};
 
       if (fromDate) {
@@ -34,22 +41,24 @@ const TrendsDataGraph = ({ graphType, searchParams, pageName }: { graphType: str
       if (graphType == "revenue") {
         response = await getTrendsForRevenueBySalesRepIdAPI({
           pageName,
-          id: id as string, queryParams
+          id: id as string,
+          queryParams,
         });
+        setTrendsData(response?.data);
       } else if (graphType == "volume") {
         response = await getTrendsForVolumeBySalesRepIdAPI({
           pageName,
-          id: id as string, queryParams
+          id: id as string,
+          queryParams,
         });
+        setTrendsData(response?.mergedData);
       }
-      setTrendsData(response?.data);
     } catch (err) {
       console.error(err);
     } finally {
       setLoading(false);
     }
   };
-
 
   let options = {
     chart: {
@@ -60,7 +69,7 @@ const TrendsDataGraph = ({ graphType, searchParams, pageName }: { graphType: str
       },
     },
     title: {
-      text: graphType == "volume" ? "Total Volume" : "Total Revenue",
+      text: graphType == "volume" ? "Volume" : "Revenue",
     },
     xAxis: {
       categories: trendsData?.map((item: any) => formatMonthYear(item?.month)),
@@ -71,31 +80,73 @@ const TrendsDataGraph = ({ graphType, searchParams, pageName }: { graphType: str
       },
     },
     tooltip: {
-      formatter: function (this: Highcharts.TooltipFormatterContextObject | any): string {
-        if (graphType == "revenue")
-          return this.point.category + " <b>" + ': $' + Highcharts.numberFormat(this.point.y, 2, '.', ',') + "</b>";
-        else
-          return this.point.category + ':' + '<b>' + Highcharts.numberFormat(this.point.y, 0, '.', ',') + '<b>';
-      }
+      crosshairs: true,
+      shared: true,
+      tooltip: {
+        crosshairs: true,
+        shared: true,
+        formatter: function (
+          this: Highcharts.TooltipFormatterContextObject | any
+        ): string {
+          let month = this.point.category;
+          let totalCases =
+            this.series.chart.series[0].data[
+              this.point.index
+            ].y.toLocaleString();
+          let totalTargets =
+            this.series.chart.series[1].data[
+              this.point.index
+            ].y.toLocaleString();
+
+          return (
+            month +
+            "<br>" +
+            "Received: <b>" +
+            totalCases +
+            "</b><br>" +
+            "Target: <b>" +
+            totalTargets +
+            "</b>"
+          );
+        },
+      },
     },
     series: [
       {
-        name:
-          graphType == "volume"
-            ? "Total Volume"
-            : "Total Revenue",
+        name: graphType == "volume" ? "Target" : "Total Revenue",
         data:
           graphType == "volume"
-            ? trendsData?.length ? trendsData?.map((item: any) => +item.total_cases) : []
-            : trendsData?.length ? trendsData?.map((item: any) => +item.paid_amount) : [],
+            ? trendsData?.length
+              ? trendsData?.map((item: any) => +item.total_target)
+              : []
+            : trendsData?.length
+            ? trendsData?.map((item: any) => +item.paid_amount)
+            : [],
         animation: {
           opacity: 1, // Set opacity animation for smoother entrance
         },
+        type: "line",
+        color: "#46c8ff",
+        zIndex: 9999,
+      },
+      {
+        name: graphType == "volume" ? "Received" : "Total Revenue",
+        data:
+          graphType == "volume"
+            ? trendsData?.length
+              ? trendsData?.map((item: any) => +item.total_volume)
+              : []
+            : trendsData?.length
+            ? trendsData?.map((item: any) => +item.paid_amount)
+            : [],
+        animation: {
+          opacity: 1, // Set opacity animation for smoother entrance
+        },
+        type: "column",
+        color: "#544fc5",
       },
     ],
-
-
-  }
+  };
 
   useEffect(() => {
     // setTrendsData({});
@@ -104,10 +155,10 @@ const TrendsDataGraph = ({ graphType, searchParams, pageName }: { graphType: str
 
   return (
     <div style={{ position: "relative" }}>
-      {trendsData?.length ?
+      {trendsData?.length ? (
         <HighchartsReact highcharts={Highcharts} options={options} />
-
-        : !loading ? <div
+      ) : !loading ? (
+        <div
           style={{
             display: "flex",
             justifyContent: "center",
@@ -115,16 +166,23 @@ const TrendsDataGraph = ({ graphType, searchParams, pageName }: { graphType: str
             height: "40vh",
           }}
         >
-          <Image src="/NoDataImageAnalytics.svg" alt="" height={150} width={250} />
-        </div> : <div
+          <Image
+            src="/NoDataImageAnalytics.svg"
+            alt=""
+            height={150}
+            width={250}
+          />
+        </div>
+      ) : (
+        <div
           style={{
             display: "flex",
             justifyContent: "center",
             alignItems: "center",
             height: "40vh",
           }}
-        >
-        </div>}
+        ></div>
+      )}
       {loading ? (
         <Backdrop
           open={true}

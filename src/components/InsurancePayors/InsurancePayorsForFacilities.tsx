@@ -7,6 +7,8 @@ import { getRevenueOfInsurancePayorsByFacilitiesIdAPI, getVolumeOfInsurancePayor
 import { Backdrop } from "@mui/material";
 import SingleColumnTable from "../core/Table/SingleColumn/SingleColumnTable";
 import { prepareURLEncodedParams } from "../utils/prepareUrlEncodedParams";
+import ExportButton from "../core/ExportButton/ExportButton";
+import { exportToExcelInsurancePayorsFacilities } from "@/lib/helpers/exportsHelpers";
 
 const InsurancePayorsForFacilities = ({ searchParams, pageName, tabValue, selectedCaseValue }: any) => {
     const { id } = useParams();
@@ -235,7 +237,7 @@ const InsurancePayorsForFacilities = ({ searchParams, pageName, tabValue, select
         {
             accessorFn: (row: any) => row.completed_cases,
             id: "completed_cases",
-            header: () => <span style={{ whiteSpace: "nowrap" }}>FINALISED</span>,
+            header: () => <span style={{ whiteSpace: "nowrap" }}>FINALIZED</span>,
             footer: (props: any) => props.column.id,
             width: "70px",
             maxWidth: "100px",
@@ -285,6 +287,15 @@ const InsurancePayorsForFacilities = ({ searchParams, pageName, tabValue, select
 
     return (
         <div style={{ position: "relative" }}>
+            <ExportButton
+                onClick={() => {
+                    exportToExcelInsurancePayorsFacilities(
+                        insuranceData,
+                        totalInsurancePayors
+                    );
+                }}
+                disabled={insuranceData?.length === 0 || tabValue == "Revenue" ? true : false}
+            ></ExportButton>
             <SingleColumnTable
                 data={insuranceData}
                 columns={tabValue == "Revenue" ? Revenuecolumns : Volumecolumns}

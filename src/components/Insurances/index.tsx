@@ -10,6 +10,7 @@ import LoadingComponent from "../core/LoadingComponent";
 import MultipleColumnsTableForSalesRep from "../core/Table/MultitpleColumn/MultipleColumnsTableForSalesRep";
 import { prepareURLEncodedParams } from "../utils/prepareUrlEncodedParams";
 import InsurancesFilters from "./InsurancesFilters";
+import { changeDateToUTC } from "@/lib/helpers/apiHelpers";
 
 const InsurancesComponent = () => {
   const router = useRouter();
@@ -23,7 +24,6 @@ const InsurancesComponent = () => {
   const [completeData, setCompleteData] = useState([]);
   const [dateFilterDefaultValue, setDateFilterDefaultValue] = useState<any>();
   const [loading, setLoading] = useState<boolean>(true);
-
 
   //query preparation method
   const queryPreparations = async ({
@@ -51,13 +51,13 @@ const InsurancesComponent = () => {
       queryParams["order_type"] = orderType;
     }
     try {
-      await getInsurancesList(queryParams)
+      await getInsurancesList(queryParams);
     } catch (err: any) {
       console.error(err);
     } finally {
       setLoading(false);
     }
-  }
+  };
 
   //get the list of Facilities
   const getInsurancesList = async (queryParams: any) => {
@@ -85,23 +85,15 @@ const InsurancesComponent = () => {
                 ?.includes(search?.toLowerCase()?.trim())
           );
         }
-        data = sortAndGetData(data, queryParams.order_by, queryParams.order_type);
+        data = sortAndGetData(
+          data,
+          queryParams.order_by,
+          queryParams.order_type
+        );
         const modifieData = addSerial(data, 1, data?.length);
         setinsurancesData(modifieData);
         const totalCases = data.reduce(
           (sum: any, item: any) => sum + +item.total_cases,
-          0
-        );
-        const billedAmoumnt = data.reduce(
-          (sum: any, item: any) => sum + +item.generated_amount,
-          0
-        );
-        const paidRevenueSum = data.reduce(
-          (sum: any, item: any) => sum + +item.paid_amount,
-          0
-        );
-        const pendingAmoumnt = data.reduce(
-          (sum: any, item: any) => sum + +item.pending_amount,
           0
         );
         const totalNoOfFacilities = data.reduce(
@@ -114,11 +106,7 @@ const InsurancesComponent = () => {
           { value: null, dolorSymbol: false },
           { value: totalNoOfFacilities, dolorSymbol: false },
           { value: totalCases, dolorSymbol: false },
-          { value: billedAmoumnt, dolorSymbol: true },
-          { value: paidRevenueSum, dolorSymbol: true },
-          { value: pendingAmoumnt, dolorSymbol: true },
           { value: null, dolorSymbol: false },
-
         ];
         setTotalSumValues(result);
       }
@@ -129,7 +117,7 @@ const InsurancesComponent = () => {
     }
   };
 
-  const goToSingleRepPage = (Id: string) => {
+  const gotoSingleInsurancePage = (Id: string) => {
     let queryString = "";
     const queryParams: any = {};
     if (params.get("from_date")) {
@@ -163,8 +151,17 @@ const InsurancesComponent = () => {
       width: "220px",
       maxWidth: "220px",
       minWidth: "220px",
-      cell: ({ getValue }: any) => {
-        return <span>{getValue()}</span>;
+      cell: (info: any) => {
+        return (
+          <span
+            style={{ cursor: "pointer" }}
+            onClick={() =>
+              gotoSingleInsurancePage(info.row.original.insurance_payor_id)
+            }
+          >
+            {info.row.original.insurance_payor_name}
+          </span>
+        );
       },
     },
     {
@@ -184,7 +181,7 @@ const InsurancesComponent = () => {
     {
       accessorFn: (row: any) => row.total_cases,
       id: "total_cases",
-      header: () => <span style={{ whiteSpace: "nowrap" }}>TOTAL CASES</span>,
+      header: () => <span style={{ whiteSpace: "nowrap" }}>RECEIVED</span>,
       footer: (props: any) => props.column.id,
       width: "200px",
       maxWidth: "200px",
@@ -193,47 +190,7 @@ const InsurancesComponent = () => {
         return <span>{getValue().toLocaleString()}</span>;
       },
     },
-    {
-      accessorFn: (row: any) => row._id,
-      header: () => <span style={{ whiteSpace: "nowrap" }}>REVENUE</span>,
-      id: "revenue",
-      width: "800px",
-      columns: [
-        {
-          accessorFn: (row: any) => row.generated_amount,
-          id: "generated_amount",
-          header: () => <span style={{ whiteSpace: "nowrap" }}>BILLED</span>,
-          width: "200px",
-          maxWidth: "200px",
-          minWidth: "200px",
-          cell: ({ getValue }: any) => {
-            return <span>{formatMoney(getValue())}</span>;
-          },
-        },
-        {
-          accessorFn: (row: any) => row.paid_amount,
-          header: () => <span style={{ whiteSpace: "nowrap" }}>RECEIVED</span>,
-          id: "paid_amount",
-          width: "200px",
-          maxWidth: "200px",
-          minWidth: "200px",
-          cell: ({ getValue }: any) => {
-            return <span>{formatMoney(getValue())}</span>;
-          },
-        },
-        {
-          accessorFn: (row: any) => row.pending_amount,
-          header: () => <span style={{ whiteSpace: "nowrap" }}>ARREARS</span>,
-          id: "pending_amount",
-          width: "200px",
-          maxWidth: "200px",
-          minWidth: "200px",
-          cell: ({ getValue }: any) => {
-            return <span>{formatMoney(getValue())}</span>;
-          },
-        },
-      ],
-    },
+
     {
       accessorFn: (row: any) => row.actions,
       id: "actions",
@@ -248,7 +205,7 @@ const InsurancesComponent = () => {
             <Button
               className="actionButton"
               onClick={() =>
-                goToSingleRepPage(info.row.original.insurance_payor_id)
+                gotoSingleInsurancePage(info.row.original.insurance_payor_id)
               }
             >
               View
@@ -322,19 +279,6 @@ const InsurancesComponent = () => {
       (sum: any, item: any) => sum + +item.total_cases,
       0
     );
-
-    const billedAmoumnt = data.reduce(
-      (sum: any, item: any) => sum + +item.generated_amount,
-      0
-    );
-    const paidRevenueSum = data.reduce(
-      (sum: any, item: any) => sum + +item.paid_amount,
-      0
-    );
-    const pendingAmoumnt = data.reduce(
-      (sum: any, item: any) => sum + +item.pending_amount,
-      0
-    );
     const totalNoOfFacilities = data.reduce(
       (sum: any, item: any) => sum + +item.no_of_facilities,
       0
@@ -345,11 +289,7 @@ const InsurancesComponent = () => {
       { value: null, dolorSymbol: false },
       { value: totalNoOfFacilities, dolorSymbol: false },
       { value: totalCases, dolorSymbol: false },
-      { value: billedAmoumnt, dolorSymbol: true },
-      { value: paidRevenueSum, dolorSymbol: true },
-      { value: pendingAmoumnt, dolorSymbol: true },
       { value: null, dolorSymbol: false },
-
     ];
     setTotalSumValues(result);
   };
@@ -361,10 +301,9 @@ const InsurancesComponent = () => {
       searchValue: searchParams?.search,
     });
     if (searchParams?.from_date) {
-      setDateFilterDefaultValue([
-        new Date(searchParams?.from_date),
-        new Date(searchParams?.to_date),
-      ]);
+      setDateFilterDefaultValue(
+        changeDateToUTC(searchParams?.from_date, searchParams?.to_date)
+      );
     }
   }, []);
 
@@ -375,11 +314,10 @@ const InsurancesComponent = () => {
   }, [params]);
 
   return (
-    <section
-      id="salesRepresentativesPage"
-      className="insurancesPage s-no-column"
-    >
+    <section id="InsuranceTablePage" className="insurancesPage s-no-column">
       <InsurancesFilters
+        totalSumValues={totalSumValues}
+        completeData={insurancesData}
         onUpdateData={onUpdateData}
         queryPreparations={queryPreparations}
         dateFilterDefaultValue={dateFilterDefaultValue}

@@ -3,15 +3,26 @@ import CaseTypes from "@/components/DashboardPage/CaseType";
 import Stats from "@/components/DashboardPage/Stats";
 import InsurancePayorsForSalesRep from "@/components/InsurancePayors/InsurancePayorsForSalesRep";
 import Trends from "@/components/Trends";
+import GlobalCaseTypesAutoComplete from "@/components/core/GlobalCaseTypesAutoComplete";
 import GlobalDateRangeFilter from "@/components/core/GlobalDateRangeFilter";
 import GlobalTabsForSinglePage from "@/components/core/GlobalTabsForSinglePage";
+import {
+  averageUptoDateTargets,
+  averageUptoDateTargetsForSalesReps,
+  changeDateToUTC,
+  getDatesForStatsCards,
+  rearrangeDataWithCasetypes
+} from "@/lib/helpers/apiHelpers";
 import { prepareURLEncodedParams } from "@/lib/prepareUrlEncodedParams";
 import {
   getSingleRepDeatilsAPI,
   getSingleSalesRepCaseTypesRevenueAPI,
   getSingleSalesRepCaseTypesVolumeAPI,
 } from "@/services/salesRepsAPIs";
-import { getSalesRepRevenueStatsDetailsAPI, getSalesRepVolumeStatsDetailsAPI } from "@/services/statsAPI";
+import {
+  getSalesRepRevenueStatsDetailsAPI,
+  getSalesRepVolumeStatsDetailsAPI,
+} from "@/services/statsAPI";
 import { ArrowBack } from "@mui/icons-material";
 import { Avatar } from "@mui/material";
 import Grid from "@mui/material/Grid";
@@ -24,16 +35,19 @@ import {
 } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
+import { startOfMonth } from "rsuite/esm/internals/utils/date";
 import Facilities from "./Facilities";
 import SingleSalesRepCaseTypeDetails from "./SingleSalesRepCaseTypeDetails";
-import GlobalCaseTypesAutoComplete from "@/components/core/GlobalCaseTypesAutoComplete";
+import dayjs from "dayjs";
 const SalesRepView = () => {
   const { id } = useParams();
   const router = useRouter();
   const pathName = usePathname();
 
-  const userType = useSelector((state: any) => state.auth.user?.user_details?.user_type)
-
+  const userType = useSelector(
+    (state: any) => state.auth.user?.user_details?.user_type
+  );
+  const [statsSeletedDate, setSeletedStatsDate] = useState<any>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [revenueStatsDetails, setRevenueStatsDetails] = useState<any>();
   const [volumeStatsDetails, setVolumeStatsDetails] = useState<any>();
@@ -47,10 +61,11 @@ const SalesRepView = () => {
   );
   const [caseTypeLoading, setCaseTypeLoading] = useState(true);
   const [tabValue, setTabValue] = useState("Volume");
-  const [selectedCaseValueForInsurance, setSelectedCaseValueForInsurance] = useState<any>(null);
-
-  const [selectedCaseValueForFacilities, setSelectedCaseValueForFacilities] = useState<any>(null);
-
+  const [selectedCaseValueForInsurance, setSelectedCaseValueForInsurance] =
+    useState<any>(null);
+  const [dayWiseTargetsEnable, setDayWiseTargetsEnable] = useState<boolean>()
+  const [selectedCaseValueForFacilities, setSelectedCaseValueForFacilities] =
+    useState<any>(null);
 
   //get revenue stats count
   const getRevenueStatsCount = async (queryParams: any) => {
@@ -60,7 +75,7 @@ const SalesRepView = () => {
     } catch (error) {
       console.error("Error fetching data:", error);
     }
-  }
+  };
 
   //get volume stats count
   const getVolumeStatsCount = async (queryParams: any) => {
@@ -70,30 +85,27 @@ const SalesRepView = () => {
     } catch (error) {
       console.error("Error fetching data:", error);
     }
-  }
-
+  };
 
   //get the stats counts
-  const getStatsCounts = async (fromDate: any, toDate: any) => {
+  const getStatsCounts = async () => {
     setLoading(true);
+    let thisMonth = [startOfMonth(new Date()), new Date()];
+    let defaultDates = getDatesForStatsCards(thisMonth);
 
     try {
       let queryParams: any = {};
 
-      if (fromDate) {
-        queryParams["from_date"] = fromDate;
+      if (defaultDates?.[0]) {
+        queryParams["from_date"] = defaultDates?.[0];
       }
-      if (toDate) {
-        queryParams["to_date"] = toDate;
+      if (defaultDates?.[1]) {
+        queryParams["to_date"] = defaultDates?.[1];
       }
-
-      let queryString = prepareURLEncodedParams("", queryParams);
-
-      router.push(`${pathName}${queryString}`);
+      setSeletedStatsDate([queryParams.from_date, queryParams.to_date]);
 
       await getVolumeStatsCount(queryParams);
-      await getRevenueStatsCount(queryParams)
-
+      await getRevenueStatsCount(queryParams);
     } catch (error) {
       console.error("Error fetching data:", error);
     } finally {
@@ -101,10 +113,12 @@ const SalesRepView = () => {
     }
   };
 
-
-
   //query preparation method
-  const queryPreparations = async (fromDate: any, toDate: any, tabValue: string) => {
+  const queryPreparations = async (
+    fromDate: any,
+    toDate: any,
+    tabValue: string
+  ) => {
     let queryParams: any = {};
 
     if (fromDate) {
@@ -114,25 +128,50 @@ const SalesRepView = () => {
       queryParams["to_date"] = toDate;
     }
     try {
+      let queryString = prepareURLEncodedParams("", queryParams);
+
+      router.replace(`${pathName}${queryString}`);
       if (tabValue == "Revenue") {
-        await getCaseTypesRevenueStats(queryParams)
-      }
-      else {
-        await getCaseTypesVolumeStats(queryParams);
+        await getCaseTypesRevenueStats(queryParams);
+      } else {
+        if (checkDateForCurrentMonth(queryParams) && Object?.keys(queryParams)?.length) {
+          await getCaseTypesVolumeStats(queryParams);
+        } else {
+          await getCaseTypesVolumeStatsWithoutDayWiseTargets(queryParams);
+        }
       }
     } catch (err: any) {
       console.error(err);
     } finally {
       setLoading(false);
     }
+  };
+
+  const checkDateForCurrentMonth = (queryParams: any) => {
+    let yesterday = new Date();
+    yesterday.setDate(yesterday.getDate() - 1);
+    let thisMonth = [startOfMonth(new Date()), new Date()];
+    const currentDate = dayjs();
+    const dateToCheck = dayjs(queryParams["from_date"]);
+    if (dateToCheck.month() === currentDate.month() && dateToCheck.year() === currentDate.year() && Object?.keys(queryParams)?.length) {
+      setDayWiseTargetsEnable(true);
+      return true;
+    }
+    else {
+      setDayWiseTargetsEnable(false);
+      return false;
+    }
   }
+
 
   //get the caseTypesRevenue data
   const getCaseTypesRevenueStats = async (queryParams: any) => {
     setCaseTypeLoading(true);
     try {
-
-      const response = await getSingleSalesRepCaseTypesRevenueAPI(id as string, queryParams);
+      const response = await getSingleSalesRepCaseTypesRevenueAPI(
+        id as string,
+        queryParams
+      );
       if (response.status == 200 || response?.status == 201) {
         let paidRevenueSum = 0;
         let totalRevenueSum = 0;
@@ -153,7 +192,8 @@ const SalesRepView = () => {
           { value: pendingRevenueSum, dolorSymbol: true },
         ];
         setTotalSumValues(result);
-        setCaseTypesStatsData(response?.data);
+        let rearrangedData = rearrangeDataWithCasetypes(response?.data);
+        setCaseTypesStatsData(rearrangedData);
       }
     } catch (err) {
       console.error(err);
@@ -166,26 +206,72 @@ const SalesRepView = () => {
   const getCaseTypesVolumeStats = async (queryParams: any) => {
     setCaseTypeLoading(true);
     try {
-      const response = await getSingleSalesRepCaseTypesVolumeAPI(id as string, queryParams);
+      const response = await getSingleSalesRepCaseTypesVolumeAPI(
+        id as string,
+        queryParams
+      );
       if (response.status == 200 || response?.status == 201) {
-        let totalCases = 0;
-        let completedCases = 0;
-        let pendingCases = 0;
 
-        response?.data?.forEach((entry: any) => {
+        let data = response?.data?.map((entry: any) => {
+          return { ...entry, dayTargets: averageUptoDateTargetsForSalesReps(entry?.total_targets, queryParams["to_date"]) };
+        });
+        let rearrangedData = rearrangeDataWithCasetypes(data);
+        setCaseTypesStatsData(rearrangedData);
+
+        let totalCases = 0;
+        let totalTargets = 0;
+        let dayTargets = 0;
+
+        data?.forEach((entry: any) => {
           totalCases += entry.total_cases ? +entry.total_cases : 0;
-          completedCases += entry.completed_cases ? +entry.completed_cases : 0;
-          pendingCases += entry.pending_cases ? +entry.pending_cases : 0;
+          dayTargets += entry.dayTargets ? +entry.dayTargets : 0;
+          totalTargets += entry.total_targets ? +entry.total_targets : 0;
         });
 
         const result = [
           { value: "Total", dolorSymbol: false },
+          { value: totalTargets, dolorSymbol: false },
+          { value: Math.ceil(dayTargets), dolorSymbol: false },
           { value: totalCases, dolorSymbol: false },
-          { value: completedCases, dolorSymbol: false },
-          { value: pendingCases, dolorSymbol: false },
         ];
         setTotalSumValues(result);
-        setCaseTypesStatsData(response?.data);
+
+      }
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setCaseTypeLoading(false);
+    }
+  };
+
+  const getCaseTypesVolumeStatsWithoutDayWiseTargets = async (queryParams: any) => {
+    setCaseTypeLoading(true);
+    try {
+      const response = await getSingleSalesRepCaseTypesVolumeAPI(
+        id as string,
+        queryParams
+      );
+      if (response.status == 200 || response?.status == 201) {
+
+        let data = [...response?.data]
+        let rearrangedData = rearrangeDataWithCasetypes(data);
+        setCaseTypesStatsData(rearrangedData);
+
+        let totalCases = 0;
+        let totalTargets = 0;
+
+        data?.forEach((entry: any) => {
+          totalCases += entry.total_cases ? +entry.total_cases : 0;
+          totalTargets += entry.total_targets ? +entry.total_targets : 0;
+        });
+
+        const result = [
+          { value: "Total", dolorSymbol: false },
+          { value: totalTargets, dolorSymbol: false },
+          { value: totalCases, dolorSymbol: false },
+        ];
+        setTotalSumValues(result);
+
       }
     } catch (err) {
       console.error(err);
@@ -218,13 +304,12 @@ const SalesRepView = () => {
   //api call to get stats count
   useEffect(() => {
     if (id) {
-      getStatsCounts(searchParams?.from_date, searchParams?.to_date);
+      getStatsCounts();
       getSignleSalesRepDetails();
       if (searchParams?.from_date) {
-        setDateFilterDefaultValue([
-          new Date(searchParams?.from_date),
-          new Date(searchParams?.to_date),
-        ]);
+        setDateFilterDefaultValue(
+          changeDateToUTC(searchParams?.from_date, searchParams?.to_date)
+        );
       }
     } else {
       router.back();
@@ -233,22 +318,18 @@ const SalesRepView = () => {
 
   useEffect(() => {
     queryPreparations(searchParams?.from_date, searchParams?.to_date, tabValue);
-  }, [tabValue])
+  }, [tabValue]);
 
   const onChangeData = (fromDate: any, toDate: any) => {
     if (fromDate) {
-      getStatsCounts(fromDate, toDate);
-      setDateFilterDefaultValue([new Date(fromDate), new Date(toDate)]);
+      setDateFilterDefaultValue(changeDateToUTC(fromDate, toDate));
       queryPreparations(fromDate, toDate, tabValue);
     } else {
       setDateFilterDefaultValue("");
-      getStatsCounts("", "");
-      router.push(`/sales-representatives/${id}`);
+      router.replace(`/sales-representatives/${id}`);
       queryPreparations("", "", tabValue);
     }
   };
-
-
 
   return (
     <div>
@@ -256,13 +337,16 @@ const SalesRepView = () => {
         <div className="personDetails">
           <div className="grid grid-cols-2 w-full items-center">
             <div className="gridItem flex items-center">
-              {userType == "MARKETER" ? "" :
+              {userType == "MARKETER" ? (
+                ""
+              ) : (
                 <div
                   onClick={() => router.back()}
                   className="w-[30px] h-[30px] border border-[#BF1B39] flex items-center justify-center mr-5 rounded cursor-pointer hover:bg-#bf1b39"
                 >
                   <ArrowBack className="w-[20px] text-[#bf1b39]" />
-                </div>}
+                </div>
+              )}
 
               <div className="person flex items-center mr-10">
                 <Avatar sx={{ height: "30px", width: "30px" }} />
@@ -280,10 +364,6 @@ const SalesRepView = () => {
             </div>
 
             <div className="gridItem flex items-center justify-end">
-              <GlobalTabsForSinglePage
-                setTabValue={setTabValue}
-                tabValue={tabValue}
-              />
               <GlobalDateRangeFilter
                 onChangeData={onChangeData}
                 dateFilterDefaultValue={dateFilterDefaultValue}
@@ -299,6 +379,7 @@ const SalesRepView = () => {
                 volumeStatsDetails={volumeStatsDetails}
                 loading={loading}
                 onChange={() => { }}
+                statsSeletedDate={statsSeletedDate}
               />
             </Grid>
             <Grid item xs={8}>
@@ -309,6 +390,7 @@ const SalesRepView = () => {
                 totalRevenueSum={totalRevenueSum}
                 setTabValue={setTabValue}
                 tabValue={tabValue}
+                dayWiseTargetsEnable={dayWiseTargetsEnable}
               />
             </Grid>
 
@@ -317,6 +399,7 @@ const SalesRepView = () => {
                 pageName={"sales-reps"}
                 searchParams={searchParams}
                 tabValue={tabValue}
+                setCaseTypeValue={setSelectedCaseValueForFacilities}
               />
             </Grid>
             <Grid item xs={7}>
@@ -324,7 +407,7 @@ const SalesRepView = () => {
                 className="eachDataCard s-no-column"
                 id="InsurancePayorsData"
               >
-                <div className="cardHeader" >
+                <div className="cardHeader">
                   <h3>
                     <Image
                       alt=""
@@ -334,10 +417,11 @@ const SalesRepView = () => {
                     />
                     Insurance Payors {tabValue}
                   </h3>
-                  <div style={{ width: "30%" }}>
+                  <div style={{ width: "20%" }} className="searchInput">
                     <GlobalCaseTypesAutoComplete
                       selectedCaseValue={selectedCaseValueForInsurance}
-                      setSelectedCaseValue={setSelectedCaseValueForInsurance} />
+                      setSelectedCaseValue={setSelectedCaseValueForInsurance}
+                    />
                   </div>
                 </div>
                 <div className="cardBody">
@@ -351,7 +435,10 @@ const SalesRepView = () => {
               </div>
             </Grid>
             <Grid item xs={5}>
-              <Trends searchParams={searchParams} pageName={"sales-reps"} tabValue={tabValue}
+              <Trends
+                searchParams={searchParams}
+                pageName={"sales-reps"}
+                tabValue={tabValue}
               />
             </Grid>
             <Grid item xs={12}>
@@ -366,10 +453,11 @@ const SalesRepView = () => {
                     />
                     Facilities {tabValue}
                   </h3>
-                  <div style={{ width: "20%" }}>
+                  <div style={{ width: "20%" }} className="searchInput">
                     <GlobalCaseTypesAutoComplete
                       selectedCaseValue={selectedCaseValueForFacilities}
-                      setSelectedCaseValue={setSelectedCaseValueForFacilities} />
+                      setSelectedCaseValue={setSelectedCaseValueForFacilities}
+                    />
                   </div>
                 </div>
                 <div className="cardBody">
@@ -377,7 +465,6 @@ const SalesRepView = () => {
                     searchParams={searchParams}
                     tabValue={tabValue}
                     selectedCaseValue={selectedCaseValueForFacilities}
-
                   />
                 </div>
               </div>

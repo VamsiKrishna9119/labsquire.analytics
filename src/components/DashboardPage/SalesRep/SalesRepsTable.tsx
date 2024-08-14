@@ -6,157 +6,165 @@ import { prepareURLEncodedParams } from "@/lib/prepareUrlEncodedParams";
 import { Button } from "@mui/material";
 import { useRouter } from "next/navigation";
 import styles from "./sales-rep.module.css";
-const SalesRepsTable = ({ salesReps, totalRevenueSum, loading, fromDate, toDate }: any) => {
+// import { addMonths, endOfMonth, startOfMonth } from "rsuite/esm/internals/utils/date";
+import dayjs from "dayjs";
+import {
+  addMonths,
+  endOfMonth,
+  startOfMonth,
+} from "rsuite/esm/internals/utils/date";
+const SalesRepsTable = ({
+  salesReps,
+  totalRevenueSum,
+  loading,
+  fromDate,
+  toDate,
+}: any) => {
   const router = useRouter();
 
   const columnDef = [
     {
       accessorFn: (row: any) => row.serial,
       id: "id",
-      enableSorting: false,
       header: () => <span>S.No</span>,
       footer: (props: any) => props.column.id,
       width: "60px",
       minWidth: "60px",
       maxWidth: "60px",
-      cell: ({ row, table }: any) =>
-        (table.getSortedRowModel()?.flatRows?.findIndex((flatRow: any) => flatRow.id === row.id) || 0) + 1
     },
     {
       accessorFn: (row: any) => row.sales_rep_name,
       id: "sales_rep_name",
-      header: () => (
-        <span className={styles.salesTableHeading}>MARKETER NAME</span>
-      ),
+      header: () => <span style={{ whiteSpace: "nowrap" }}>MARKETER NAME</span>,
       footer: (props: any) => props.column.id,
-      width: "170px",
-      maxWidth: "170px",
-      minWidth: "170px",
-      cell: ({ getValue }: any) => {
-        return <span>{getValue()}</span>;
-      },
-    },
-    {
-      accessorFn: (row: any) => row.total_cases,
-      id: "total_cases",
-      header: () => (
-        <span className={styles.salesTableHeading}>TOTAL CASES</span>
-      ),
-      sortDescFirst: false,
-      footer: (props: any) => props.column.id,
-      width: "120px",
-      maxWidth: "120px",
-      minWidth: "120px",
-      cell: ({ getValue }: any) => {
+      width: "220px",
+      maxWidth: "220px",
+      minWidth: "220px",
+      cell: (info: any) => {
         return (
-          <span className={styles.totalCasesRow}>
-            {getValue()?.toLocaleString()}
+          <span
+            style={{ cursor: "pointer" }}
+            onClick={() => goToSingleRepPage(info.row.original.sales_rep_id)}
+          >
+            {info.row.original.sales_rep_name}
           </span>
         );
       },
     },
     {
-      accessorFn: (row: any) => row._id,
-      header: () => <span className={styles.salesTableHeading}>REVENUE</span>,
-      id: "revenue",
-      width: "800",
-      maxWidth: "800",
-      minWidth: "800",
+      accessorFn: (row: any) => row.role_id,
+      id: "role_id",
+      header: () => <span style={{ whiteSpace: "nowrap" }}>USER TYPE</span>,
+      footer: (props: any) => props.column.id,
+      width: "220px",
+      maxWidth: "220px",
+      minWidth: "220px",
+      cell: (info: any) => {
+        return (
+          <span style={{ cursor: "pointer" }}>
+            {info.row.original.role_id == 1
+              ? "Territory Manager"
+              : info.row.original.role_id == 2
+              ? "Regional Director"
+              : "Sales Director"}
+          </span>
+        );
+      },
+    },
+    {
+      accessorFn: (row: any) => row.revenue,
+      header: () => <span style={{ whiteSpace: "nowrap" }}>FACILITIES</span>,
+      id: "facilities",
+      width: "800px",
       columns: [
         {
-          accessorFn: (row: any) => row.expected_amount,
-          id: "expected_amount",
-          sortDescFirst: false,
-          header: () => (
-            <span className={styles.salesTableHeading}>TARGETED</span>
-          ),
-          width: "200px",
-          maxWidth: "200px",
-          minWidth: "200px",
+          accessorFn: (row: any) => row.total_facilities,
+          header: () => <span style={{ whiteSpace: "nowrap" }}>TOTAL</span>,
+          id: "total_facilities",
+          width: "300px",
+          maxWidth: "300px",
+          minWidth: "300px",
           cell: ({ getValue }: any) => {
-            return (
-              <span className={styles.targetedRow}>
-                {formatMoney(getValue())}
-              </span>
-            );
+            return <span>{getValue()?.toLocaleString() || 0}</span>;
           },
         },
         {
-          accessorFn: (row: any) => row.generated_amount,
-          sortDescFirst: false,
-          header: () => (
-            <span className={styles.salesTableHeading}>BILLED</span>
-          ),
-          id: "generated_amount",
-          width: "200",
-          maxWidth: "200",
-          minWidth: "200",
-          cell: ({ getValue }: any) => {
-            return (
-              <span className={styles.billedRow}>
-                {formatMoney(getValue())}
-              </span>
-            );
-          },
-        },
-        {
-          accessorFn: (row: any) => row.paid_amount,
-          sortDescFirst: false,
-          header: () => (
-            <span className={styles.salesTableHeading}>RECEIVED</span>
-          ),
-          id: "paid_amount",
-          width: "200",
-          maxWidth: "200",
-          minWidth: "200",
-          cell: ({ getValue }: any) => {
-            return (
-              <span className={styles.receivedRow}>
-                {formatMoney(getValue())}
-              </span>
-            );
-          },
-        },
-        {
-          accessorFn: (row: any) => row.pending_amount,
-          sortDescFirst: false,
-          header: () => (
-            <span className={styles.salesTableHeading}>ARREARS</span>
-          ),
-          id: "pending_amount",
-          width: "200",
-          maxWidth: "200",
-          minWidth: "200",
-          cell: ({ getValue }: any) => {
-            return (
-              <span className={styles.arrearsRow}>
-                {formatMoney(getValue())}
-              </span>
-            );
+          accessorFn: (row: any) => row.active_facilities,
+          header: () => <span style={{ whiteSpace: "nowrap" }}>ACTIVE</span>,
+          id: "active_facilities",
+          width: "300px",
+          maxWidth: "300px",
+          minWidth: "300px",
+          cell: (info: any) => {
+            return <span>{info.getValue()?.toLocaleString() || 0}</span>;
           },
         },
       ],
     },
-
+    {
+      accessorFn: (row: any) => row.volume,
+      header: () => <span style={{ whiteSpace: "nowrap" }}>VOLUME</span>,
+      id: "volume",
+      width: "800px",
+      columns: [
+        {
+          accessorFn: (row: any) => row.total_targets,
+          header: () => <span style={{ whiteSpace: "nowrap" }}>TARGET</span>,
+          id: "total_targets",
+          width: "200px",
+          maxWidth: "200px",
+          minWidth: "200px",
+          cell: (info: any) => {
+            return <span>{info.getValue()?.toLocaleString() || 0}</span>;
+          },
+        },
+        {
+          accessorFn: (row: any) => row.total_cases,
+          header: () => <span style={{ whiteSpace: "nowrap" }}>RECEIVED</span>,
+          id: "total_cases",
+          width: "200px",
+          maxWidth: "200px",
+          minWidth: "200px",
+          cell: ({ getValue }: any) => {
+            return <span>{getValue()?.toLocaleString() || 0}</span>;
+          },
+        },
+      ],
+    },
+    {
+      accessorFn: (row: any) => row.target_reached,
+      id: "target_reached",
+      header: () => (
+        <span style={{ whiteSpace: "nowrap" }}>TARGET REACHED</span>
+      ),
+      footer: (props: any) => props.column.id,
+      width: "100px",
+      maxWidth: "100px",
+      minWidth: "100px",
+      cell: (info: any) => {
+        return (
+          <span
+            style={{ color: `${info.getValue()}` == "true" ? "green" : "red" }}
+          >{`${info.getValue() ? "Yes" : "No"}`}</span>
+        );
+      },
+    },
     {
       accessorFn: (row: any) => row?._id,
       id: "actions",
-      header: () => <span className={styles.salesTableHeading}>ACTIONS</span>,
+      header: () => <span style={{ whiteSpace: "nowrap" }}>ACTIONS</span>,
       footer: (props: any) => props.column.id,
-      width: "80px",
+      width: "120px",
       maxWidth: "120px",
       minWidth: "120px",
       cell: (info: any) => {
         return (
           <Button
             className="actionButton"
-            onClick={() => {
-              goToSingleRepPage(info.row.original.sales_rep_id)
-            }}
+            onClick={() => goToSingleRepPage(info.row.original.sales_rep_id)}
           >
-            View
+            view
           </Button>
-
         );
       },
     },
@@ -164,12 +172,42 @@ const SalesRepsTable = ({ salesReps, totalRevenueSum, loading, fromDate, toDate 
 
   const goToSingleRepPage = (repId: string) => {
     let queryString = "";
-    const queryParams: any = {};
+    let thisMonth =
+      dayjs(startOfMonth(new Date())).format("YYYY-MM-DD") ==
+      dayjs().format("YYYY-MM-DD")
+        ? [
+            startOfMonth(addMonths(new Date(), -1)),
+            endOfMonth(addMonths(new Date(), -1)),
+          ]
+        : [startOfMonth(new Date()), new Date()];
+
+    let defaultfromDate = new Date(
+      Date.UTC(
+        thisMonth[0].getFullYear(),
+        thisMonth[0].getMonth(),
+        thisMonth[0].getDate()
+      )
+    )
+      .toISOString()
+      .substring(0, 10);
+    let defaulttoDate = new Date(
+      Date.UTC(
+        thisMonth[1].getFullYear(),
+        thisMonth[1].getMonth(),
+        thisMonth[1].getDate()
+      )
+    )
+      .toISOString()
+      .substring(0, 10);
+    const queryParams: any = {
+      from_date: defaultfromDate,
+      to_date: defaulttoDate,
+    };
     if (fromDate) {
-      queryParams["from_date"] = fromDate;
+      queryParams["from_date"] = fromDate || defaultfromDate;
     }
     if (toDate) {
-      queryParams["to_date"] = toDate;
+      queryParams["to_date"] = toDate || defaulttoDate;
     }
     if (Object.keys(queryParams)?.length) {
       queryString = prepareURLEncodedParams("", queryParams);

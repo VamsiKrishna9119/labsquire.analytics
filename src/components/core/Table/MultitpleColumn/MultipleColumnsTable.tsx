@@ -26,8 +26,16 @@ const MultipleColumnsTable: FC<pageProps> = ({
   searchParams,
 }) => {
   const [sorting, setSorting] = useState<SortingState>([]);
-  let removeSortingForColumnIds = ["id", "actions", "1_revenue_generated_amount", "1_revenue_expected_amount"]
-
+  let removeSortingForColumnIds = [
+    "id",
+    "actions",
+    "target_reached",
+    "1_revenue_generated_amount",
+    "1_facilities_total_facilities",
+    "1_volume_total_cases",
+    "1_volume_total_targets",
+    "role_id"
+  ];
   const table = useReactTable({
     columns,
     data,
@@ -121,6 +129,27 @@ const MultipleColumnsTable: FC<pageProps> = ({
     }
   };
 
+  const getBackgroundColor = (totalCases: any, targetVolume: any) => {
+    if (targetVolume === 0) {
+      if (totalCases === 0) {
+        return "#f5fff7";
+      } else if (totalCases >= targetVolume) {
+        return "#f5fff7";
+      } else {
+        return "#ffebe9";
+      }
+    }
+
+    const percentage = totalCases / targetVolume;
+    if (totalCases >= targetVolume) {
+      return "#f5fff7"; // Green for completion
+    } else if (percentage >= 0.5) {
+      return "#feecd1"; // Orange for partial completion
+    } else {
+      return "#ffebe9"; // Red for incomplete
+    }
+  };
+
   return (
     <div
       className="tableContainer"
@@ -181,7 +210,13 @@ const MultipleColumnsTable: FC<pageProps> = ({
                                 src="/core/sort/sort-asc.svg"
                                 height={8}
                                 width={8}
-                                style={{ display: removeSortingForColumnIds?.includes(header.id) ? "none" : "" }}
+                                style={{
+                                  display: removeSortingForColumnIds?.includes(
+                                    header.id
+                                  )
+                                    ? "none"
+                                    : "",
+                                }}
                                 alt="image"
                               />
                             ),
@@ -190,7 +225,13 @@ const MultipleColumnsTable: FC<pageProps> = ({
                                 src="/core/sort/sort-desc.svg"
                                 height={8}
                                 width={8}
-                                style={{ display: removeSortingForColumnIds?.includes(header.id) ? "none" : "" }}
+                                style={{
+                                  display: removeSortingForColumnIds?.includes(
+                                    header.id
+                                  )
+                                    ? "none"
+                                    : "",
+                                }}
                                 alt="image"
                               />
                             ),
@@ -200,7 +241,13 @@ const MultipleColumnsTable: FC<pageProps> = ({
                                 height={8}
                                 width={8}
                                 alt="Unsorted"
-                                style={{ display: header.id === "actions" || removeSortingForColumnIds.includes(header.id) ? "none" : "" }}
+                                style={{
+                                  display:
+                                    header.id === "actions" ||
+                                      removeSortingForColumnIds.includes(header.id)
+                                      ? "none"
+                                      : "",
+                                }}
                               />
                             )}
                         </div>
@@ -215,7 +262,7 @@ const MultipleColumnsTable: FC<pageProps> = ({
           {data?.length ? (
             table.getRowModel().rows.map((row: any, mainIndex: number) => {
               return (
-                <tr className="table-row" key={mainIndex}>
+                <tr className="table-row" key={mainIndex} >
                   {row.getVisibleCells().map((cell: any, index: number) => {
                     return (
                       <td
@@ -223,13 +270,15 @@ const MultipleColumnsTable: FC<pageProps> = ({
                         key={index}
                         style={{
                           width: "100%",
-                          backgroundColor: row?.original.hasOwnProperty(
-                            "target_reached"
-                          )
-                            ? !row?.original?.target_reached
-                              ? "#ffebe9"
-                              : ""
-                            : "",
+                          backgroundColor:
+                            row?.original.hasOwnProperty("target_reached") &&
+                              cell?.id &&
+                              cell?.id.includes("total_cases")
+                              ? getBackgroundColor(
+                                row?.original?.total_cases,
+                                row?.original?.total_targets
+                              )
+                              : "",
                         }}
                       >
                         {flexRender(
@@ -280,13 +329,14 @@ const MultipleColumnsTable: FC<pageProps> = ({
             {totalSumValues?.map((item: any, index: number) => {
               return (
                 <td key={index}>
-
-                  {
-                    index == 0 ? item.value : item.dolorSymbol ? formatMoney(item.value) : item?.value?.toLocaleString()}
+                  {index == 0
+                    ? item.value
+                    : item.dolorSymbol
+                      ? formatMoney(item.value)
+                      : item?.value?.toLocaleString()}
                 </td>
               );
             })}
-
           </tr>
         </tfoot>
       </table>

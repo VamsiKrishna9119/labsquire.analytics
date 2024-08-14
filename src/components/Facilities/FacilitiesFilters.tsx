@@ -1,15 +1,20 @@
+import { changeDateToUTC } from "@/lib/helpers/apiHelpers";
+import { exportToExcelFacilitiesTable } from "@/lib/helpers/exportsHelpers";
 import SearchIcon from "@mui/icons-material/Search";
 import { TextField } from "@mui/material";
 import Grid from "@mui/material/Grid";
 import InputAdornment from "@mui/material/InputAdornment";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ChangeEvent, useEffect, useState } from "react";
+import ExportButton from "../core/ExportButton/ExportButton";
 import GlobalDateRangeFilter from "../core/GlobalDateRangeFilter";
 const FacilitiesFilters = ({
   onUpdateData,
   queryPreparations,
   dateFilterDefaultValue,
   setDateFilterDefaultValue,
+  facilitiesData,
+  totalSumValue,
 }: any) => {
   const params = useSearchParams();
   const [status, setStatus] = useState("all");
@@ -23,7 +28,7 @@ const FacilitiesFilters = ({
   const onChangeData = (fromDate: any, toDate: any) => {
     if (fromDate) {
       queryPreparations({ fromDate, toDate });
-      setDateFilterDefaultValue([new Date(fromDate), new Date(toDate)]);
+      setDateFilterDefaultValue(changeDateToUTC(fromDate, toDate));
     } else {
       setDateFilterDefaultValue("", "");
       queryPreparations({});
@@ -45,7 +50,7 @@ const FacilitiesFilters = ({
             </li>
             <li className="eachFilterLists">
               <TextField
-                placeholder="Search Facility / Sales"
+                placeholder="Search Facility / marketer"
                 type="search"
                 InputProps={{
                   startAdornment: (
@@ -61,6 +66,14 @@ const FacilitiesFilters = ({
                   onUpdateData({ search: e.target.value });
                 }}
               />
+            </li>
+            <li className="eachFilterLists">
+              <ExportButton
+                onClick={() => {
+                  exportToExcelFacilitiesTable(facilitiesData, totalSumValue);
+                }}
+                disabled={facilitiesData?.length === 0 ? true : false}
+              ></ExportButton>
             </li>
           </ul>
         </Grid>

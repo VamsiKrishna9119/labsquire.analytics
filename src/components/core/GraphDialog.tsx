@@ -1,8 +1,8 @@
+import { formatMonthYear } from "@/lib/helpers/apiHelpers";
+import CloseIcon from "@mui/icons-material/Close";
 import { Dialog, IconButton } from "@mui/material";
 import Highcharts from "highcharts";
 import HighchartsReact from "highcharts-react-official";
-import CloseIcon from "@mui/icons-material/Close";
-import { formatMonthYear } from "@/lib/helpers/apiHelpers";
 
 const GraphDialog = ({
   graphDialogOpen,
@@ -10,22 +10,13 @@ const GraphDialog = ({
   graphData,
   graphValuesData,
   graphColor,
-  tabValue
+  tabValue,
 }: any) => {
-
-
-  //REIVEW: Move data operations to seperate variables instead of putting in options object
-
-  /*
-  const titleText = graphData?.case_type_name ? graphData?.case_type_name + " " + tabValue.toUpperCase() : "TOTAL" + " " + tabValue.toUpperCase()
-  const xAxisCategories = Object?.values(graphValuesData)?.length
-    ? Object?.keys(graphValuesData).map((item: any) => formatMonthYear(item))
-    : []
-    */
-
   const options = {
     title: {
-      text: graphData?.case_type_name ? graphData?.case_type_name + " " + tabValue.toUpperCase() : "TOTAL" + " " + tabValue.toUpperCase(),
+      text: graphData?.case_type_name
+        ? graphData?.case_type_name.toUpperCase() + " " + tabValue.toUpperCase()
+        : "TOTAL" + " " + tabValue?.toUpperCase(),
       align: "left",
     },
 
@@ -34,10 +25,11 @@ const GraphDialog = ({
         text: "Months",
       },
       categories: Object?.values(graphValuesData)?.length
-        ? Object?.keys(graphValuesData).map((item: any) => formatMonthYear(item))
+        ? Object?.keys(graphValuesData).map((item: any) =>
+            formatMonthYear(item)
+          )
         : [],
     },
-
     plotOptions: {
       series: {
         animation: false,
@@ -54,63 +46,71 @@ const GraphDialog = ({
       marker: {
         enabled: false,
       },
-
-      area: {
-        color: graphColor ? graphColor : "",
-        fillColor: {
-          linearGradient: {
-            x1: 0,
-            y1: 0,
-            x2: 0,
-            y2: 1,
-          },
-          stops: [
-            [0, graphColor ? graphColor : ""],
-            [1, Highcharts.color('white').setOpacity(0).get('rgba')]
-          ]
-
-        },
-        marker: {
-          radius: 2,
-        },
-        lineWidth: 1,
-        states: {
-          hover: {
-            lineWidth: 1,
-          },
-        },
-        threshold: null,
-      },
       plotOptions: {
         series: {
-          clip: true
-        }
-      }
-
+          clip: true,
+        },
+      },
     },
     tooltip: {
-      formatter: function (this: Highcharts.TooltipFormatterContextObject | any): string {
+      crosshairs: true,
+      shared: true,
+      formatter: function (
+        this: Highcharts.TooltipFormatterContextObject | any
+      ): string {
+        let month = this.point.category;
+        let totalCases =
+          this.series.chart.series[1].data[this.point.index].y.toLocaleString();
+        let totalTargets =
+          this.series.chart.series[0].data[this.point.index].y.toLocaleString();
+        let pointColor = this.point.color;
+
         if (tabValue == "Revenue")
-          return this.point.category + '<b>' + ' : $' + Highcharts.numberFormat(this.point.y, 2, '.', ', ') + '</b>';
+          return (
+            this.point.category +
+            "<b>" +
+            " : $" +
+            Highcharts.numberFormat(this.point.y, 2, ".", ", ") +
+            "</b>"
+          );
         else
-          return this.point.category + ' : ' + '<b>' + Highcharts.numberFormat(this.point.y, 0, '.', ', ') + '</b>';
-      }
+          return (
+            month +
+            "<br>" +
+            "Received: <b>" +
+            totalCases +
+            "</b><br>" +
+            "Target: <b>" +
+            totalTargets +
+            "</b>"
+          );
+      },
     },
+
     yAxis: {
       title: {
         text: tabValue,
       },
     },
     legend: {
-      enabled: false,
+      enabled: true,
     },
     series: [
       {
-        name: graphData.case_type_name,
+        name: "Target",
         data: Object?.values(graphValuesData)?.length
-          ? Object.values(graphValuesData).map((item: any) => item)
+          ? Object.values(graphValuesData).map((item: any) => item[1])
           : [],
-        type: "area",
+        type: "line",
+        zIndex: 9999,
+      },
+      {
+        name: "Received",
+        data: Object?.values(graphValuesData)?.length
+          ? Object.values(graphValuesData).map((item: any) => item[0])
+          : [],
+        type: "column",
+        color: graphColor,
       },
     ],
   };
@@ -126,8 +126,8 @@ const GraphDialog = ({
           margin: "0 !important",
           width: "100%",
           height: "calc(100% - 10px)",
-          maxWidth: "80% !important",
-          maxHeight: "600px",
+          maxWidth: "75% !important",
+          maxHeight: "520px",
         },
         "& .MuiTypography-root": {
           color: "#fff",

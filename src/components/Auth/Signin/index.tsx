@@ -1,13 +1,9 @@
 "use client";
-import {
-  setCaseTypeOptions
-} from "@/Redux/Modules/marketers";
+import { setCaseTypeOptions } from "@/Redux/Modules/marketers";
 import { setUserDetails } from "@/Redux/Modules/userlogin";
 import ErrorMessages from "@/components/core/ErrorMessage/ErrorMessages";
 import { caseTypesOptions } from "@/lib/constants/caseTypes";
-import {
-  signInAPI
-} from "@/services/authAPIs";
+import { signInAPI } from "@/services/authAPIs";
 import { getSingleRepProfileDeatilsAPI } from "@/services/salesRepsAPIs";
 import Cookies from "js-cookie";
 import type { NextPage } from "next";
@@ -23,11 +19,9 @@ const SignIn = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState<boolean>(false);
-  const [errorMessages, setErrorMessages] = useState<any>([]);
+  const [errorMessages, setErrorMessages] = useState<any>({});
   const [invalidMessage, setInvalidMessage] = useState<string>("");
   const [loading, setLoading] = useState(false);
-
-
 
   //get single sales rep ref id
   const getSalesRepDetails = async () => {
@@ -38,9 +32,8 @@ const SignIn = () => {
         let refId = response?.data?.[0]?.id;
         Cookies.set("user_ref_id", refId);
         router.push(`/sales-representatives/${refId}`);
-      }
-      else {
-        toast.error("Error while login")
+      } else {
+        toast.error("Error while login");
       }
     } catch (err) {
       console.error(err);
@@ -52,30 +45,27 @@ const SignIn = () => {
   const signIn = async (e: any) => {
     e.preventDefault();
     setLoading(true);
-    setErrorMessages([]);
+    setErrorMessages({});
     setInvalidMessage("");
     try {
       const payload = {
-        username: email,
+        user_name: email,
         password: password,
       };
       let response: any = await signInAPI(payload);
+
       if (response.success) {
+        toast.success(response?.message);
         Cookies.set("user", response?.user_details?.user_type);
         dispatch(setUserDetails(response));
         dispatch(setCaseTypeOptions(caseTypesOptions));
         if (response?.user_details?.user_type == "MARKETER") {
           await getSalesRepDetails();
-          //TODO: Remove this condition after confirmed
-          // } else if (
-          //   response?.user_details?.user_type == "HOSPITAL_MARKETING_MANAGER"
-          // ) {
-          //   router.push("/dashboard");
         } else {
           router.replace("/dashboard");
         }
-      } else if (response.type == "VALIDATION_ERROR") {
-        setErrorMessages(response?.error_data?.details);
+      } else if (response.status == 422) {
+        setErrorMessages(response?.error_data);
       } else if (response.type == "Invalid_Credentials") {
         setInvalidMessage(response?.message);
       }
@@ -100,9 +90,9 @@ const SignIn = () => {
       </div>
       <div className="w-full md:w-1/2 p-8 md:p-16 flex items-center justify-center">
         <div className="max-w-md w-full">
-          <div className="logo flex items-center justify-center mb-20">
+          <div className="logo flex items-center justify-center mb-10">
             <Image
-              className="w-[600px]"
+              className="w-[250px]"
               alt=""
               src="/auth/login/logo.svg"
               height={20}
@@ -110,9 +100,9 @@ const SignIn = () => {
             />
           </div>
           <form onSubmit={signIn}>
-            <h4 className="text-3xl mb-7">Sign In</h4>
+            <h4 className="text-2xl mb-4">Sign In</h4>
             <div className="formGroupItem mb-7">
-              <label htmlFor="email" className="block text-gray-700">
+              <label htmlFor="email" className="block text-gray-700 text-md">
                 Username
               </label>
               <input
@@ -123,10 +113,13 @@ const SignIn = () => {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
               />
-              <ErrorMessages errorMessages={errorMessages} keyname="username" />
+              <ErrorMessages
+                errorMessages={errorMessages}
+                keyname="user_name"
+              />
             </div>
             <div className="form-group mb-5">
-              <label htmlFor="password" className="block text-gray-700">
+              <label htmlFor="password" className="block text-gray-700 text-md">
                 Password
               </label>
               <div>
@@ -175,9 +168,29 @@ const SignIn = () => {
             )}
             <button
               type="submit"
-              className="w-full bg-indigo-600 text-white py-2 px-4 rounded-md transition duration-300 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-opacity-50"
+              className={
+                "w-full bg-indigo-600 text-white py-2 px-4 rounded-md transition duration-300 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-opacity-50"
+              }
             >
-              {loading ? "Loading...." : "Sign In"}
+              {loading ? (
+                <div
+                  style={{
+                    margin: "auto",
+                    display: "flex",
+                    flexDirection: "row",
+                    justifyContent: "center",
+                  }}
+                >
+                  <Image
+                    src="/loading.svg"
+                    width={40}
+                    height={40}
+                    alt="loading"
+                  />
+                </div>
+              ) : (
+                "Sign In"
+              )}
             </button>
           </form>
         </div>

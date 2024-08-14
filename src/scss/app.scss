@@ -1,12 +1,39 @@
+$font-poppins: "Poppins", sans-serif;
+
 ul {
   margin: 0 !important;
   padding: 0 !important;
   list-style: none;
 }
 
+* {
+  /* width */
+  &::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  /* Track */
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  /* Handle */
+  &::-webkit-scrollbar-thumb {
+    background: #888;
+    border-radius: 10px;
+  }
+
+  /* Handle on hover */
+  &::-webkit-scrollbar-thumb:hover {
+    background: #555;
+  }
+}
+
 #salesRepresentativesPage {
   border-radius: 15px;
   overflow: hidden;
+  border: 1px solid #eadede;
 }
 
 table {
@@ -21,10 +48,6 @@ table {
         border-right: 1px solid #fff;
         border-top: 1px solid #fff;
         border-bottom: 1px solid #fff;
-
-        &:nth-child(3) {
-          // border-bottom: 0.5px solid #fff;
-        }
       }
     }
   }
@@ -187,28 +210,6 @@ table {
   overflow-y: auto;
   position: relative;
 
-  /* width */
-  &::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
-  }
-
-  /* Track */
-  &::-webkit-scrollbar-track {
-    background: transparent;
-  }
-
-  /* Handle */
-  &::-webkit-scrollbar-thumb {
-    background: #888;
-    border-radius: 10px;
-  }
-
-  /* Handle on hover */
-  &::-webkit-scrollbar-thumb:hover {
-    background: #555;
-  }
-
   table {
     // width: 100%;
     border-collapse: inherit;
@@ -230,6 +231,12 @@ table {
     max-height: 300px;
     overflow-y: auto;
   }
+
+  &.patientDetailsTable {
+    width: 100%;
+    overflow: auto;
+    background-color: #fff;
+  }
 }
 
 .inputItemDate {
@@ -242,9 +249,11 @@ table {
     border: 1px solid #000000 !important;
     border-radius: 5px;
   }
+
   &.rs-picker-toggle-wrapper {
     max-width: 215px !important;
   }
+
   .rs-input-group {
     height: 32px;
     border: none;
@@ -301,6 +310,20 @@ table {
     padding: 0;
   }
 
+  .searchInput {
+    margin-right: 250px;
+  }
+
+  .cardBody {
+    position: relative;
+
+    .exportButton {
+      position: absolute;
+      top: -50px;
+      right: 5px;
+    }
+  }
+
   .tableContainer {
     height: 450px;
     overflow: auto;
@@ -349,6 +372,369 @@ table {
   }
 }
 
+#salesTarget {
+  border-radius: 15px;
+  overflow: hidden;
+}
+
+#salesTarget {
+  .table {
+    padding: 0;
+  }
+
+  .tableContainer {
+    overflow: auto;
+    padding: 0 !important;
+  }
+
+  .tableContainer .thead .table-row .cell:first-child {
+    border-left: 0.633951px solid #e0e0e0 !important;
+    position: sticky !important;
+    left: 0 !important;
+    background: #f0edff !important;
+    // z-index: 9;
+  }
+
+  .tableContainer .tbody .table-row .cell:first-child {
+    border-left: 0.633951px solid #e0e0e0 !important;
+    position: sticky !important;
+    left: 0 !important;
+    background: #fff !important;
+    // z-index: 999;
+  }
+
+  .tableContainer .thead .table-row .cell:nth-child(2) {
+    border-left: 0.633951px solid #e0e0e0 !important;
+    position: sticky !important;
+    left: 50px !important;
+    background: #f0edff !important;
+    // z-index: 9999;
+  }
+
+  .tableContainer .thead .table-row .cell:nth-child(19) {
+    border-left: 0.633951px solid #e0e0e0 !important;
+    position: sticky !important;
+    right: 220px !important;
+    background: #f0edff !important;
+    // z-index: 999;
+  }
+
+  .tableContainer .thead .table-row .cell:nth-child(20) {
+    border-left: 0.633951px solid #e0e0e0 !important;
+    position: sticky !important;
+    right: 100px !important;
+    background: #f0edff !important;
+    // z-index: 999;
+  }
+
+  .tableContainer .tbody .table-row .cell:nth-child(19) {
+    border-left: 0.633951px solid #e0e0e0 !important;
+    position: sticky !important;
+    right: 220px !important;
+    background: #fff !important;
+    // z-index: 999;
+  }
+
+  .tableContainer .tbody .table-row .cell:nth-child(20) {
+    border-left: 0.633951px solid #e0e0e0 !important;
+    position: sticky !important;
+    right: 100px !important;
+    background: #fff !important;
+    // z-index: 999;
+  }
+
+  .tableContainer .tbody .table-row .cell:nth-child(2) {
+    border-right: 0.633951px solid #e0e0e0 !important;
+    position: sticky !important;
+    left: 50px !important;
+    background: #fff !important;
+    // z-index: 999;
+  }
+
+  .tableContainer .thead .table-row .cell:last-child {
+    border-left: 0.633951px solid #e0e0e0 !important;
+    position: sticky !important;
+    right: 0px !important;
+    background: #f0edff !important;
+    // z-index: 9999;
+  }
+
+  .tableContainer .tbody .table-row .cell:last-child {
+    border-left: 0.633951px solid #e0e0e0 !important;
+    position: sticky !important;
+    right: 0px !important;
+    background: #fff !important;
+    // z-index: 999;
+  }
+
+  .tableContainer .tfootRow .radiusLastChild .cell:first-child {
+    border-left: 0.633951px solid #e0e0e0 !important;
+    border-radius: 5px 0px 0px 5px !important;
+    position: sticky !important;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.12) !important;
+    left: 0 !important;
+    background: #eff1fa !important;
+  }
+
+  .tableContainer .tfootRow .radiusLastChild .cell:first-child {
+    border-left: 0.633951px solid #e0e0e0 !important;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.12) !important;
+    border-radius: 5px 0px 0px 5px !important;
+    position: sticky !important;
+    left: 0 !important;
+    background: #eff1fa !important;
+  }
+
+  .tableContainer .tfootRow .radiusLastChild .cell:nth-child(2) {
+    border-right: 0.633951px solid #e0e0e0 !important;
+    border-radius: 5px 0px 0px 5px !important;
+    position: sticky !important;
+    left: 50px !important;
+    background: #eff1fa !important;
+  }
+
+  .tableContainer .tfootRow .radiusLastChild .cell:nth-child(2) {
+    border-right: 0.633951px solid #e0e0e0 !important;
+    border-radius: 5px 0px 0px 5px !important;
+    position: sticky !important;
+    left: 50px !important;
+    background: #eff1fa !important;
+  }
+
+  .tableContainer .tfootRow .radiusLastChild .cell:nth-child(20) {
+    border-left: 0.633951px solid #e0e0e0 !important;
+    position: sticky !important;
+    right: 100px !important;
+    background: #eff1fa !important;
+    // z-index: 999;
+  }
+
+  .tableContainer .tfootRow .radiusLastChild .cell:last-child {
+    border-left: 0.633951px solid #e0e0e0 !important;
+    position: sticky !important;
+    right: 0px !important;
+    background: #eff1fa !important;
+    // z-index: 999;
+  }
+
+  .tableContainer .tfootRow .radiusLastChild .cell:nth-child(19) {
+    border-left: 0.633951px solid #e0e0e0 !important;
+    position: sticky !important;
+    right: 220px !important;
+    background: #eff1fa !important;
+    // z-index: 999;
+  }
+}
+
+#salesRepSalaries {
+  .table {
+    padding: 0;
+  }
+
+  .s-no {
+    table {
+      thead th:first-child,
+      tbody td:first-child,
+      tfoot td:first-child {
+        width: 50px !important;
+        max-width: 50px !important;
+      }
+
+      // tfoot td:first-child {
+      //   font-size: 10px;
+      // }
+    }
+  }
+  .tableContainer {
+    overflow: auto;
+    padding: 0 !important;
+    td {
+      input {
+        max-width: 100%;
+      }
+    }
+  }
+
+  .tableContainer .thead .table-row .cell:first-child {
+    border-left: 0.633951px solid #e0e0e0 !important;
+    position: sticky !important;
+    left: 0 !important;
+    background: #f0edff !important;
+    z-index: 9;
+  }
+
+  .tableContainer .tbody .table-row .cell:first-child {
+    border-left: 0.633951px solid #e0e0e0 !important;
+    position: sticky !important;
+    left: 0 !important;
+    background: #fff !important;
+    z-index: 999;
+  }
+
+  .tableContainer .thead .table-row .cell:nth-child(2) {
+    border-left: 0.633951px solid #e0e0e0 !important;
+    position: sticky !important;
+    left: 100px !important;
+    background: #f0edff !important;
+    z-index: 9999;
+  }
+
+  .tableContainer .highlight-cell {
+    background: red !important;
+  }
+
+  // .tableContainer .thead .table-row .cell:nth-child(19) {
+  //   border-left: 0.633951px solid #e0e0e0 !important;
+  //   // position: sticky !important;
+  //   right: 220px !important;
+  //   background: #f0edff !important;
+  //   z-index: 999;
+  // }
+
+  // .tableContainer .thead .table-row .cell:nth-child(20) {
+  //   border-left: 0.633951px solid #e0e0e0 !important;
+  //   // position: sticky !important;
+  //   right: 100px !important;
+  //   background: #f0edff !important;
+  //   z-index: 999;
+  // }
+
+  // .tableContainer .tbody .table-row .cell:nth-child(19) {
+  //   border-left: 0.633951px solid #e0e0e0 !important;
+  //   // position: sticky !important;
+  //   right: 220px !important;
+  //   background: #fff !important;
+  //   z-index: 999;
+  // }
+
+  // .tableContainer .tbody .table-row .cell:nth-child(20) {
+  //   border-left: 0.633951px solid #e0e0e0 !important;
+  //   // position: sticky !important;
+  //   right: 100px !important;
+  //   background: #fff !important;
+  //   z-index: 999;
+  // }
+
+  .tableContainer .tbody .table-row .cell:nth-child(2) {
+    border-right: 0.633951px solid #e0e0e0 !important;
+    position: sticky !important;
+    left: 100px !important;
+    background: #fff !important;
+    z-index: 999;
+  }
+
+  .tableContainer .thead .table-row .cell:last-child {
+    border-left: 0.633951px solid #e0e0e0 !important;
+    position: sticky !important;
+    right: 0px !important;
+    background: #f0edff !important;
+    // z-index: 9999;
+  }
+  .tableContainer .thead .table-row .highlight-cell {
+    border-left: 0.633951px solid #e0e0e0 !important;
+    // position: sticky !important;
+    // right: 230px !important;
+    background: #f0edff !important;
+    // z-index: 9999;
+  }
+  // .tableContainer .thead .table-row .cell:nth-last-child(2){
+  //   border-left: 0.633951px solid #e0e0e0 !important;
+  //   position: sticky !important;
+  //   right: 115px !important;
+  //   background: #f0edff !important;
+  //   // z-index: 9999;
+  // }
+
+  .tableContainer .tbody .table-row .cell:last-child {
+    border-left: 0.633951px solid #e0e0e0 !important;
+    position: sticky !important;
+    right: 0px !important;
+    background: #fff !important;
+    // z-index: 999;
+  }
+  // .tableContainer .tbody .table-row .cell:nth-last-child(2) {
+  //   border-left: 0.633951px solid #e0e0e0 !important;
+  //   position: sticky !important;
+  //   right: 115px !important;
+  //   background: #fff !important;
+  //   // z-index: 999;
+  // }
+  .tableContainer .tbody .table-row .highlight-cell{
+    border-left: 0.633951px solid #e0e0e0 !important;
+    // position: sticky !important;
+    // right: 230px !important;
+    background: #fff !important;
+    // z-index: 999;
+  }
+  .tableContainer .tfootRow {
+    display: none;
+  }
+  .tableContainer .tfootRow .radiusLastChild .cell:first-child {
+    border-left: 0.633951px solid #e0e0e0 !important;
+    border-radius: 5px 0px 0px 5px !important;
+    position: sticky !important;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.12) !important;
+    left: 0 !important;
+    background: #eff1fa !important;
+  }
+
+  .tableContainer .tfootRow .radiusLastChild .cell:first-child {
+    border-left: 0.633951px solid #e0e0e0 !important;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.12) !important;
+    border-radius: 5px 0px 0px 5px !important;
+    position: sticky !important;
+    left: 0 !important;
+    background: #eff1fa !important;
+  }
+
+  .tableContainer .tfootRow .radiusLastChild .cell:nth-child(2) {
+    border-right: 0.633951px solid #e0e0e0 !important;
+    border-radius: 5px 0px 0px 5px !important;
+    position: sticky !important;
+    left: 50px !important;
+    background: #eff1fa !important;
+  }
+
+  .tableContainer .tfootRow .radiusLastChild .cell:nth-child(2) {
+    border-right: 0.633951px solid #e0e0e0 !important;
+    border-radius: 5px 0px 0px 5px !important;
+    position: sticky !important;
+    left: 50px !important;
+    background: #eff1fa !important;
+  }
+
+  // .tableContainer .tfootRow .radiusLastChild .cell:nth-child(20) {
+  //   border-left: 0.633951px solid #e0e0e0 !important;
+  //   // position: sticky !important;
+  //   right: 100px !important;
+  //   background: #eff1fa !important;
+  //   z-index: 999;
+  // }
+
+  .tableContainer .tfootRow .radiusLastChild .cell:last-child {
+    border-left: 0.633951px solid #e0e0e0 !important;
+    position: sticky !important;
+    right: 0px !important;
+    background: #eff1fa !important;
+    // z-index: 999;
+  }
+
+  // .tableContainer .tfootRow .radiusLastChild .cell:nth-child(19) {
+  //   border-left: 0.633951px solid #e0e0e0 !important;
+  //   // position: sticky !important;
+  //   right: 220px !important;
+  //   background: #eff1fa !important;
+  //   z-index: 999;
+  // }
+}
+#salesRepSalaries {
+  border-radius: 15px;
+  overflow: hidden;
+}
+#salesRepSalaries .tableContainer .tbody .table-row .cell:nth-child(2),
+#salesRepSalaries .tableContainer .tbody .table-row .cell:first-child {
+  z-index: 1 !important;
+}
 #caseTypesData {
   .table {
     padding: 0;
@@ -477,6 +863,26 @@ table {
     padding: 0;
   }
 
+  .searchInput {
+    margin-right: 120px;
+  }
+
+  .cardBody {
+    position: relative;
+
+    .exportButton {
+      position: absolute;
+      top: -50px;
+      right: 5px;
+    }
+
+    .checkbox {
+      position: absolute;
+      top: -55px;
+      right: 30%;
+    }
+  }
+
   .customTableContainer {
     height: 300px;
     overflow: auto;
@@ -517,6 +923,250 @@ table {
 }
 
 #mothWiseCaseTypeData {
+  table thead th:first-child,
+  table tbody td:first-child,
+  table tfoot td:first-child {
+    width: 60px !important;
+    min-width: 60px !important;
+    max-width: 60px !important;
+  }
+
+  table {
+    tbody {
+      tr {
+        td {
+          background: inherit;
+          color: inherit;
+        }
+      }
+    }
+
+    .active-facilities-row {
+      td {
+        background: #7a8c95 !important;
+        color: #fff !important;
+      }
+    }
+
+    td {
+      background: #fff !important;
+    }
+
+    thead {
+      z-index: 999 !important;
+    }
+
+    thead,
+    tfoot {
+      z-index: 99;
+    }
+
+    tbody td:first-child {
+      z-index: 9;
+    }
+
+    thead th:first-child,
+    tbody td:first-child,
+    tfoot td:first-child {
+      position: sticky;
+      left: 0;
+    }
+
+    thead th:nth-child(2),
+    tbody td:nth-child(2),
+    tfoot td:nth-child(2) {
+      position: sticky;
+      left: 50px;
+      border-right: 1px solid rgba(0, 0, 0, 0.05);
+      z-index: 9;
+    }
+
+    thead th:last-child,
+    tbody td:last-child,
+    tfoot td:last-child {
+      position: sticky;
+      right: 0;
+      border-left: 1px solid rgba(0, 0, 0, 0.05);
+
+      svg {
+        height: 30px;
+      }
+    }
+
+    .remove-tooltip > div {
+      height: 20px !important;
+    }
+
+    tfoot {
+      td {
+        background: #eff1fa !important;
+      }
+    }
+
+    thead th {
+      z-index: 999;
+    }
+
+    tbody th,
+    tbody td {
+      position: sticky;
+      left: 0;
+      background: white;
+      z-index: 1;
+    }
+  }
+
+  #accrodian {
+    padding: 10px;
+    border: 1px solid rgba(0, 0, 0, 0.05);
+    box-shadow: 0px -4px 17px 0px rgba(0, 0, 0, 0.0392156863);
+    background: #f1f1f1;
+
+    table {
+      thead {
+        th {
+          background: #ffe0dd !important;
+          font-weight: 600 !important;
+        }
+      }
+
+      tfoot {
+        td {
+          font-weight: 600 !important;
+          background: #dee9f4 !important;
+        }
+      }
+    }
+  }
+
+  .cardBody {
+    position: relative;
+
+    .exportButton {
+      position: absolute;
+      top: -50px;
+      right: 10px;
+    }
+  }
+}
+
+#mothWiseSingleCaseTypeData {
+  table thead th:first-child,
+  table tbody td:first-child,
+  table tfoot td:first-child {
+    width: 60px !important;
+    min-width: 60px !important;
+    max-width: 60px !important;
+  }
+
+  table {
+    tbody {
+      tr {
+        td {
+          background: inherit;
+          color: inherit;
+        }
+      }
+    }
+
+    .active-facilities-row {
+      td {
+        background: #7a8c95 !important;
+        color: #fff !important;
+      }
+    }
+
+    td {
+      background: #fff !important;
+    }
+
+    thead {
+      z-index: 999 !important;
+    }
+
+    thead,
+    tfoot {
+      z-index: 99;
+    }
+
+    tbody td:first-child {
+      z-index: 9;
+    }
+
+    thead th:first-child,
+    tbody td:first-child,
+    tfoot td:first-child {
+      position: sticky;
+      left: 0;
+    }
+
+    thead th:nth-child(2),
+    tbody td:nth-child(2),
+    tfoot td:nth-child(2) {
+      position: sticky;
+      left: 50px;
+      border-right: 1px solid rgba(0, 0, 0, 0.05);
+      z-index: 9;
+    }
+
+    thead th:nth-child(3),
+    tbody td:nth-child(3),
+    tfoot td:nth-child(3) {
+      position: sticky;
+      left: 280px;
+      border-right: 1px solid rgba(0, 0, 0, 0.05);
+      z-index: 9;
+    }
+
+    thead th:last-child,
+    tbody td:last-child,
+    tfoot td:last-child {
+      position: sticky;
+      right: 0;
+      border-left: 1px solid rgba(0, 0, 0, 0.05);
+
+      svg {
+        height: 30px;
+      }
+    }
+
+    .remove-tooltip > div {
+      height: 20px !important;
+    }
+
+    tfoot {
+      .success-cell {
+        background: #f5fff7 !important;
+      }
+
+      .medium-success {
+        background: #feecd1 !important;
+      }
+
+      .not-reached {
+        background: #ffebe9 !important;
+      }
+
+      td {
+        background: #eff1fa !important;
+      }
+    }
+
+    thead th {
+      z-index: 999;
+    }
+
+    tbody th,
+    tbody td {
+      position: sticky;
+      left: 0;
+      background: white;
+      z-index: 1;
+    }
+  }
+}
+
+#mothWiseTargetsSaleRep {
   table {
     tbody {
       tr {
@@ -528,11 +1178,11 @@ table {
     }
 
     td {
-      background: #fff !important;
+      background: #fff;
     }
 
     thead {
-      z-index: 9999 !important;
+      z-index: 999 !important;
     }
 
     thead,
@@ -649,23 +1299,54 @@ $actionButtonWidth: 95px;
 }
 
 #salesRepsPage {
-  $totalCasesWidth: 120px;
-  $faculityColumWidth: 140px;
+  $width-140: 140px !important;
+  $width-120: 120px !important;
 
   table {
     tr {
+      td {
+        &:not(:last-child) {
+          border-right: 1px solid #edf2f7;
+        }
+      }
+
       td,
       th {
         &:nth-child(3) {
-          width: $faculityColumWidth !important;
-          min-width: $faculityColumWidth !important;
-          max-width: $faculityColumWidth !important;
+          width: $width-140;
+          min-width: $width-140;
+          max-width: $width-140;
         }
 
-        &:nth-child(4) {
-          width: $totalCasesWidth !important;
-          min-width: $totalCasesWidth !important;
-          max-width: $totalCasesWidth !important;
+        &:nth-child(2) {
+          font-weight: 600;
+        }
+
+        &:nth-child(4),
+        &:nth-child(5),
+        &:nth-child(5),
+        &:nth-child(6),
+        &:nth-child(7),
+        &:nth-child(8) {
+          width: $width-120;
+          min-width: $width-120;
+          max-width: $width-120;
+        }
+      }
+    }
+  }
+}
+
+.salesRepAccrodianTable {
+  table {
+    tr {
+      td {
+        &:not(:first-child) {
+          background: #fef8f7;
+        }
+
+        &:nth-child(2) {
+          font-weight: 400 !important;
         }
       }
     }
@@ -701,23 +1382,6 @@ $actionButtonWidth: 95px;
   $totalFacilitiesWidth: 140px;
 
   table {
-    tr {
-      th,
-      td {
-        &:nth-child(3) {
-          width: $totalFacilitiesWidth !important;
-          min-width: $totalFacilitiesWidth !important;
-          max-width: $totalFacilitiesWidth !important;
-        }
-
-        &:nth-child(4) {
-          width: $totalCasesWidth !important;
-          min-width: $totalCasesWidth !important;
-          max-width: $totalCasesWidth !important;
-        }
-      }
-    }
-
     tfoot {
       td {
         &:nth-last-child(-n + 2) {
@@ -763,12 +1427,14 @@ $actionButtonWidth: 95px;
     }
   }
 }
+
 .statHeader {
   color: #fff;
   font-size: 17px;
   font-weight: 500;
   line-height: 30px;
 }
+
 .tfootRow {
   .radiusLastChild {
     td:last-child {
@@ -783,7 +1449,7 @@ $actionButtonWidth: 95px;
 .hightChartsGraph {
   padding: 20px;
   border: 1px solid rgba(0, 0, 0, 0.1);
-  margin: 30px;
+  margin: auto 30px;
   border-radius: 7px;
 }
 
@@ -817,6 +1483,96 @@ $actionButtonWidth: 95px;
 }
 
 #salesRepresentativesPage {
+  table {
+    tbody {
+      tr {
+        td {
+          &:nth-child(6) {
+            // color: #ff9932;
+            background-color: #eefafd;
+          }
+
+          &:nth-child(7) {
+            // color: #36c24d;
+            background-color: #f5fff7;
+          }
+
+          // &:nth-child(7) {
+          //   color: #fe5046;
+          //   background-color: #fff9f9;
+          // }
+        }
+      }
+    }
+  }
+}
+
+#FacilitiesTablePage {
+  border-radius: 15px;
+  overflow: hidden;
+}
+
+#FacilitiesTablePage {
+  table {
+    tbody {
+      tr {
+        td {
+          &:nth-child(5) {
+            color: #ff9932;
+            background-color: #f9feff;
+          }
+
+          &:nth-child(6) {
+            color: #36c24d;
+            background-color: #f5fff7;
+          }
+
+          &:nth-child(7) {
+            color: #fe5046;
+            background-color: #fff9f9;
+          }
+        }
+      }
+    }
+  }
+}
+
+#caseTypesTablePage {
+  border-radius: 15px;
+  overflow: hidden;
+}
+
+#caseTypesTablePage {
+  table {
+    tbody {
+      tr {
+        td {
+          &:nth-child(5) {
+            color: #ff9932;
+            background-color: #f9feff;
+          }
+
+          &:nth-child(6) {
+            color: #36c24d;
+            background-color: #f5fff7;
+          }
+
+          &:nth-child(7) {
+            color: #fe5046;
+            background-color: #fff9f9;
+          }
+        }
+      }
+    }
+  }
+}
+
+#InsuranceTablePage {
+  border-radius: 15px;
+  overflow: hidden;
+}
+
+#InsuranceTablePage {
   table {
     tbody {
       tr {
@@ -872,41 +1628,16 @@ $actionButtonWidth: 95px;
       tr {
         td {
           &:nth-child(2) {
-            color: #ff9932;
+            color: #5b5b5b;
             background-color: #f9feff;
           }
 
           &:nth-child(3) {
-            color: #36c24d;
-            background-color: #f5fff7;
-          }
-
-          &:nth-child(4) {
-            color: #fe5046;
-            background-color: #fff9f9;
-          }
-        }
-      }
-    }
-  }
-}
-
-#FacilitiesData {
-  table {
-    tbody {
-      tr {
-        td {
-          &:nth-child(3) {
             color: #ff9932;
-            background-color: #f9feff;
+            background-color: #eefafd;
           }
 
           &:nth-child(4) {
-            color: #36c24d;
-            background-color: #f5fff7;
-          }
-
-          &:nth-child(5) {
             color: #fe5046;
             background-color: #fff9f9;
           }
@@ -937,19 +1668,12 @@ $actionButtonWidth: 95px;
     tbody {
       tr {
         td {
-          &:nth-child(5) {
-            color: #ff9932;
-            background-color: #f9feff;
-          }
-
           &:nth-child(6) {
-            color: #36c24d;
-            background-color: #f5fff7;
+            background-color: #eefafd;
           }
 
-          &:nth-child(7) {
-            color: #fe5046;
-            background-color: #fff9f9;
+          &:nth-child(8) {
+            color: #36c24d;
           }
         }
       }
@@ -1009,3 +1733,224 @@ $actionButtonWidth: 95px;
     }
   }
 }
+
+.exportButton {
+  background: #1b2459 !important;
+  color: #fff !important;
+  border-radius: 7px;
+  padding: 5px 20px;
+
+  &:hover {
+    background: #1b2459;
+    color: #fff;
+  }
+
+  img {
+    width: 18px;
+    margin-left: 7px;
+  }
+}
+
+#salesTarget .tableContainer .tbody .table-row .cell:nth-child(2),
+#salesTarget .tableContainer .tbody .table-row .cell:first-child {
+  z-index: 1 !important;
+}
+
+.tableContainer {
+  td {
+    input {
+      max-width: 30px;
+      text-align: center;
+    }
+  }
+}
+
+.editButton {
+  background: #1b2459;
+  color: #fff;
+  border-radius: 3px;
+  padding: 1px 10px;
+  display: flex;
+  align-items: center;
+
+  svg {
+    width: 16px;
+    margin-right: 5px;
+  }
+}
+
+#salesRepsPage table tbody tr td.salesRepAccrodianTable:last-child {
+  width: 100% !important;
+  min-width: 100% !important;
+  max-width: 100% !important;
+  padding: 0 !important;
+}
+
+input:-webkit-autofill {
+  -webkit-box-shadow: 0 0 0 1000px #fff inset;
+}
+
+#caseTypeFacilityDetails {
+  .tableFiltersContainer {
+    padding-right: 0;
+
+    > div {
+      justify-content: flex-end;
+    }
+
+    .inputItemDate {
+      width: 200px;
+    }
+
+    input {
+      min-width: 180px;
+    }
+  }
+}
+
+.navbar-type-two {
+  #navbar {
+    padding: 10px 0;
+  }
+
+  .NavBar_primaryMainDashboard__JKPHE:after {
+    height: 0px;
+  }
+}
+
+.navbar-avatar {
+  width: 30px !important;
+  height: 30px !important;
+}
+
+.gray-bg {
+  background: #f1f1f1;
+}
+
+#BillingStatsData {
+  .cardBody {
+    &.no-pb {
+      padding-bottom: 0 !important;
+    }
+  }
+}
+
+#billedCaseTypesGraphsData {
+  min-height: 468px;
+}
+
+.admit-settings-menu {
+  .MuiPaper-elevation {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
+}
+
+#billingMothWiseCaseTypeData,
+#BillingInsuranceCasesTypes {
+  table {
+    tbody {
+      tr {
+        td {
+          background: inherit;
+          color: inherit;
+        }
+      }
+    }
+
+    .active-facilities-row {
+      td {
+        background: #7a8c95 !important;
+        color: #fff !important;
+      }
+    }
+
+    td {
+      background: #fff !important;
+    }
+
+    thead {
+      z-index: 999 !important;
+    }
+
+    thead,
+    tfoot {
+      z-index: 99;
+    }
+
+    tbody td:first-child {
+      z-index: 9;
+    }
+
+    thead th:first-child,
+    tbody td:first-child,
+    tfoot td:first-child {
+      position: sticky;
+      left: 0;
+    }
+
+    thead th:nth-child(2),
+    tbody td:nth-child(2),
+    tfoot td:nth-child(2) {
+      position: sticky;
+      left: 50px;
+      border-right: 1px solid rgba(0, 0, 0, 0.05);
+      z-index: 9;
+    }
+
+    thead th:last-child,
+    tbody td:last-child,
+    tfoot td:last-child {
+      position: sticky;
+      right: 0;
+      border-left: 1px solid rgba(0, 0, 0, 0.05);
+
+      svg {
+        height: 30px;
+      }
+    }
+
+    .remove-tooltip > div {
+      height: 20px !important;
+    }
+
+    tfoot {
+      td {
+        background: #eff1fa !important;
+      }
+    }
+
+    thead th {
+      z-index: 999;
+    }
+
+    tbody th,
+    tbody td {
+      position: sticky;
+      left: 0;
+      background: white;
+      z-index: 1;
+    }
+  }
+
+  // .remove-tooltip {
+  //   .highcharts-container {
+  //     height: 30px !important;
+  //   }
+  // }
+  .remove-tooltip > div {
+    height: 30px !important;
+  }
+}
+
+.lineGraph {
+  .highcharts-yaxis-labels {
+    display: none !important;
+  }
+}
+
+// External Components
+@import "./components/patientResults.scss";
+@import "./components/upload.scss";
+@import "./components/billing-revenue.scss";
+@import "./components/toxicologyResults.scss";

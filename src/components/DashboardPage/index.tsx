@@ -1,15 +1,29 @@
 "use client";
+import {
+  averageUptoDateTargets,
+  getDatesForStatsCards,
+  rearrangeDataWithCasetypes,
+} from "@/lib/helpers/apiHelpers";
+import { getDashboardCaseTypesVolumeStatsAPI } from "@/services/caseTypesAPIs";
+import { getVolumeStatsDetailsAPI } from "@/services/statsAPI";
+import Grid from "@mui/material/Grid";
+import dayjs from "dayjs";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
+import {
+  addMonths,
+  endOfMonth,
+  startOfMonth,
+} from "rsuite/esm/internals/utils/date";
+import { prepareURLEncodedParams } from "../utils/prepareUrlEncodedParams";
 import CaseType from "./CaseType";
-import RevenueBlock from "./Revenue";
+import RevenueBlock from "./RevenueAndVolume";
 import SalesRep from "./SalesRep";
 import Stats from "./Stats";
-import styles from "./index.module.css";
-import { getRevenueStatsDetailsAPI, getVolumeStatsDetailsAPI } from "@/services/statsAPI";
-import { getDashboardCaseTypesRevenueStatsAPI, getDashboardCaseTypesVolumeStatsAPI } from "@/services/caseTypesAPIs";
-import { mapCaseTypeTitleWithCaseType } from "@/lib/helpers/mapTitleWithIdFromLabsquire";
-import Grid from "@mui/material/Grid";
 const DashboardPage = () => {
+  const router = useRouter();
+  const pathname = usePathname();
+  const params = useSearchParams();
   const [loading, setLoading] = useState<boolean>(true);
   const [revenueStatsDetails, setRevenueStatsDetails] = useState<any>();
   const [volumeStatsDetails, setVolumeStatsDetails] = useState<any>();
@@ -17,21 +31,14 @@ const DashboardPage = () => {
   const [totalRevenueSum, setTotalSumValues] = useState<any>([]);
   const [caseTypeLoading, setCaseTypeLoading] = useState(true);
   const [tabValue, setTabValue] = useState("Volume");
-
-
-  //get revenue stats count
-  const getRevenueStatsCount = async (queryParams: any) => {
-    setLoading(true);
-    try {
-      const response = await getRevenueStatsDetailsAPI(queryParams);
-      setRevenueStatsDetails(response?.data);
-    } catch (error) {
-      console.error("Error fetching data:", error);
-    } finally {
-      setLoading(false);
-    }
-  }
-
+  const [statsSeletedDate, setSeletedStatsDate] = useState<any>([]);
+  const [dateFilterDefaultValue, setDateFilterDefaultValue] = useState<any>();
+  const [dayWiseTargetsEnable, setDayWiseTargetsEnable] = useState<boolean>();
+  const [statsQueryParams, setStatsQueryParams] = useState<any>({});
+  const [dashBoardQueryParams, setDashBoardQueryParams] = useState<any>({});
+  const [searchParams, setSearchParams] = useState(
+    Object.fromEntries(new URLSearchParams(Array.from(params.entries())))
+  );
   //get volume stats count
   const getVolumeStatsCount = async (queryParams: any) => {
     setLoading(true);
@@ -43,11 +50,16 @@ const DashboardPage = () => {
     } finally {
       setLoading(false);
     }
-  }
+  };
 
   //get the stats counts
   const getStatsCounts = async (fromDate: any, toDate: any) => {
-    let queryParams: any = {};
+    let thisMonth = [startOfMonth(new Date()), new Date()];
+    let defaultDates = getDatesForStatsCards(thisMonth);
+    let queryParams: any = {
+      from_date: defaultDates?.[0],
+      to_date: defaultDates?.[1],
+    };
 
     if (fromDate) {
       queryParams["from_date"] = fromDate;
@@ -56,62 +68,101 @@ const DashboardPage = () => {
       queryParams["to_date"] = toDate;
     }
 
+    setStatsQueryParams(queryParams);
+    setSeletedStatsDate([queryParams.from_date, queryParams.to_date]);
     try {
-      await getRevenueStatsCount(queryParams)
-      await getVolumeStatsCount(queryParams)
+      await getVolumeStatsCount(queryParams);
     } catch (error) {
       console.error("Error fetching data:", error);
     }
   };
 
-
   //prepare query params
-  const queryPreparations = async (fromDate: any, toDate: any, tabValue: string) => {
-    let queryParams: any = {};
+  const queryPreparations = async (fromDate: any, toDate: any) => {
+    let queryParams: any = {
+      general_sales_reps_exclude_count: false,
+    };
+
     if (fromDate) {
       queryParams["from_date"] = fromDate;
     }
     if (toDate) {
       queryParams["to_date"] = toDate;
     }
+    let queryString = prepareURLEncodedParams("", queryParams);
+
+    router.push(`${pathname}${queryString}`);
+    setDashBoardQueryParams(queryParams);
     try {
-      if (tabValue == "Revenue") {
-        await getCaseTypesRevenueStats(queryParams)
-      }
-      else {
+      if (
+        checkDateForCurrentMonth(queryParams) &&
+        Object?.keys(queryParams)?.length > 1
+      ) {
         await getCaseTypesVolumeStats(queryParams);
+      } else {
+        await getCaseTypesVolumeStatsWithoutDayWiseTargets(queryParams);
       }
     } catch (err: any) {
       console.error(err);
     } finally {
       setLoading(false);
     }
-  }
+  };
+  const checkDateForCurrentMonth = (queryParams: any) => {
+    let yesterday = new Date();
+    yesterday.setDate(yesterday.getDate() - 1);
+    let thisMonth = [startOfMonth(new Date()), new Date()];
+    const currentDate = dayjs();
+    const dateToCheck = dayjs(queryParams["from_date"]);
+    if (
+      dateToCheck.month() === currentDate.month() &&
+      dateToCheck.year() === currentDate.year() &&
+      Object?.keys(queryParams)?.length > 1
+    ) {
+      setDayWiseTargetsEnable(true);
+      return true;
+    } else {
+      setDayWiseTargetsEnable(false);
+      return false;
+    }
+  };
 
-  //get the caseTypesVolume data
+  //get the caseTypesVolume with dayWise targets
   const getCaseTypesVolumeStats = async (queryParams: any) => {
     setCaseTypeLoading(true);
     try {
       const response = await getDashboardCaseTypesVolumeStatsAPI(queryParams);
       if (response.status == 200 || response?.status == 201) {
-        let totalCases = 0;
-        let completedCases = 0;
-        let pendingCases = 0;
+        let data = response?.data?.map((entry: any) => {
+          return {
+            ...entry,
+            dayTargets: averageUptoDateTargets(
+              entry?.total_targets,
+              queryParams["to_date"]
+            ),
+          };
+        });
 
-        response?.data?.forEach((entry: any) => {
+        let rearrangedData = rearrangeDataWithCasetypes(data);
+        setCaseTypesStatsData(rearrangedData);
+
+        let totalCases = 0;
+        let totalTargets = 0;
+        let dayTargets = 0;
+
+        data?.forEach((entry: any) => {
           totalCases += entry.total_cases ? +entry.total_cases : 0;
-          completedCases += entry.completed_cases ? +entry.completed_cases : 0;
-          pendingCases += entry.pending_cases ? +entry.pending_cases : 0;
+          dayTargets += entry.dayTargets ? +entry.dayTargets : 0;
+          totalTargets += entry.total_targets ? +entry.total_targets : 0;
         });
 
         const result = [
           { value: "Total", dolorSymbol: false },
+          { value: totalTargets, dolorSymbol: false },
+          { value: Math.ceil(dayTargets), dolorSymbol: false },
           { value: totalCases, dolorSymbol: false },
-          { value: completedCases, dolorSymbol: false },
-          { value: pendingCases, dolorSymbol: false },
         ];
         setTotalSumValues(result);
-        setCaseTypesStatsData(response?.data);
       }
     } catch (err) {
       console.error(err);
@@ -120,44 +171,78 @@ const DashboardPage = () => {
     }
   };
 
-  const getCaseTypesRevenueStats = async (queryParams: any) => {
+  //get the caseTypesVolume without  dayWise targets
+  const getCaseTypesVolumeStatsWithoutDayWiseTargets = async (
+    queryParams: any
+  ) => {
     setCaseTypeLoading(true);
     try {
-      const response = await getDashboardCaseTypesRevenueStatsAPI(queryParams);
+      const response = await getDashboardCaseTypesVolumeStatsAPI(queryParams);
       if (response.status == 200 || response?.status == 201) {
-        let paidRevenueSum = 0;
-        let totalRevenueSum = 0;
-        let pendingRevenueSum = 0;
+        let data = [...response?.data];
+        let rearrangedData = rearrangeDataWithCasetypes(data);
 
-        response?.data?.forEach((entry: any) => {
-          paidRevenueSum += entry.paid_amount ? +entry.paid_amount : 0;
-          totalRevenueSum += entry.generated_amount
-            ? +entry.generated_amount
-            : 0;
-          pendingRevenueSum += entry.pending_amount ? +entry.pending_amount : 0;
+        setCaseTypesStatsData(rearrangedData);
+
+        let totalCases = 0;
+        let totalTargets = 0;
+
+        data?.forEach((entry: any) => {
+          totalCases += entry.total_cases ? +entry.total_cases : 0;
+          totalTargets += entry.total_targets ? +entry.total_targets : 0;
         });
 
         const result = [
           { value: "Total", dolorSymbol: false },
-          { value: totalRevenueSum, dolorSymbol: true },
-          { value: paidRevenueSum, dolorSymbol: true },
-          { value: pendingRevenueSum, dolorSymbol: true },
+          { value: totalTargets, dolorSymbol: false },
+          { value: totalCases, dolorSymbol: false },
         ];
         setTotalSumValues(result);
-        setCaseTypesStatsData(response?.data);
       }
     } catch (err) {
       console.error(err);
     } finally {
       setCaseTypeLoading(false);
+    }
+  };
+
+  const callCaseTypesStatsCounts = () => {
+    let yesterday = new Date();
+    yesterday.setDate(yesterday.getDate() - 1);
+    let thisMonth = [startOfMonth(new Date()), new Date()];
+    let lastmonth = [
+      startOfMonth(addMonths(new Date(), -1)),
+      endOfMonth(addMonths(new Date(), -1)),
+    ];
+    let defaultDates = getDatesForStatsCards(thisMonth);
+    queryPreparations(defaultDates[0], defaultDates[1]);
+    if (
+      dayjs(thisMonth[0]).format("YYYY-MM-DD") == dayjs().format("YYYY-MM-DD")
+    ) {
+      setDateFilterDefaultValue(lastmonth);
+    } else {
+      setDateFilterDefaultValue([thisMonth[0], yesterday]);
     }
   };
 
   //api call to get stats count
   useEffect(() => {
-    getStatsCounts("", "");
-    queryPreparations("", "", "Volume");
-  }, []);
+    if (Object.keys(dashBoardQueryParams)?.length !== 0) {
+      queryPreparations(params?.get("from_date"), params?.get("to_date"));
+    } else {
+      callCaseTypesStatsCounts();
+    }
+  }, [params]);
+
+  useEffect(() => {
+    getStatsCounts(params?.get("from_date"), params?.get("to_date"));
+  }, [params]);
+
+  useEffect(() => {
+    setSearchParams(
+      Object.fromEntries(new URLSearchParams(Array.from(params.entries())))
+    );
+  }, [params]);
 
   return (
     <>
@@ -167,8 +252,9 @@ const DashboardPage = () => {
             revenueStatsDetails={revenueStatsDetails}
             volumeStatsDetails={volumeStatsDetails}
             loading={loading}
-            onChange={() => { }}
+            onChange={() => {}}
             getStatsCounts={getStatsCounts}
+            statsSeletedDate={statsSeletedDate}
           />
         </Grid>
         <Grid item xs={8}>
@@ -179,13 +265,17 @@ const DashboardPage = () => {
             totalRevenueSum={totalRevenueSum}
             setTabValue={setTabValue}
             tabValue={tabValue}
+            dateFilterDefaultValue={dateFilterDefaultValue}
+            setDateFilterDefaultValue={setDateFilterDefaultValue}
+            dayWiseTargetsEnable={dayWiseTargetsEnable}
+            searchParams={searchParams}
           />
         </Grid>
         <Grid item xs={12}>
-          <RevenueBlock />
+          <RevenueBlock searchParams={searchParams} />
         </Grid>
         <Grid item xs={12}>
-          <SalesRep />
+          <SalesRep searchParams={searchParams} />
         </Grid>
       </Grid>
     </>

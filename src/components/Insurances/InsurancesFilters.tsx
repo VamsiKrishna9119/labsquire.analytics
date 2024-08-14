@@ -1,4 +1,4 @@
-import { MenuItem, Select, TextField } from "@mui/material";
+import { Button, MenuItem, Select, TextField } from "@mui/material";
 import GlobalDateRangeFilter from "../core/GlobalDateRangeFilter";
 import styles from "./facilities-filters.module.css";
 import { ChangeEvent, useEffect, useState } from "react";
@@ -6,7 +6,12 @@ import { useRouter, useSearchParams } from "next/navigation";
 import Grid from "@mui/material/Grid";
 import InputAdornment from "@mui/material/InputAdornment";
 import SearchIcon from "@mui/icons-material/Search";
+import { exportToExcelInsurancesTable } from "@/lib/helpers/exportsHelpers";
+import ExportButton from "../core/ExportButton/ExportButton";
+import { changeDateToUTC } from "@/lib/helpers/apiHelpers";
 const InsurancesFilters = ({
+  totalSumValues,
+  completeData,
   onUpdateData,
   queryPreparations,
   dateFilterDefaultValue,
@@ -24,7 +29,7 @@ const InsurancesFilters = ({
   const onChangeData = (fromDate: any, toDate: any) => {
     if (fromDate) {
       queryPreparations({ fromDate, toDate });
-      setDateFilterDefaultValue([new Date(fromDate), new Date(toDate)]);
+      setDateFilterDefaultValue(changeDateToUTC(fromDate, toDate));
     } else {
       setDateFilterDefaultValue("", "");
       queryPreparations({});
@@ -61,6 +66,14 @@ const InsurancesFilters = ({
                   setSearch(e.target.value);
                   onUpdateData({ search: e.target.value });
                 }}
+              />
+            </li>
+            <li className="eachFilterLists">
+              <ExportButton
+                onClick={() => {
+                  exportToExcelInsurancesTable(completeData, totalSumValues);
+                }}
+                disabled={completeData?.length == 0 ? true : false}
               />
             </li>
           </ul>

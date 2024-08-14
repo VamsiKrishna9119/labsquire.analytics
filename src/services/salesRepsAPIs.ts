@@ -12,10 +12,12 @@ export const getSalesRepsAPI = async (params: any) => {
     throw err;
   }
 };
-
-export const getSingleSalesRepCaseTypesVolumeAPI = async (id: string, queryParams: any) => {
+export const getTeamWiseSalesRepsAPI = async (params: any) => {
   try {
-    const { success, data } = await $fetch.get(`/sales-reps/${id}/case-types-volume`, queryParams);
+    const { success, data } = await $fetch.get(
+      "/sales-reps/stats/team-wise",
+      params
+    );
     if (!success) {
       return handleAPIErrorResponse(data);
     }
@@ -25,9 +27,15 @@ export const getSingleSalesRepCaseTypesVolumeAPI = async (id: string, queryParam
   }
 };
 
-export const getSingleSalesRepCaseTypesRevenueAPI = async (id: string, queryParams: any) => {
+export const getSingleSalesRepCaseTypesVolumeAPI = async (
+  id: string,
+  queryParams: any
+) => {
   try {
-    const { success, data } = await $fetch.get(`/sales-reps/${id}/case-types-revenue`, queryParams);
+    const { success, data } = await $fetch.get(
+      `/sales-reps/${id}/case-types-volume-targets`,
+      queryParams
+    );
     if (!success) {
       return handleAPIErrorResponse(data);
     }
@@ -37,6 +45,23 @@ export const getSingleSalesRepCaseTypesRevenueAPI = async (id: string, queryPara
   }
 };
 
+export const getSingleSalesRepCaseTypesRevenueAPI = async (
+  id: string,
+  queryParams: any
+) => {
+  try {
+    const { success, data } = await $fetch.get(
+      `/sales-reps/${id}/case-types-revenue`,
+      queryParams
+    );
+    if (!success) {
+      return handleAPIErrorResponse(data);
+    }
+    return data;
+  } catch (err) {
+    throw err;
+  }
+};
 
 export const getSingleRepDeatilsAPI = async (salerep_id: string) => {
   try {
@@ -62,20 +87,19 @@ export const getSingleRepProfileDeatilsAPI = async () => {
   }
 };
 
-
-
 export const getTrendsForRevenueBySalesRepIdAPI = async ({
   pageName,
   id,
-  queryParams
+  queryParams,
 }: {
-  pageName: string,
+  pageName: string;
   id: string;
-  queryParams: any
+  queryParams: any;
 }) => {
   try {
     const { success, data } = await $fetch.get(
-      `/${pageName}/${id}/trends/revenue`, queryParams
+      `/${pageName}/${id}/trends/revenue`,
+      queryParams
     );
     if (!success) {
       return handleAPIErrorResponse(data);
@@ -89,15 +113,16 @@ export const getTrendsForRevenueBySalesRepIdAPI = async ({
 export const getTrendsForVolumeBySalesRepIdAPI = async ({
   pageName,
   id,
-  queryParams
+  queryParams,
 }: {
   pageName: string;
   id: string;
-  queryParams: any
+  queryParams: any;
 }) => {
   try {
     const { success, data } = await $fetch.get(
-      `/${pageName}/${id}/trends/volume`, queryParams
+      `/${pageName}/${id}/trends/volume-targets`,
+      queryParams
     );
     if (!success) {
       return handleAPIErrorResponse(data);
@@ -108,9 +133,18 @@ export const getTrendsForVolumeBySalesRepIdAPI = async ({
   }
 };
 
-export const getVolumeDetailsOfFacilitiesBySalesRepIdAPI = async ({ id, queryParams }: { id: string, queryParams: any }) => {
+export const getVolumeDetailsOfFacilitiesBySalesRepIdAPI = async ({
+  id,
+  queryParams,
+}: {
+  id: string;
+  queryParams: any;
+}) => {
   try {
-    const { success, data } = await $fetch.get(`/sales-reps/${id}/facilities/volume`, queryParams);
+    const { success, data } = await $fetch.get(
+      `/sales-reps/${id}/facilities/volume-month-wise`,
+      queryParams
+    );
     if (!success) {
       return handleAPIErrorResponse(data);
     }
@@ -120,9 +154,18 @@ export const getVolumeDetailsOfFacilitiesBySalesRepIdAPI = async ({ id, queryPar
   }
 };
 
-export const getRevenueDetailsOfFacilitiesBySalesRepIdAPI = async ({ id, queryParams }: { id: string, queryParams: any }) => {
+export const getRevenueDetailsOfFacilitiesBySalesRepIdAPI = async ({
+  id,
+  queryParams,
+}: {
+  id: string;
+  queryParams: any;
+}) => {
   try {
-    const { success, data } = await $fetch.get(`/sales-reps/${id}/facilities/revenue`, queryParams);
+    const { success, data } = await $fetch.get(
+      `/sales-reps/${id}/facilities/revenue-month-wise`,
+      queryParams
+    );
     if (!success) {
       return handleAPIErrorResponse(data);
     }
@@ -135,14 +178,17 @@ export const getRevenueDetailsOfFacilitiesBySalesRepIdAPI = async ({ id, queryPa
 export const getVolumeInsurancePayorsBySalesRepIdAPI = async ({
   pageName,
   id,
-  queryParams
+  queryParams,
 }: {
-  pageName: string,
+  pageName: string;
   id: string;
   queryParams: any;
 }) => {
   try {
-    const { success, data } = await $fetch.get(`/${pageName}/${id}/insurance-payors/volume`, queryParams);
+    const { success, data } = await $fetch.get(
+      `/${pageName}/${id}/insurance-payors/volume`,
+      queryParams
+    );
     if (!success) {
       return handleAPIErrorResponse(data);
     }
@@ -155,14 +201,17 @@ export const getVolumeInsurancePayorsBySalesRepIdAPI = async ({
 export const getRevenueInsurancePayorsBySalesRepIdAPI = async ({
   pageName,
   id,
-  queryParams
+  queryParams,
 }: {
-  pageName: string,
+  pageName: string;
   id: string;
   queryParams: any;
 }) => {
   try {
-    const { success, data } = await $fetch.get(`/${pageName}/${id}/insurance-payors/revenue`, queryParams);
+    const { success, data } = await $fetch.get(
+      `/${pageName}/${id}/insurance-payors/revenue`,
+      queryParams
+    );
     if (!success) {
       return handleAPIErrorResponse(data);
     }
@@ -172,5 +221,33 @@ export const getRevenueInsurancePayorsBySalesRepIdAPI = async ({
   }
 };
 
+export const getDetailsOfTargetsForEverySalesRep = async ({
+  queryParams,
+}: {
+  queryParams: any;
+}) => {
+  try {
+    const { success, data } = await $fetch.get(
+      `/sales-reps-monthly-achieves`,
+      queryParams
+    );
+    if (!success) {
+      return handleAPIErrorResponse(data);
+    }
+    return data;
+  } catch (err) {
+    console.error(err);
+  }
+};
 
-
+export const getAllSalesRepsAPI = async () => {
+  try {
+    const { success, data } = await $fetch.get(`/sales-reps`);
+    if (!success) {
+      return handleAPIErrorResponse(data);
+    }
+    return data;
+  } catch (err) {
+    console.error(err);
+  }
+};

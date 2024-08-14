@@ -1,10 +1,16 @@
-import { addSerial } from "@/lib/Pipes/addSerial";
-import formatMoney from "@/lib/Pipes/moneyFormat";
-import { sortAndGetData } from "@/lib/Pipes/sortAndGetData";
-import { getFacilitiesAPI } from "@/services/facilitiesAPIs";
 import { Button } from "@mui/material";
+import dayjs from "dayjs";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
+import {
+  addMonths,
+  endOfMonth,
+  startOfMonth,
+} from "rsuite/esm/internals/utils/date";
+import { changeDateToUTC } from "@/lib/helpers/apiHelpers";
+import { addSerial } from "@/lib/Pipes/addSerial";
+import { sortAndGetData } from "@/lib/Pipes/sortAndGetData";
+import { getFacilitiesAPI } from "@/services/facilitiesAPIs";
 import LoadingComponent from "../core/LoadingComponent";
 import MultipleColumnsTableForSalesRep from "../core/Table/MultitpleColumn/MultipleColumnsTableForSalesRep";
 import { prepareURLEncodedParams } from "../utils/prepareUrlEncodedParams";
@@ -22,6 +28,16 @@ const FacilitiesList = () => {
   const [completeData, setCompleteData] = useState([]);
   const [dateFilterDefaultValue, setDateFilterDefaultValue] = useState<any>();
   const [loading, setLoading] = useState<boolean>(true);
+  const [open, setOpen] = useState(false);
+  const [facilityName, setFacilityName] = useState<any>();
+  const [facilityId, setFacilityId] = useState<any>();
+
+  const handleClickOpen = () => {
+    setOpen(true);
+  };
+  const handleClose = () => {
+    setOpen(false);
+  };
 
   //query preparation method
   const queryPreparations = async ({
@@ -30,6 +46,7 @@ const FacilitiesList = () => {
     searchValue = searchParams?.search,
     orderBy = searchParams?.order_by,
     orderType = searchParams?.order_type,
+    general_sales_reps_exclude_count = false,
   }: any) => {
     let queryParams: any = {};
 
@@ -48,16 +65,18 @@ const FacilitiesList = () => {
     if (orderType) {
       queryParams["order_type"] = orderType;
     }
+    if (general_sales_reps_exclude_count) {
+      queryParams["general_sales_reps_exclude_count"] =
+        general_sales_reps_exclude_count;
+    }
     try {
-      await getFacilitiesList(queryParams)
-
+      await getFacilitiesList(queryParams);
     } catch (err: any) {
       console.error(err);
     } finally {
       setLoading(false);
     }
-  }
-
+  };
 
   //get the list of Facilities
   const getFacilitiesList = async (queryParams: any) => {
@@ -85,36 +104,23 @@ const FacilitiesList = () => {
                 ?.includes(search?.toLowerCase()?.trim())
           );
         }
-        data = sortAndGetData(data, queryParams.order_by, queryParams.order_type);
+        data = sortAndGetData(
+          data,
+          queryParams.order_by,
+          queryParams.order_type
+        );
         const modifieData = addSerial(data, 1, data?.length);
         setFacilitiesData(modifieData);
         const totalCases = data.reduce(
           (sum: any, item: any) => sum + +item.total_cases,
           0
         );
-        const billedAmoumnt = data.reduce(
-          (sum: any, item: any) => sum + +item.generated_amount,
-          0
-        );
-        const paidRevenueSum = data.reduce(
-          (sum: any, item: any) => sum + +item.paid_amount,
-          0
-        );
-        const pendingAmoumnt = data.reduce(
-          (sum: any, item: any) => sum + +item.pending_amount,
-          0
-        );
-
         const result = [
           { value: "Total", dolorSymbol: false },
           { value: null, dolorSymbol: false },
           { value: null, dolorSymbol: false },
           { value: totalCases, dolorSymbol: false },
-          { value: billedAmoumnt, dolorSymbol: true },
-          { value: paidRevenueSum, dolorSymbol: true },
-          { value: pendingAmoumnt, dolorSymbol: true },
           { value: null, dolorSymbol: false },
-
         ];
         setTotalSumValues(result);
       }
@@ -125,20 +131,83 @@ const FacilitiesList = () => {
     }
   };
 
-  const goToSingleRepPage = (Id: string) => {
+  //go to single facility page navigation event
+  const gotoSingleFacilityPage = (Id: string) => {
     let queryString = "";
-    const queryParams: any = {};
+    let thisMonth = [startOfMonth(new Date()), new Date()];
+    let defaultfromDate = new Date(
+      Date.UTC(
+        thisMonth[0].getFullYear(),
+        thisMonth[0].getMonth(),
+        thisMonth[0].getDate()
+      )
+    )
+      .toISOString()
+      .substring(0, 10);
+    let defaulttoDate = new Date(
+      Date.UTC(
+        thisMonth[1].getFullYear(),
+        thisMonth[1].getMonth(),
+        thisMonth[1].getDate()
+      )
+    )
+      .toISOString()
+      .substring(0, 10);
+    const queryParams: any = {
+      from_date: defaultfromDate,
+      to_date: defaulttoDate,
+    };
     if (params.get("from_date")) {
-      queryParams["from_date"] = params.get("from_date");
+      queryParams["from_date"] = params.get("from_date") || defaultfromDate;
     }
     if (params.get("to_date")) {
-      queryParams["to_date"] = params.get("to_date");
+      queryParams["to_date"] = params.get("to_date") || defaulttoDate;
     }
     if (Object.keys(queryParams)?.length) {
       queryString = prepareURLEncodedParams("", queryParams);
     }
 
     router.push(`/facilities/${Id}${queryString}`);
+  };
+
+  //go to single sales rep page navigation event
+  const gotoSingleSalesRepPage = (Id: string) => {
+    let queryString = "";
+    let thisMonth =
+      dayjs(startOfMonth(new Date())).format("YYYY-MM-DD") ==
+        dayjs().format("YYYY-MM-DD")
+        ? [
+          startOfMonth(addMonths(new Date(), -1)),
+          endOfMonth(addMonths(new Date(), -1)),
+        ]
+        : [startOfMonth(new Date()), new Date()];
+    let defaultfromDate = new Date(
+      Date.UTC(
+        thisMonth[0].getFullYear(),
+        thisMonth[0].getMonth(),
+        thisMonth[0].getDate()
+      )
+    )
+      .toISOString()
+      .substring(0, 10);
+    let defaulttoDate = new Date(
+      Date.UTC(
+        thisMonth[1].getFullYear(),
+        thisMonth[1].getMonth(),
+        thisMonth[1].getDate()
+      )
+    )
+      .toISOString()
+      .substring(0, 10);
+    const queryParams: any = {
+      from_date: defaultfromDate,
+      to_date: defaulttoDate,
+    };
+    if (Object.keys(queryParams)?.length) {
+      queryString = prepareURLEncodedParams("", queryParams);
+    }
+
+    router.push(`/sales-representatives/${Id}${queryString}`);
   };
 
   const columnDef = [
@@ -159,8 +228,20 @@ const FacilitiesList = () => {
       width: "220px",
       maxWidth: "220px",
       minWidth: "220px",
-      cell: ({ getValue }: any) => {
-        return <span>{getValue()}</span>;
+      cell: (info: any) => {
+        return (
+          <span
+            style={{ cursor: "pointer" }}
+            onClick={() => {
+              // gotoSingleFacilityPage(info.row.original.facility_id)
+              handleClickOpen();
+              setFacilityName(info.row.original.facility_name);
+              setFacilityId(info.row.original.facility_id);
+            }}
+          >
+            {info.row.original.facility_name}
+          </span>
+        );
       },
     },
     {
@@ -171,14 +252,26 @@ const FacilitiesList = () => {
       width: "220px",
       maxWidth: "220px",
       minWidth: "220px",
-      cell: ({ getValue }: any) => {
-        return <span>{getValue()}</span>;
+      cell: (info: any) => {
+        return (
+          <span
+            style={{ cursor: "pointer" }}
+            onClick={() => {
+              // gotoSingleFacilityPage(info.row.original.facility_id)
+              handleClickOpen();
+              setFacilityName(info.row.original.facility_name);
+              setFacilityId(info.row.original.facility_id);
+            }}
+          >
+            {info.row.original.sales_rep_name}
+          </span>
+        );
       },
     },
     {
       accessorFn: (row: any) => row.total_cases,
       id: "total_cases",
-      header: () => <span style={{ whiteSpace: "nowrap" }}>TOTAL CASES</span>,
+      header: () => <span style={{ whiteSpace: "nowrap" }}>RECEIVED</span>,
       footer: (props: any) => props.column.id,
       width: "200px",
       maxWidth: "200px",
@@ -186,47 +279,6 @@ const FacilitiesList = () => {
       cell: ({ getValue }: any) => {
         return <span>{getValue().toLocaleString()}</span>;
       },
-    },
-    {
-      accessorFn: (row: any) => row._id,
-      header: () => <span style={{ whiteSpace: "nowrap" }}>REVENUE</span>,
-      id: "revenue",
-      width: "800px",
-      columns: [
-        {
-          accessorFn: (row: any) => row.generated_amount,
-          id: "generated_amount",
-          header: () => <span style={{ whiteSpace: "nowrap" }}>BILLED</span>,
-          width: "200px",
-          maxWidth: "200px",
-          minWidth: "200px",
-          cell: ({ getValue }: any) => {
-            return <span>{formatMoney(getValue())}</span>;
-          },
-        },
-        {
-          accessorFn: (row: any) => row.paid_amount,
-          header: () => <span style={{ whiteSpace: "nowrap" }}>RECEIVED</span>,
-          id: "paid_amount",
-          width: "200px",
-          maxWidth: "200px",
-          minWidth: "200px",
-          cell: ({ getValue }: any) => {
-            return <span>{formatMoney(getValue())}</span>;
-          },
-        },
-        {
-          accessorFn: (row: any) => row.pending_amount,
-          header: () => <span style={{ whiteSpace: "nowrap" }}>ARREARS</span>,
-          id: "pending_amount",
-          width: "200px",
-          maxWidth: "200px",
-          minWidth: "200px",
-          cell: ({ getValue }: any) => {
-            return <span>{formatMoney(getValue())}</span>;
-          },
-        },
-      ],
     },
     {
       accessorFn: (row: any) => row.actions,
@@ -241,7 +293,12 @@ const FacilitiesList = () => {
           <span>
             <Button
               className="actionButton"
-              onClick={() => goToSingleRepPage(info.row.original.facility_id)}
+              onClick={() => {
+                gotoSingleFacilityPage(info.row.original.facility_id)
+                // handleClickOpen();
+                // setFacilityName(info.row.original.facility_name);
+                // setFacilityId(info.row.original.facility_id);
+              }}
             >
               View
             </Button>
@@ -255,10 +312,12 @@ const FacilitiesList = () => {
     search = searchParams?.search,
     orderBy = searchParams?.order_by,
     orderType = searchParams?.order_type as "asc" | "desc",
+    general_sales_reps_exclude_count = searchParams?.general_sales_reps_exclude_count,
   }: Partial<{
     search: string;
     orderBy: string;
     orderType: "asc" | "desc";
+    general_sales_reps_exclude_count: any;
   }>) => {
     let queryParams: any = {};
     if (search) {
@@ -275,6 +334,10 @@ const FacilitiesList = () => {
     }
     if (params.get("to_date")) {
       queryParams["to_date"] = params.get("to_date");
+    }
+    if (general_sales_reps_exclude_count) {
+      queryParams["general_sales_reps_exclude_count"] =
+        general_sales_reps_exclude_count;
     }
 
     router.push(`${pathname}${prepareURLEncodedParams("", queryParams)}`);
@@ -314,30 +377,12 @@ const FacilitiesList = () => {
       (sum: any, item: any) => sum + +item.total_cases,
       0
     );
-
-    const billedAmoumnt = data.reduce(
-      (sum: any, item: any) => sum + +item.generated_amount,
-      0
-    );
-    const paidRevenueSum = data.reduce(
-      (sum: any, item: any) => sum + +item.paid_amount,
-      0
-    );
-    const pendingAmoumnt = data.reduce(
-      (sum: any, item: any) => sum + +item.pending_amount,
-      0
-    );
-
     const result: any = [
       { value: "Total", dolorSymbol: false },
       { value: null, dolorSymbol: false },
       { value: null, dolorSymbol: false },
       { value: totalCases, dolorSymbol: false },
-      { value: billedAmoumnt, dolorSymbol: true },
-      { value: paidRevenueSum, dolorSymbol: true },
-      { value: pendingAmoumnt, dolorSymbol: true },
       { value: null, dolorSymbol: false },
-
     ];
     setTotalSumValues(result);
   };
@@ -347,14 +392,15 @@ const FacilitiesList = () => {
       fromDate: searchParams?.from_date,
       toDate: searchParams?.to_date,
       searchValue: searchParams?.search,
+      general_sales_reps_exclude_count:
+        searchParams?.general_sales_reps_exclude_count,
     });
     if (searchParams?.from_date) {
-      setDateFilterDefaultValue([
-        new Date(searchParams?.from_date),
-        new Date(searchParams?.to_date),
-      ]);
+      setDateFilterDefaultValue(
+        changeDateToUTC(searchParams?.from_date, searchParams?.to_date)
+      );
     }
-  }, []);
+  }, [searchParams]);
 
   useEffect(() => {
     setSearchParams(
@@ -363,12 +409,14 @@ const FacilitiesList = () => {
   }, [params]);
 
   return (
-    <div id="salesRepresentativesPage" className="facilitiesPage s-no-column">
+    <div id="FacilitiesTablePage" className="facilitiesPage s-no-column">
       <FacilitiesFilters
         onUpdateData={onUpdateData}
         queryPreparations={queryPreparations}
         dateFilterDefaultValue={dateFilterDefaultValue}
         setDateFilterDefaultValue={setDateFilterDefaultValue}
+        facilitiesData={facilitiesData}
+        totalSumValue={totalSumValues}
       />
       <MultipleColumnsTableForSalesRep
         data={facilitiesData}

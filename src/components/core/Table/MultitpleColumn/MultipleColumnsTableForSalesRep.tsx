@@ -31,7 +31,12 @@ const MultipleColumnsTableForSalesRep: FC<pageProps> = ({
   let removeSortingForColumnIds = [
     "id",
     "actions",
+    "target_reached",
     "1_revenue_generated_amount",
+    "1_facilities_total_facilities",
+    "1_volume_total_cases",
+    "1_volume_total_targets",
+    "role_id",
   ];
 
   const table = useReactTable({
@@ -122,6 +127,9 @@ const MultipleColumnsTableForSalesRep: FC<pageProps> = ({
   };
 
   const sortAndGetData = (header: any) => {
+    if (removeSortingForColumnIds.includes(header.id)) {
+      return;
+    }
     if (header.id == "select_rows" || header.id == "actions") {
       return;
     }
@@ -142,6 +150,26 @@ const MultipleColumnsTableForSalesRep: FC<pageProps> = ({
     });
   };
 
+  const getBackgroundColor = (totalCases: any, targetVolume: any) => {
+    if (targetVolume === 0) {
+      if (totalCases === 0) {
+        return "#f5fff7";
+      } else if (totalCases >= targetVolume) {
+        return "#f5fff7";
+      } else {
+        return "#ffebe9";
+      }
+    }
+
+    const percentage = totalCases / targetVolume;
+    if (totalCases >= targetVolume) {
+      return "#f5fff7";
+    } else if (percentage >= 0.5) {
+      return "#feecd1";
+    } else {
+      return "#ffebe9";
+    }
+  };
   return (
     <div
       className="tableContainer"
@@ -211,17 +239,19 @@ const MultipleColumnsTableForSalesRep: FC<pageProps> = ({
                   {row.getVisibleCells().map((cell: any, index: number) => {
                     return (
                       <td
-                        className={styles.tableCell}
+                        className="cell"
                         key={index}
                         style={{
                           width: "100%",
-                          backgroundColor: row?.original.hasOwnProperty(
-                            "target_reached"
-                          )
-                            ? !row?.original?.target_reached
-                              ? "#ffebe9"
-                              : ""
-                            : "",
+                          backgroundColor:
+                            row?.original.hasOwnProperty("target_reached") &&
+                            cell?.id &&
+                            cell?.id.includes("total_cases")
+                              ? getBackgroundColor(
+                                  row?.original?.total_cases,
+                                  row?.original?.total_targets
+                                )
+                              : "",
                         }}
                       >
                         {flexRender(
@@ -282,7 +312,7 @@ const MultipleColumnsTableForSalesRep: FC<pageProps> = ({
           <tr className="radiusLastChild">
             {totalSumValues?.map((item: any, index: number) => {
               return (
-                <td key={index}>
+                <td key={index} className="cell">
                   {index == 0 || index == 1
                     ? item.value
                     : item.dolorSymbol

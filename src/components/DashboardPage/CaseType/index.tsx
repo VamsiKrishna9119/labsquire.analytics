@@ -1,17 +1,35 @@
-import { useEffect, useState } from "react";
-import styles from "./index.module.css";
-import { Chart } from "react-google-charts";
+import ExportButton from "@/components/core/ExportButton/ExportButton";
+import GlobalDateRangeFilter from "@/components/core/GlobalDateRangeFilter";
+import TanStackTableComponent from "@/components/core/Table/SingleColumn/SingleColumnTable";
 import formatMoney from "@/lib/Pipes/moneyFormat";
+import { graphColors } from "@/lib/constants";
+import {
+  changeDateToUTC,
+  getDatesForStatsCards,
+} from "@/lib/helpers/apiHelpers";
+import {
+  exportToExcelCaseTypesVolumes,
+  exportToExcelCaseTypesVolumesForFacilites,
+  exportToExcelCaseTypesVolumesWithoutDayWiseTargets,
+} from "@/lib/helpers/exportsHelpers";
+import { Backdrop, Tab, Tabs } from "@mui/material";
 import Highcharts from "highcharts";
 import HighchartsReact from "highcharts-react-official";
-import { Backdrop, Badge, CircularProgress } from "@mui/material";
-import TanStackTableComponent from "@/components/core/Table/SingleColumn/SingleColumnTable";
 import Image from "next/image";
-import GlobalDateRangeFilter from "@/components/core/GlobalDateRangeFilter";
-import { usePathname, useSearchParams } from "next/navigation";
-import CountUp from "react-countup";
-import { Tab, Tabs } from "@mui/material";
-import { graphColors } from "@/lib/constants";
+import {
+  useParams,
+  usePathname,
+  useRouter,
+  useSearchParams,
+} from "next/navigation";
+import { useEffect, useState } from "react";
+import { useSelector } from "react-redux";
+import {
+  VolumecolumnsForFacilities,
+  VolumecolumnsTargets,
+  VolumecolumnsWithDayWiseTargets,
+} from "../../core/TableColumns/OverViewCaseTypesTableColumns";
+import { startOfMonth } from "rsuite/esm/internals/utils/date";
 
 const CaseTypes = ({
   caseTypesStatsData,
@@ -19,12 +37,20 @@ const CaseTypes = ({
   totalRevenueSum,
   tabValue,
   setTabValue,
-  queryPreparations
+  queryPreparations,
+  dateFilterDefaultValue,
+  setDateFilterDefaultValue,
+  dayWiseTargetsEnable,
+  searchParams,
 }: any) => {
-
   const params = useSearchParams();
+  const router = useRouter();
   const pathName = usePathname();
+  const { id } = useParams();
   const [selectedDates, setSelectedDates] = useState<any>([]);
+  const userType = useSelector(
+    (state: any) => state.auth.user?.user_details?.user_type
+  );
 
   useEffect(() => {
     setSelectedDates([params.get("from_date"), params.get("to_date")]);
@@ -48,150 +74,31 @@ const CaseTypes = ({
                 ? +item["generated_amount"]
                 : 0
               : item["total_cases"]
-                ? +item["total_cases"]
-                : 0,
+              ? +item["total_cases"]
+              : 0,
         });
       });
       return tempArray;
     } else return [];
   };
 
-  const Volumecolumns = [
-    {
-      accessorFn: (row: any) => row.case_type_name,
-      id: "case_type_name",
-      header: () => <span className={styles.tableHeading}>CASE TYPE</span>,
-      cell: (info: any, index: number) => {
-        return (
-          <span className={styles.caseTypeRow}>
-            <div
-              className={styles.dot}
-              style={{ backgroundColor: graphColors[info.getValue()] }}
-            ></div>
-            {info.getValue()}
-          </span>
-        );
-      },
-      footer: (props: any) => props.column.id,
-      width: "200px",
-      minWidth: "60px",
-      maxWidth: "60px",
-    },
-    {
-      accessorFn: (row: any) => row.total_cases,
-      id: "total_cases",
-      cell: (info: any) => (
-        <span className={styles.totalCasesRow}>
-          {info.getValue()?.toLocaleString()}
-        </span>
-      ),
-      sortDescFirst: false,
-      header: () => <span className={styles.tableHeading}>TOTAL</span>,
-      footer: (props: any) => props.column.id,
-      width: "150px",
-    },
-    {
-      accessorFn: (row: any) => row.completed_cases,
-      id: "completed_cases",
-      sortDescFirst: false,
-      cell: (info: any) => (
-        <span className={styles.totalCasesRow}>
-          {info.getValue()?.toLocaleString()}
-        </span>
-      ),
-      header: () => <span className={styles.tableHeading}>FINALISED</span>,
-      footer: (props: any) => props.column.id,
-      width: "150px",
-    },
-    {
-      accessorFn: (row: any) => row.pending_cases,
-      id: "pending_cases",
-      sortDescFirst: false,
-      cell: (info: any) => (
-        <span className={styles.revenueBlock}>
-          {info.getValue()?.toLocaleString()}
-        </span>
-      ),
-      header: () => <span className={styles.tableHeading}>PENDING</span>,
-      footer: (props: any) => props.column.id,
-      width: "150px",
-    },
-  ];
-
-  const Revenuecolumns = [
-    {
-      accessorFn: (row: any) => row.case_type_name,
-      id: "case_type_name",
-      header: () => <span className={styles.tableHeading}>CASE TYPE</span>,
-      cell: (info: any, index: number) => {
-        return (
-          <span className={styles.caseTypeRow}>
-            <div
-              className={styles.dot}
-              style={{ backgroundColor: graphColors[info.getValue()] }}
-            ></div>
-            {info.getValue()}
-          </span>
-        );
-      },
-      footer: (props: any) => props.column.id,
-      width: "200px",
-      minWidth: "60px",
-      maxWidth: "60px",
-    },
-    {
-      accessorFn: (row: any) => row.generated_amount,
-      id: "generated_amount",
-      sortDescFirst: false,
-      cell: (info: any) => (
-        <span className={styles.totalCasesRow}>
-          {formatMoney(info.getValue())}
-        </span>
-      ),
-      header: () => <span className={styles.tableHeading}>BILLED</span>,
-      footer: (props: any) => props.column.id,
-      width: "150px",
-    },
-    {
-      accessorFn: (row: any) => row.paid_amount,
-      sortDescFirst: false,
-      id: "paid_amount",
-      cell: (info: any) => (
-        <span className={styles.totalCasesRow}>
-          {formatMoney(info.getValue())}
-        </span>
-      ),
-      header: () => <span className={styles.tableHeading}>RECEIVED</span>,
-      footer: (props: any) => props.column.id,
-      width: "150px",
-    },
-    {
-      accessorFn: (row: any) => row.pending_amount,
-      sortDescFirst: false,
-      id: "pending_amount",
-      cell: (info: any) => (
-        <span className={styles.revenueBlock}>
-          {formatMoney(info.getValue())}
-        </span>
-      ),
-      header: () => <span className={styles.tableHeading}>ARREARS</span>,
-      footer: (props: any) => props.column.id,
-      width: "150px",
-    },
-  ];
-
   function getSubtitle() {
-    const totalNumber = totalRevenueSum[1]?.value
-      ? totalRevenueSum[1]?.value
-      : 0;
-    return `<span style="font-size: 6px,margin-left:"45px">${tabValue == "Revenue" ? "Total Billed" : "Total Cases"}</span>
+    const totalNumber = dayWiseTargetsEnable
+      ? totalRevenueSum[3]?.value
+      : totalRevenueSum[2]?.value;
+    return `<span style="font-size: 6px,margin-left:"45px">${
+      tabValue == "Revenue" ? "Total Billed" : "Received"
+    }</span>
         <br>
         <span style="font-size: 13px;">
-            <b> 
-            ${tabValue == "Revenue"
-        ? formatMoney(totalNumber)
-        : totalNumber?.toLocaleString()
-      }</b>
+            <b>
+            ${
+              tabValue == "Revenue"
+                ? formatMoney(totalNumber || 0)
+                : pathName?.includes("facilities")
+                ? totalRevenueSum[1]?.value?.toLocaleString() || 0
+                : totalNumber?.toLocaleString() || 0
+            }</b>
         </span>`;
   }
 
@@ -200,7 +107,9 @@ const CaseTypes = ({
     chart: {
       type: "pie",
     },
-    colors: caseTypesStatsData?.map((item: any) => graphColors[item?.case_type_name]),
+    colors: caseTypesStatsData?.map(
+      (item: any) => graphColors[item?.case_type_name]
+    ),
     subtitle: {
       useHTML: false,
       text: getSubtitle(),
@@ -217,23 +126,25 @@ const CaseTypes = ({
       ): string {
         if (tabValue == "Revenue")
           return (
-
             this.point.name +
             "<b>" +
-            ": $" + Highcharts.numberFormat(this.point.y, 2, ".", ",") + "<b>"
+            ": $" +
+            Highcharts.numberFormat(this.point.y, 2, ".", ",") +
+            "<b>"
           );
         else
           return (
-
-            this.point.name + ":" +
-            "<b>" + Highcharts.numberFormat(this.point.y, 0, ".", ",") +
+            this.point.name +
+            ":" +
+            "<b>" +
+            Highcharts.numberFormat(this.point.y, 0, ".", ",") +
             "</b>"
           );
       },
     },
     plotOptions: {
       pie: {
-        innerSize: "60%", // Make it a donut chart by setting innerSize
+        innerSize: "60%",
         allowPointSelect: true,
         cursor: "pointer",
         dataLabels: {
@@ -244,19 +155,33 @@ const CaseTypes = ({
     },
     series: [
       {
-        name: "Total cases",
+        name: "Received",
         colorByPoint: true,
         data: modifyData(caseTypesStatsData),
       },
     ],
   };
 
-  const onChangeData = (fromDate: any, toDate: any) => {
-    setSelectedDates([fromDate, toDate]);
-    queryPreparations(fromDate, toDate, tabValue);
+  const renderTableColoumnsByConditions = () => {
+    if (pathName.includes("facilities")) {
+      return VolumecolumnsForFacilities(searchParams, router, id);
+    } else {
+      return dayWiseTargetsEnable
+        ? VolumecolumnsWithDayWiseTargets(searchParams, router, id)
+        : VolumecolumnsTargets(searchParams, router, id);
+    }
   };
 
-
+  const onChangeData = (fromDate: any, toDate: any) => {
+    if (fromDate) {
+      setSelectedDates([fromDate, toDate]);
+      setDateFilterDefaultValue(changeDateToUTC(fromDate, toDate));
+      queryPreparations(fromDate, toDate, tabValue);
+    } else {
+      setDateFilterDefaultValue("");
+      queryPreparations("", "", tabValue);
+    }
+  };
 
   return (
     <div style={{ position: "relative" }}>
@@ -267,22 +192,56 @@ const CaseTypes = ({
             Case Types {tabValue}
           </h3>
           {pathName?.includes("dashboard") ? (
-            <GlobalDateRangeFilter onChangeData={onChangeData} />
+            <GlobalDateRangeFilter
+              onChangeData={onChangeData}
+              dateFilterDefaultValue={dateFilterDefaultValue}
+            />
           ) : (
             ""
           )}
-          <div style={{ display: pathName?.includes("dashboard") ? "flex" : "none", justifyContent: "center" }}>
-            <Tabs
-              className="overViewTabs"
-              value={tabValue}
-              onChange={handleChange}
-              textColor="secondary"
-              indicatorColor="secondary"
-              aria-label="secondary tabs example"
-            >
-              <Tab value="Volume" label="Volume" />
-              <Tab value="Revenue" label="Revenue" />
-            </Tabs>
+          <div
+            style={{
+              display: "flex",
+              flexDirection: "row",
+              justifyContent: "flex-end",
+            }}
+          >
+            {pathName?.includes("facilities") ? (
+              <ExportButton
+                onClick={() => {
+                  exportToExcelCaseTypesVolumesForFacilites(
+                    caseTypesStatsData,
+                    totalRevenueSum
+                  );
+                }}
+                disabled={
+                  caseTypesStatsData?.length === 0 || tabValue == "Revenue"
+                    ? true
+                    : false
+                }
+              />
+            ) : (
+              <ExportButton
+                onClick={() => {
+                  if (dayWiseTargetsEnable) {
+                    exportToExcelCaseTypesVolumes(
+                      caseTypesStatsData,
+                      totalRevenueSum
+                    );
+                  } else {
+                    exportToExcelCaseTypesVolumesWithoutDayWiseTargets(
+                      caseTypesStatsData,
+                      totalRevenueSum
+                    );
+                  }
+                }}
+                disabled={
+                  caseTypesStatsData?.length === 0 || tabValue == "Revenue"
+                    ? true
+                    : false
+                }
+              />
+            )}
           </div>
         </div>
         <div className="cardBody">
@@ -302,7 +261,7 @@ const CaseTypes = ({
             </div>
             <TanStackTableComponent
               data={caseTypesStatsData}
-              columns={tabValue == "Revenue" ? Revenuecolumns : Volumecolumns}
+              columns={renderTableColoumnsByConditions()}
               totalSumValues={totalRevenueSum}
               loading={loading}
             />

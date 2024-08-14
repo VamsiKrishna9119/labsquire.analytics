@@ -1,25 +1,45 @@
-import MultipleColumnsTable from "@/components/core/Table/MultitpleColumn/MultipleColumnsTable";
+
+import AreaGraphForFacilities from "@/components/core/AreaGraph/AreaGraphForFacilities";
+import ExportButton from "@/components/core/ExportButton/ExportButton";
+import GraphDialogForFacilities from "@/components/core/GraphDilogForFacilities";
+import SingleSalesRepFacilitiesTable from "@/components/core/Table/TableForSingleSalesRepFacilities";
 import { addSerial } from "@/lib/Pipes/addSerial";
 import formatMoney from "@/lib/Pipes/moneyFormat";
+import { colorCodes } from "@/lib/constants";
+import { formatMonthYear, getUniqueMonths } from "@/lib/helpers/apiHelpers";
+import { exportToExcelMonthWiseFacilitiesVolume } from "@/lib/helpers/exportsHelpers";
 import { prepareURLEncodedParams } from "@/lib/prepareUrlEncodedParams";
-import { getRevenueDetailsOfFacilitiesBySalesRepIdAPI, getVolumeDetailsOfFacilitiesBySalesRepIdAPI } from "@/services/salesRepsAPIs";
-import { Backdrop } from "@mui/material";
+import {
+  getRevenueDetailsOfFacilitiesBySalesRepIdAPI,
+  getVolumeDetailsOfFacilitiesBySalesRepIdAPI,
+} from "@/services/salesRepsAPIs";
+import { Backdrop, FormControlLabel, FormGroup } from "@mui/material";
+import Checkbox from '@mui/material/Checkbox';
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import { useDispatch } from "react-redux";
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 
 const Facilities = ({ searchParams, tabValue, selectedCaseValue }: any) => {
-
   const params = useSearchParams();
-  const router = useRouter()
+  const router = useRouter();
   const { id } = useParams();
   const [facilitiesData, setFacilitiesData] = useState([]);
   const [totalSumFacilityValues, setTotalSumFacilityValues] = useState<any>([]);
-  const [loading, setLoading] = useState(true)
-
+  const [loading, setLoading] = useState(true);
+  const [headerMonths, setHeaderMonths] = useState<any>([]);
+  const [graphValuesData, setGraphValuesData] = useState<any>({});
+  const [newFacilities, setNewFacilities] = useState<any>();
+  const [graphColor, setGraphColor] = useState("");
+  const [graphDialogOpen, setGraphDialogOpen] = useState<boolean>(false);
+  const [checkboxChecked, setCheckboxChecked] = useState(true);
+  const [selectedGrpahData, setSelectedGraphData] = useState<any>({});
 
   //query preparation method
-  const queryPreparations = async (fromDate: any, toDate: any, selectedCaseValue: any) => {
+  const queryPreparations = async (
+    fromDate: any,
+    toDate: any,
+    selectedCaseValue: any
+  ) => {
     let queryParams: any = {};
     if (fromDate) {
       queryParams["from_date"] = fromDate;
@@ -28,14 +48,13 @@ const Facilities = ({ searchParams, tabValue, selectedCaseValue }: any) => {
       queryParams["to_date"] = toDate;
     }
     if (selectedCaseValue) {
-      queryParams["case_type"] = selectedCaseValue?.id
+      queryParams["case_type"] = selectedCaseValue?.id;
     }
 
     try {
       if (tabValue == "Revenue") {
-        await getRevenueDetailsSalesRepFacilities(queryParams)
-      }
-      else {
+        await getRevenueDetailsSalesRepFacilities(queryParams);
+      } else {
         await getVolumeDetailsSalesRepFacilities(queryParams);
       }
     } catch (err: any) {
@@ -43,79 +62,146 @@ const Facilities = ({ searchParams, tabValue, selectedCaseValue }: any) => {
     } finally {
       setLoading(false);
     }
+  };
+
+  const groupDataForVolume = (data: any) => {
+    const groupedData: any = {};
+    data?.forEach((item: any) => {
+      const { facility_id, facility_name, month, total_cases } = item;
+      if (!groupedData[facility_id]) {
+        groupedData[facility_id] = { facility_id, facility_name };
+      }
+      const formattedMonth = month.replace(/\s/g, "");
+      groupedData[facility_id][formattedMonth] = total_cases;
+    });
+    return groupedData;
   }
 
-  //get the volume stats for facilities 
+  // Grouping the data by month sum
+  const groupDatasumValue = (data: any) => {
+    const groupedDataSum: any = {};
+    data?.forEach((item: any) => {
+      const { month, total_cases } = item;
+      const formattedMonth = month.replace(/\s/g, "");
+      const amount = parseFloat(total_cases);
+      if (!groupedDataSum[formattedMonth]) {
+        groupedDataSum[formattedMonth] = 0;
+      }
+      groupedDataSum[formattedMonth] += amount;
+    });
+    return groupedDataSum;
+  }
+
+  const calculateNewFacilitiesMonthWise = (modifieData: any) => {
+    const counts: any = {};
+    modifieData.forEach((obj: any) => {
+      for (const key in obj) {
+        if (key !== "facility_id" && key !== "facility_name" && key !== "serial") {
+          counts[key] = (counts[key] || 0) + (obj[key] !== 0 ? 1 : 0);
+        }
+      }
+    });
+    setNewFacilities(counts);
+  }
+
+  const filterDataByZeroValues = (data: any) => {
+    return data.filter((item: any) => {
+      for (const key in item) {
+        if (key !== "facility_id" && key !== "facility_name" && key !== "serial") {
+          if (parseFloat(item[key]) !== 0) {
+            return true;
+          }
+        }
+      }
+      return false;
+    });
+  };
+  const handleCheckboxChange = (event: any) => {
+    setCheckboxChecked(event.target.checked);
+  };
+
+  //get the volume stats for facilities
   const getVolumeDetailsSalesRepFacilities = async (queryParams: any) => {
     try {
-      setLoading(true)
-      const response = await getVolumeDetailsOfFacilitiesBySalesRepIdAPI({ id: id as string, queryParams });
+      setLoading(true);
+      const response = await getVolumeDetailsOfFacilitiesBySalesRepIdAPI({
+        id: id as string,
+        queryParams,
+      });
       if (response?.status == 200 || response.status == 201) {
-        let totalCases = 0;
-        let completedCases = 0;
-        let pendingCases = 0;
-
-        response?.data?.forEach((entry: any) => {
-          totalCases += entry.total_cases ? +entry.total_cases : 0;
-          completedCases += entry.completed_cases ? +entry.completed_cases : 0;
-          pendingCases += entry.pending_cases ? +entry.pending_cases : 0;
+        let uniqueMonths = getUniqueMonths(response?.data);
+        setHeaderMonths(uniqueMonths);
+        let groupedData = groupDataForVolume(response?.data)
+        // Sorting alphabetically based on case_type_name
+        const sortedData = Object.values(groupedData).sort((a: any, b: any) => {
+          return a.facility_name.localeCompare(b.facility_name);
         });
-
-        const result = [
-          { value: "Total", dolorSymbol: false },
-          { value: null, dolorSymbol: false },
-          { value: totalCases, dolorSymbol: false },
-          { value: completedCases, dolorSymbol: false },
-          { value: pendingCases, dolorSymbol: false },
-        ];
-        setTotalSumFacilityValues(result);
-        const modifieData = addSerial(response?.data, 1, response?.data?.length);
+        // Converting object to array
+        const modifieData = addSerial(sortedData, 1, sortedData?.length);
+        calculateNewFacilitiesMonthWise(modifieData)
+        const groupedDataSum = groupDatasumValue(response?.data);
+        // Convert the object to an array
+        setTotalSumFacilityValues(groupedDataSum);
         setFacilitiesData(modifieData);
       }
     } catch (err) {
       console.error(err);
-    }
-    finally {
-      setLoading(false)
+    } finally {
+      setLoading(false);
     }
   };
 
-  //get the revenue stats for facilities 
+  //get the revenue stats for facilities
   const getRevenueDetailsSalesRepFacilities = async (queryParams: any) => {
     try {
-      setLoading(true)
-      const response = await getRevenueDetailsOfFacilitiesBySalesRepIdAPI({ id: id as string, queryParams });
+      setLoading(true);
+      const response = await getRevenueDetailsOfFacilitiesBySalesRepIdAPI({
+        id: id as string,
+        queryParams,
+      });
       if (response?.status == 200 || response.status == 201) {
-        let totalCases = 0;
-        let totalAmount = 0;
-        let totalPaid = 0;
-        let totalPending = 0;
+        let uniqueMonths = getUniqueMonths(response?.data);
+        setHeaderMonths(uniqueMonths);
 
-        response?.data?.forEach((entry: any) => {
-          totalAmount += entry.generated_amount ? +entry.generated_amount : 0;
-          totalPaid += entry.paid_amount ? +entry.paid_amount : 0;
-          totalPending += entry.pending_amount ? +entry.pending_amount : 0;
+        const groupedData: any = {};
+        response?.data?.forEach((item: any) => {
+          const { facility_id, facility_name, month, paid_amount } = item;
+          if (!groupedData[facility_id]) {
+            groupedData[facility_id] = { facility_id, facility_name };
+          }
+          const formattedMonth = month.replace(/\s/g, "");
+          groupedData[facility_id][formattedMonth] = paid_amount;
         });
 
-        const result = [
-          { value: "Total", dolorSymbol: false },
-          { value: null, dolorSymbol: false },
-          { value: totalAmount, dolorSymbol: true },
-          { value: totalPaid, dolorSymbol: true },
-          { value: totalPending, dolorSymbol: true },
-        ];
-        setTotalSumFacilityValues(result);
-        const modifieData = addSerial(response?.data, 1, response?.data?.length);
+        // Sorting alphabetically based on case_type_name
+        const sortedData = Object.values(groupedData).sort((a: any, b: any) => {
+          return a.facility_name.localeCompare(b.facility_name);
+        });
+        // Converting object to array
+        const modifieData = addSerial(sortedData, 1, sortedData?.length);
+
+        const groupedDataSum: any = {};
+        // Grouping the data by month sum
+        response?.data?.forEach((item: any) => {
+          const { month, paid_amount } = item;
+          const formattedMonth = month.replace(/\s/g, "");
+          const amount = parseFloat(paid_amount);
+          if (!groupedDataSum[formattedMonth]) {
+            groupedDataSum[formattedMonth] = 0;
+          }
+          // Add amount to the total_sum for the respective month
+          groupedDataSum[formattedMonth] += amount;
+        });
+        // Convert the object to an array
+        setTotalSumFacilityValues(groupedDataSum);
         setFacilitiesData(modifieData);
       }
     } catch (err) {
       console.error(err);
-    }
-    finally {
-      setLoading(false)
+    } finally {
+      setLoading(false);
     }
   };
-
 
   //go to single facility page after clicking the name of the facility in table
   const goToSingleFacilityPage = (Id: string) => {
@@ -134,169 +220,172 @@ const Facilities = ({ searchParams, tabValue, selectedCaseValue }: any) => {
     router.push(`/facilities/${Id}${queryString}`);
   };
 
+  //prepare the table coloumns
+  let addtionalcolumns = headerMonths?.map((item: any) => ({
+    accessorFn: (row: any) => row[item],
+    id: item,
+    header: () => (
+      <span style={{ whiteSpace: "nowrap" }}>{formatMonthYear(item)}</span>
+    ),
+    footer: (props: any) => props.column.id,
+    width: "80px",
+    maxWidth: "220px",
+    minWidth: "220px",
+    sortDescFirst: false,
+    cell: (info: any) => (
+      <span>
+        {tabValue == "Revenue"
+          ? formatMoney(info.getValue())
+          : info.getValue()?.toLocaleString()}
+      </span>
+    ),
+  }));
 
-  //coloumns for the revenue table
-  const RevenuecolumnDef = [
+  const graphColoumn = [
+    {
+      accessorFn: (row: any) => row.actions,
+      id: "actions",
+      enableSorting: false,
+      header: () => <span style={{ whiteSpace: "nowrap" }}>Graph</span>,
+      footer: (props: any) => props.column.id,
+      width: "100px",
+
+      cell: (info: any) => {
+        let data = { ...info.row.original };
+        delete data?.facility_id;
+        delete data?.facility_name;
+        delete data?.serial;
+
+        return (
+          <div
+            style={{ cursor: "pointer" }}
+            onClick={() => {
+              setGraphDialogOpen(true);
+              setSelectedGraphData(info.row.original);
+              setGraphValuesData(data);
+              setGraphColor(colorCodes[info.row.original.serial]);
+            }}
+          >
+            <AreaGraphForFacilities
+              data={data}
+              graphColor={colorCodes[info.row.original.serial]}
+            />
+          </div>
+        );
+      },
+    },
+  ];
+
+  const columnDef = [
     {
       accessorFn: (row: any) => row.serial,
-      enableSorting: false,
       id: "id",
+      enableSorting: false,
       header: () => <span>S.No</span>,
       footer: (props: any) => props.column.id,
       width: "60px",
       minWidth: "60px",
       maxWidth: "60px",
-      cell: ({ row, table }: any) =>
-        (table.getSortedRowModel()?.flatRows?.findIndex((flatRow: any) => flatRow.id === row.id) || 0) + 1,
-
+      cell: ({ row, table }: any) => (
+        <span style={{ display: "flex", alignItems: "center" }}>
+          <ExpandMoreIcon />
+          {(table
+            .getSortedRowModel()
+            ?.flatRows?.findIndex((flatRow: any) => flatRow.id === row.id) || 0) +
+            1}
+        </span>
+      )
     },
+
     {
       accessorFn: (row: any) => row.facility_name,
       id: "facility_name",
-      header: () => (
-        <span style={{ whiteSpace: "nowrap" }} >FACILITY NAME</span>
-      ),
+      header: () => <span style={{ whiteSpace: "nowrap" }}>FACILITY NAME</span>,
       footer: (props: any) => props.column.id,
       width: "220px",
       maxWidth: "220px",
       minWidth: "220px",
       cell: (info: any) => {
-        return <span style={{ cursor: "pointer" }} onClick={() => {
-          goToSingleFacilityPage(info.row.original.facility_id)
-        }}>{info.getValue()}</span>;
+        return (
+          <span
+            style={{ cursor: "pointer" }}
+            onClick={() => {
+              goToSingleFacilityPage(info.row.original.facility_id);
+            }}
+          >
+            {info.row.original.facility_name}
+          </span>
+        );
       },
     },
+  ];
 
-
-    {
-      accessorFn: (row: any) => row.generated_amount,
-      id: "generated_amount",
-      header: () => <span style={{ whiteSpace: "nowrap" }}>BILLED</span>,
-      width: "200px",
-      maxWidth: "200px",
-      minWidth: "200px",
-      sortDescFirst: false,
-      cell: ({ getValue }: any) => {
-        return <span>{formatMoney(getValue())}</span>;
-      },
-    },
-    {
-      accessorFn: (row: any) => row.paid_amount,
-      header: () => (
-        <span style={{ whiteSpace: "nowrap" }}>RECEIVED</span>
-      ),
-      id: "paid_amount",
-      width: "200px",
-      maxWidth: "200px",
-      minWidth: "200px",
-      sortDescFirst: false,
-      cell: ({ getValue }: any) => {
-        return <span>{formatMoney(getValue())}</span>;
-      },
-    },
-    {
-      accessorFn: (row: any) => row.pending_amount,
-      header: () => <span style={{ whiteSpace: "nowrap" }}>ARREARS</span>,
-      id: "pending_amount",
-      width: "200px",
-      maxWidth: "200px",
-      minWidth: "200px",
-      sortDescFirst: false,
-      cell: ({ getValue }: any) => {
-        return <span>{formatMoney(getValue())}</span>;
-      },
-    },
-
-  ]
-
-  //coloumns for the volume table
-
-  const VolumecolumnDef = [
-    {
-      accessorFn: (row: any) => row.serial,
-      enableSorting: false,
-      id: "id",
-      header: () => <span>S.No</span>,
-      footer: (props: any) => props.column.id,
-      width: "60px",
-      minWidth: "60px",
-      maxWidth: "60px",
-      cell: ({ row, table }: any) =>
-        (table.getSortedRowModel()?.flatRows?.findIndex((flatRow: any) => flatRow.id === row.id) || 0) + 1,
-
-    },
-    {
-      accessorFn: (row: any) => row.facility_name,
-      id: "facility_name",
-      header: () => (
-        <span style={{ whiteSpace: "nowrap" }} >FACILITY NAME</span>
-      ),
-      footer: (props: any) => props.column.id,
-      width: "220px",
-      maxWidth: "220px",
-      minWidth: "220px",
-      cell: (info: any) => {
-        return <span style={{ cursor: "pointer" }} onClick={() => {
-          goToSingleFacilityPage(info.row.original.facility_id)
-        }}>{info.getValue()}</span>;
-      },
-    },
-    {
-      accessorFn: (row: any) => row.total_cases,
-      id: "total_cases",
-      header: () => <span style={{ whiteSpace: "nowrap" }}>TOTAL</span>,
-      footer: (props: any) => props.column.id,
-      width: "200px",
-      maxWidth: "200px",
-      minWidth: "200px",
-      sortDescFirst: false,
-      cell: ({ getValue }: any) => {
-        return <span>{getValue()?.toLocaleString()}</span>;
-      },
-    },
-
-    {
-      accessorFn: (row: any) => row.completed_cases,
-      id: "completed_cases",
-      header: () => <span style={{ whiteSpace: "nowrap" }}>FINALISED</span>,
-      width: "200px",
-      maxWidth: "200px",
-      minWidth: "200px",
-      sortDescFirst: false,
-      cell: ({ getValue }: any) => {
-        return <span>{getValue()?.toLocaleString()}</span>;
-      },
-    },
-    {
-      accessorFn: (row: any) => row.pending_cases,
-      header: () => (
-        <span style={{ whiteSpace: "nowrap" }}>PENDING</span>
-      ),
-      id: "pending_cases",
-      width: "200px",
-      maxWidth: "200px",
-      minWidth: "200px",
-      sortDescFirst: false,
-      cell: ({ getValue }: any) => {
-        return <span>{getValue()?.toLocaleString()}</span>;
-      },
-    },
-  ]
+  const addAddtionalColoumns = [
+    ...columnDef,
+    ...addtionalcolumns,
+    ...graphColoumn,
+  ];
 
   useEffect(() => {
-    queryPreparations(searchParams?.from_date, searchParams?.to_date, selectedCaseValue);
+    queryPreparations(
+      searchParams?.from_date,
+      searchParams?.to_date,
+      selectedCaseValue
+    );
   }, [searchParams, tabValue, selectedCaseValue]);
 
-
   return (
-    <div style={{ position: "relative" }}>
-      <MultipleColumnsTable
-        data={facilitiesData}
-        columns={tabValue == "Revenue" ? RevenuecolumnDef : VolumecolumnDef}
-        loading={loading}
-        totalSumValues={totalSumFacilityValues}
-      />
+    <div style={{ position: "relative" }} id="mothWiseCaseTypeData">
+      <div
+        style={{
+          display: "flex",
+          flexDirection: "row",
+          justifyContent: "flex-end",
+        }}
+      >
+        <ExportButton
+          onClick={() => {
+            exportToExcelMonthWiseFacilitiesVolume(
+              checkboxChecked ? filterDataByZeroValues(facilitiesData) : facilitiesData,
+              headerMonths,
+              totalSumFacilityValues,
+              newFacilities
+            );
+          }}
+          disabled={facilitiesData?.length === 0 || tabValue == "Revenue" ? true : false}
+        />
+      </div>
+      <div
+        style={{
+          display: "flex",
+          flexDirection: "row",
+          justifyContent: "center",
+        }}
+        className="checkbox"
+      >
+        <FormGroup>
+          <FormControlLabel
+            control={
+              <Checkbox
+                size="small"
+                checked={checkboxChecked}
+                onChange={handleCheckboxChange}
+              />
+            }
+            label="Show Active Facilities"
+          />
+        </FormGroup>
+      </div>
 
+      <SingleSalesRepFacilitiesTable
+        data={checkboxChecked ? filterDataByZeroValues(facilitiesData) : facilitiesData}
+        columns={addAddtionalColoumns}
+        totalSumValues={totalSumFacilityValues}
+        loading={loading}
+        headerMonths={headerMonths}
+        tabValue={tabValue}
+        newFacilities={newFacilities}
+      />
       {loading ? (
         <Backdrop
           open={true}
@@ -324,6 +413,14 @@ const Facilities = ({ searchParams, tabValue, selectedCaseValue }: any) => {
       ) : (
         ""
       )}
+      <GraphDialogForFacilities
+        graphDialogOpen={graphDialogOpen}
+        setGraphDialogOpen={setGraphDialogOpen}
+        graphData={selectedGrpahData}
+        graphValuesData={graphValuesData}
+        graphColor={graphColor}
+        tabValue={tabValue}
+      />
     </div>
   );
 };

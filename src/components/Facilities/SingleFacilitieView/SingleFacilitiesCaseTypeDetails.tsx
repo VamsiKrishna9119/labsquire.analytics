@@ -1,8 +1,14 @@
-import RevenuVolumeCaseTypesDetails from "@/components/CaseTypes/RevenueVolumeCaseTypeDetails";
+import RevenuCaseTypesDetails from "@/components/CaseTypes/RevenueCaseTypeDetails";
+import VolumeCaseTypesDetails from "@/components/CaseTypes/RevenueVolumeCaseTypeDetails";
 import { Tab, Tabs } from "@mui/material";
 import Image from "next/image";
 import { useState } from "react";
-const SingleFacilitieCaseTypeDetails = ({ pageName, searchParams, tabValue }: any) => {
+import CaseTypeDetailsForFacilities from "./CaseTypeDetailsForFacilities";
+const SingleFacilitieCaseTypeDetails = ({
+  pageName,
+  searchParams,
+  tabValue,
+}: any) => {
   const [value, setValue] = useState(tabValue);
   const [selectedDate, setSelectedDate] = useState<any>([]);
 
@@ -15,22 +21,11 @@ const SingleFacilitieCaseTypeDetails = ({ pageName, searchParams, tabValue }: an
       <div className="cardHeader">
         <h3>
           <Image alt="" src="/tableDataIcon.svg" height={20} width={20} />
-          Month Wise Case Type Data
+          Month Wise Case Type Data123
         </h3>
-        {/* <Tabs
-          value={value}
-          onChange={handleChange}
-          textColor="secondary"
-          indicatorColor="secondary"
-          aria-label="secondary tabs example"
-        >
-          <Tab value="Volume" label="Volume" />
-          <Tab value="Revenue" label="Revenue" />
-        </Tabs> */}
-        {/* <GlobalDateRangeFilter onChangeData={onChangeData} /> */}
       </div>
       <div className="cardBody">
-        <RevenuVolumeCaseTypesDetails
+        <CaseTypeDetailsForFacilities
           tabValue={tabValue}
           pageName={pageName}
           searchParams={searchParams}

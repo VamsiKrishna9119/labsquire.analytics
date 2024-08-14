@@ -1,5 +1,8 @@
+import ExportButton from "@/components/core/ExportButton/ExportButton";
 import SingleColumnTable from "@/components/core/Table/SingleColumn/SingleColumnTable";
 import formatMoney from "@/lib/Pipes/moneyFormat";
+import { exportToExcelInsuranceCaseTypeTable } from "@/lib/helpers/exportsHelpers";
+import { gotoSingleCaseTypeDetails } from "@/lib/helpers/navigations";
 import { Backdrop } from "@mui/material";
 import Image from "next/image";
 import { useParams, useRouter } from "next/navigation";
@@ -9,7 +12,7 @@ const InsuranceCaseTypes = ({
   totalInsurancePayors,
   loading,
 }: any) => {
-
+  const router = useRouter();
   const columns = [
     {
       accessorFn: (row: any) => row.serial,
@@ -21,7 +24,10 @@ const InsuranceCaseTypes = ({
       minWidth: "60px",
       maxWidth: "60px",
       cell: ({ row, table }: any) =>
-        (table.getSortedRowModel()?.flatRows?.findIndex((flatRow: any) => flatRow.id === row.id) || 0) + 1,
+        (table
+          .getSortedRowModel()
+          ?.flatRows?.findIndex((flatRow: any) => flatRow.id === row.id) || 0) +
+        1,
     },
     {
       accessorFn: (row: any) => row.case_type_name,
@@ -31,8 +37,21 @@ const InsuranceCaseTypes = ({
       width: "220px",
       maxWidth: "220px",
       minWidth: "220px",
-      cell: ({ getValue }: any) => {
-        return <span>{getValue()}</span>;
+      cell: (info: any) => {
+        return (
+          <span
+            style={{ cursor: "pointer" }}
+            onClick={() => {
+              gotoSingleCaseTypeDetails(
+                info.row.original?.case_type_id,
+                searchParams,
+                router
+              );
+            }}
+          >
+            {info.getValue()}
+          </span>
+        );
       },
     },
     {
@@ -61,62 +80,6 @@ const InsuranceCaseTypes = ({
         return <span>{getValue().toLocaleString()}</span>;
       },
     },
-
-    {
-      accessorFn: (row: any) => row.generated_amount,
-      id: "generated_amount",
-      sortDescFirst: false,
-      header: () => <span style={{ whiteSpace: "nowrap" }}>BILLED</span>,
-      footer: (props: any) => props.column.id,
-      width: "70px",
-      maxWidth: "100px",
-      minWidth: "70px",
-      cell: ({ getValue }: any) => {
-        return <span>{formatMoney(getValue())}</span>;
-      },
-    },
-
-    {
-      accessorFn: (row: any) => row.expected_amount,
-      id: "expected_amount",
-      sortDescFirst: false,
-      header: () => <span style={{ whiteSpace: "nowrap" }}>EXPECTED</span>,
-      footer: (props: any) => props.column.id,
-      width: "70px",
-      maxWidth: "100px",
-      minWidth: "70px",
-      cell: ({ getValue }: any) => {
-        return (
-          <span style={{ color: "green" }}>{formatMoney(getValue())}</span>
-        );
-      },
-    },
-
-    {
-      accessorFn: (row: any) => row.paid_amount,
-      id: "paid_amount",
-      sortDescFirst: false,
-      header: () => <span style={{ whiteSpace: "nowrap" }}>CLEARED BILL</span>,
-      footer: (props: any) => props.column.id,
-      width: "70px",
-      maxWidth: "100px",
-      minWidth: "70px",
-      cell: (info: any) => {
-        return (
-          <span
-            style={{
-              color:
-                info.row.original.paid_amount ==
-                  info.row.original.expected_amount
-                  ? "green"
-                  : "red",
-            }}
-          >
-            {formatMoney(info.row.original.paid_amount)}
-          </span>
-        );
-      },
-    },
     {
       accessorFn: (row: any) => row.pending_cases,
       id: "pending_cases",
@@ -130,45 +93,6 @@ const InsuranceCaseTypes = ({
         return <span>{getValue().toLocaleString()}</span>;
       },
     },
-
-    {
-      accessorFn: (row: any) => row.pending_amount,
-      id: "pending_amount",
-      sortDescFirst: false,
-      header: () => <span style={{ whiteSpace: "nowrap" }}>PENDING REV</span>,
-      footer: (props: any) => props.column.id,
-      width: "70px",
-      maxWidth: "100px",
-      minWidth: "70px",
-      cell: ({ getValue }: any) => {
-        return (
-          <span style={{ color: getValue() == 0 ? "" : "red" }}>
-            {formatMoney(getValue())}
-          </span>
-        );
-      },
-    },
-    {
-      accessorFn: (row: any) => row.pending_amount,
-      id: "actions",
-      enableSorting: false,
-      header: () => (
-        <span style={{ whiteSpace: "nowrap" }}>PAID PRICE/TARGET PRICE</span>
-      ),
-      footer: (props: any) => props.column.id,
-      width: "70px",
-      maxWidth: "100px",
-      minWidth: "70px",
-      cell: (info: any) => {
-        return (
-          <span>
-            {formatMoney(info.row.original.paid_amount) +
-              " / " +
-              formatMoney(info.row.original.expected_amount)}
-          </span>
-        );
-      },
-    },
   ];
 
   return (
@@ -179,6 +103,15 @@ const InsuranceCaseTypes = ({
             <Image alt="" src="/tableDataIcon.svg" height={20} width={20} />
             Case Types
           </h3>
+          <ExportButton
+            onClick={() => {
+              exportToExcelInsuranceCaseTypeTable(
+                insuranceData,
+                totalInsurancePayors
+              );
+            }}
+            disabled={insuranceData?.length === 0 ? true : false}
+          />
         </div>
         <div className="cardBody">
           <SingleColumnTable
