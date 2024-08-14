@@ -18,8 +18,6 @@ const Reagents = () => {
     const [searchParams, setSearchParams] = useState(
         Object.fromEntries(new URLSearchParams(Array.from(params.entries())))
     );
-    console.log(reagentsData);
-
 
     const getReagentsTests = async ({
         // test = searchParams?.test,
@@ -81,6 +79,7 @@ const Reagents = () => {
                         getReagentsTests={getReagentsTests}
                         searchParams={searchParams}
                         setReagentsData={setReagentsData}
+                        reagentsData={reagentsData}
                     />
                 </div>
                 {reagentsData?.length ? (
