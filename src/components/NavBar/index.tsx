@@ -50,25 +50,28 @@ const NavBar: FC<pageProps> = ({ children }) => {
                 {hasAccessOrNot("/dashboard", userType) && userType ? (
                   <li
                     onClick={() => router.push("/dashboard")}
-                    className={`text-white font-normal capitalize cursor-pointer hover:text-[#DD5050] leading-5 focus:text-white text-md hover:no-underline focus:no-underline ${styles[
-                      pathname == "/dashboard" ? "activePagename" : "active"
-                    ]
-                      }`}
+                    className={`text-white font-normal capitalize cursor-pointer hover:text-[#DD5050] leading-5 focus:text-white text-md hover:no-underline focus:no-underline ${
+                      styles[
+                        pathname == "/dashboard" ? "activePagename" : "active"
+                      ]
+                    }`}
                   >
                     Overview
                   </li>
                 ) : (
                   ""
                 )}
-                {hasAccessOrNot("/sales-representatives", userType) && userType ? (
+                {hasAccessOrNot("/sales-representatives", userType) &&
+                userType ? (
                   <li
                     onClick={() => router.push("/sales-representatives")}
-                    className={`text-white font-normal capitalize cursor-pointer hover:text-[#DD5050] leading-5 focus:text-white text-md hover:no-underline focus:no-underline ${styles[
-                      pathname.includes("/sales-representatives")
-                        ? "activePagename"
-                        : "active"
-                    ]
-                      }`}
+                    className={`text-white font-normal capitalize cursor-pointer hover:text-[#DD5050] leading-5 focus:text-white text-md hover:no-underline focus:no-underline ${
+                      styles[
+                        pathname.includes("/sales-representatives")
+                          ? "activePagename"
+                          : "active"
+                      ]
+                    }`}
                   >
                     Sales Representatives
                   </li>
@@ -78,14 +81,31 @@ const NavBar: FC<pageProps> = ({ children }) => {
                 {hasAccessOrNot("/insurances", userType) && userType ? (
                   <li
                     onClick={() => router.push("/insurances")}
-                    className={`text-white font-normal capitalize cursor-pointer hover:text-[#DD5050] leading-5 focus:text-white text-md hover:no-underline focus:no-underline ${styles[
-                      pathname.includes("/insurances")
-                        ? "activePagename"
-                        : "active"
-                    ]
-                      }`}
+                    className={`text-white font-normal capitalize cursor-pointer hover:text-[#DD5050] leading-5 focus:text-white text-md hover:no-underline focus:no-underline ${
+                      styles[
+                        pathname.includes("/insurances")
+                          ? "activePagename"
+                          : "active"
+                      ]
+                    }`}
                   >
                     Insurances
+                  </li>
+                ) : (
+                  ""
+                )}
+                {hasAccessOrNot("/test-kits", userType) && userType ? (
+                  <li
+                    onClick={() => router.push("/test-kits")}
+                    className={`text-white font-normal capitalize cursor-pointer hover:text-[#DD5050] leading-5 focus:text-white text-md hover:no-underline focus:no-underline ${
+                      styles[
+                        pathname.includes("/test-kits")
+                          ? "activePagename"
+                          : "active"
+                      ]
+                    }`}
+                  >
+                    Test Kits
                   </li>
                 ) : (
                   ""
@@ -93,12 +113,13 @@ const NavBar: FC<pageProps> = ({ children }) => {
                 {hasAccessOrNot("/facilities", userType) && userType ? (
                   <li
                     onClick={() => router.push("/facilities")}
-                    className={`text-white font-normal capitalize cursor-pointer hover:text-[#DD5050] leading-5 focus:text-white text-md hover:no-underline focus:no-underline ${styles[
-                      pathname.includes("/facilities")
-                        ? "activePagename"
-                        : "active"
-                    ]
-                      }`}
+                    className={`text-white font-normal capitalize cursor-pointer hover:text-[#DD5050] leading-5 focus:text-white text-md hover:no-underline focus:no-underline ${
+                      styles[
+                        pathname.includes("/facilities")
+                          ? "activePagename"
+                          : "active"
+                      ]
+                    }`}
                   >
                     Facilities
                   </li>
@@ -108,12 +129,13 @@ const NavBar: FC<pageProps> = ({ children }) => {
                 {hasAccessOrNot("/case-types", userType) && userType ? (
                   <li
                     onClick={() => router.push("/case-types")}
-                    className={`text-white font-normal capitalize cursor-pointer hover:text-[#DD5050] leading-5 focus:text-white text-md hover:no-underline focus:no-underline ${styles[
-                      pathname.includes("/case-types")
-                        ? "activePagename"
-                        : "active"
-                    ]
-                      }`}
+                    className={`text-white font-normal capitalize cursor-pointer hover:text-[#DD5050] leading-5 focus:text-white text-md hover:no-underline focus:no-underline ${
+                      styles[
+                        pathname.includes("/case-types")
+                          ? "activePagename"
+                          : "active"
+                      ]
+                    }`}
                   >
                     Case Types
                   </li>

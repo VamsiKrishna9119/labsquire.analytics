@@ -4,11 +4,11 @@ import "rsuite/dist/rsuite.css";
 
 import {
   addDays,
-  addMonths,
   endOfMonth,
   startOfMonth,
+  addMonths,
   subDays,
-} from "rsuite/esm/utils/dateUtils";
+} from "rsuite/esm/internals/utils/date";
 const GlobalDateRangeFilter = ({
   onChangeData,
   DatePickerplacement,
@@ -89,17 +89,13 @@ const GlobalDateRangeFilter = ({
     },
   ];
 
-  //update date values or format the date values 
+  //update date values or format the date values
   const updateDateValues = (newDate: any) => {
     if (newDate) {
-      let date1 = new Date(
-        moment(new Date(newDate[0])).format("YYYY-MM-DD")
-      )
+      let date1 = new Date(moment(new Date(newDate[0])).format("YYYY-MM-DD"))
         .toISOString()
         .substring(0, 10);
-      let date2 = new Date(
-        moment(new Date(newDate[1])).format("YYYY-MM-DD")
-      )
+      let date2 = new Date(moment(new Date(newDate[1])).format("YYYY-MM-DD"))
         .toISOString()
         .substring(0, 10);
 
@@ -107,7 +103,7 @@ const GlobalDateRangeFilter = ({
     } else {
       onChangeData("", "");
     }
-  }
+  };
 
   return (
     <div>
@@ -120,9 +116,8 @@ const GlobalDateRangeFilter = ({
           return date.getTime() > new Date().getTime();
         }}
         placeholder={"Start Date - End Date"}
-
         onChange={(newDate: any) => {
-          updateDateValues(newDate)
+          updateDateValues(newDate);
         }}
       />
     </div>
