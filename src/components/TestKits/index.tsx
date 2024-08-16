@@ -115,8 +115,11 @@ export const TestKits = () => {
       cell: (info: any) => {
         return (
           <span style={{ display: "flex" }}>
-            {/* <Button>Update</Button> */}
-            <IconButton>
+            <IconButton
+              onClick={() => {
+                router.push(`/test-kits/add-order`);
+              }}
+            >
               <AddIcon />
             </IconButton>
             <IconButton>
@@ -130,7 +133,6 @@ export const TestKits = () => {
             >
               <DeleteIcon />
             </IconButton>
-            {/* <Button>Add</Button> */}
           </span>
         );
       },
