@@ -7,6 +7,8 @@ import { Button } from "@mui/material";
 import { getAllTestsAPI } from "@/services/patientResults/getAllPatientResultsAPIs";
 import AutocompleteForSelectTests from "@/components/core/AutocompleteForSelectTests";
 import { useSearchParams } from "next/navigation";
+import { labConstants } from "@/lib/constants/filterOptions";
+import SelectLab from "@/components/core/SelectLab";
 
 const ReagentsFilters = ({
     setDateFilterDefaultValue,
@@ -21,6 +23,7 @@ const ReagentsFilters = ({
     const params = useSearchParams();
 
     const [testsData, setTestsData] = useState<any[]>([]);
+    const [labId, setLabId] = useState<any>({});
 
 
     const downloadAsPdf = async () => {
@@ -97,6 +100,7 @@ const ReagentsFilters = ({
         if (fromDate) {
             getReagentsTests({
                 test: params?.getAll("test[]") ? params?.getAll("test[]") : undefined,
+                lab_id: params?.get("lab_id") ? params?.get("lab_id") : "",
                 fromDate: fromDate,
                 toDate: toDate,
             });
@@ -107,6 +111,7 @@ const ReagentsFilters = ({
             setDateFilterDefaultValue("", "");
             getReagentsTests({
                 test: params?.getAll("test[]") ? params?.getAll("test[]") : undefined,
+                lab_id: params?.get("lab_id"),
                 fromDate: '',
                 toDate: '',
             });
@@ -117,36 +122,57 @@ const ReagentsFilters = ({
         if (value) {
             getReagentsTests({
                 test: value?.test_key,
+                lab_id: params?.get("lab_id"),
                 fromDate: params?.get("from_date"),
                 toDate: params?.get("to_date"),
             });
-            setSelectTests(value)
+            setSelectTests(value);
         } else {
             setSelectTests(null)
             getReagentsTests({
                 test: '',
+                lab_id: params?.get("lab_id"),
                 fromDate: params?.get("from_date") ? params?.get("from_date") : "",
                 toDate: params?.get("to_date") ? params?.get("to_date") : "",
             });
         }
     }
 
-    // useEffect(() => {
-    //     if (params?.get("from_date") || params?.get("to_date")) {
-    //         onChangeData(
-    //             params?.get("from_date"),
-    //             params?.get("to_date"),
-    //         )
-    //     }
-    // }, [params?.get("from_date"), params?.get("to_date")])
+    const onUpdateLab = (value: any) => {
+        console.log(value);
 
-    // useEffect(() => {
-    //     if (params?.getAll("test[]")) {
-    //         onUpdateTests(
-    //             params?.getAll("test[]"),
-    //         )
-    //     }
-    // }, [params?.getAll("test[]")])
+        if (value) {
+            getReagentsTests({
+                lab_id: value?.id,
+                test: params?.get("test[]") ? params?.get("test[]") : undefined,
+                fromDate: params?.get("from_date"),
+                toDate: params?.get("to_date"),
+            });
+            setLabId(value);
+        } else {
+            setLabId(null)
+            getReagentsTests({
+                lab_id: '',
+                test: params?.get("test[]") ? params?.get("test[]") : undefined,
+                fromDate: params?.get("from_date") ? params?.get("from_date") : "",
+                toDate: params?.get("to_date") ? params?.get("to_date") : "",
+            });
+        }
+    }
+
+    useEffect(() => {
+        if (params?.get("from_date") || params?.get("to_date")) {
+            onChangeData(
+                params?.get("from_date"),
+                params?.get("to_date"),
+            )
+        } else {
+            onChangeData(
+                "",
+                "",
+            )
+        }
+    }, [params?.get("from_date"), params?.get("to_date")])
 
     useEffect(() => {
         getAllTests();
@@ -168,7 +194,14 @@ const ReagentsFilters = ({
                 testsData={testsData}
                 setSelectTests={setSelectTests}
                 onUpdateTests={onUpdateTests}
+                placeholder="Select Category"
             />
+            {/* <SelectLab
+                labConstants={labConstants}
+                setLabId={setLabId}
+                onUpdateLab={onUpdateLab}
+                placeholder="Select Lab"
+            /> */}
             <GlobalDateRangeFilter
                 onChangeData={onChangeData}
                 dateFilterDefaultValue={dateFilterDefaultValue}

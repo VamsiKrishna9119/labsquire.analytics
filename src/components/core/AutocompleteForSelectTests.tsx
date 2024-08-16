@@ -1,6 +1,6 @@
 import { Autocomplete, TextField } from "@mui/material";
 
-const AutocompleteForSelectTests = ({ testsData, setSelectTests, onUpdateTests }: any) => {
+const AutocompleteForSelectTests = ({ testsData, setSelectTests, onUpdateTests, placeholder }: any) => {
     return (
         <div>
             <Autocomplete
@@ -13,7 +13,7 @@ const AutocompleteForSelectTests = ({ testsData, setSelectTests, onUpdateTests }
                 renderInput={(params) => (
                     <TextField
                         {...params}
-                        placeholder="Select Category"
+                        placeholder={placeholder}
                         size="small"
                         variant="outlined"
                         InputProps={{
@@ -21,13 +21,12 @@ const AutocompleteForSelectTests = ({ testsData, setSelectTests, onUpdateTests }
                             startAdornment: (
                                 <>
                                     {params.InputProps.startAdornment}
-                                    {/* Icon or padding can be added here to match the calendar icon styling */}
                                 </>
                             ),
                             style: {
                                 paddingRight: "10px",
                                 fontSize: "0.875rem",
-                                height: "30px", // Match the height of the date picker
+                                height: "30px",
                             }
                         }}
                         InputLabelProps={{

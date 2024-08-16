@@ -24,6 +24,7 @@ const Reagents = () => {
         test,
         fromDate,
         toDate,
+        lab_id,
     }: any) => {
         setLoading(true);
         try {
@@ -31,14 +32,16 @@ const Reagents = () => {
             if (test.length) {
                 queryParams["test"] = test;
             }
-
+            if (lab_id) {
+                queryParams["lab_id"] = lab_id;
+            }
             if (fromDate) {
                 queryParams["from_date"] = fromDate;
             }
             if (toDate) {
                 queryParams["to_date"] = toDate;
             }
-            if (queryParams?.length) {
+            if (Object.values(queryParams)?.length) {
                 const response = await getAllReagentsTestsAPI(queryParams);
 
                 let queryString = prepareURLEncodedParams("", queryParams);
@@ -47,6 +50,10 @@ const Reagents = () => {
 
                     setReagentsData(response?.data);
                 }
+            } else {
+                setReagentsData([]);
+                let queryString = prepareURLEncodedParams("", queryParams);
+                router.replace(`${pathname}${queryString}`);
             }
         } catch (err) {
             console.error(err);
@@ -56,11 +63,12 @@ const Reagents = () => {
     };
 
     useEffect(() => {
-        if (params?.get("from_date") || params?.get("to_date") || params?.get("test")) {
+        if (params?.get("from_date") || params?.get("to_date") || params?.get("test") || params?.get("lab_id")) {
             getReagentsTests({
                 fromDate: params?.get("from_date"),
                 toDate: params?.get("to_date"),
-                test: params?.getAll("test[]")
+                test: params?.getAll("test[]"),
+                lab_id: params?.get("lab_id")
             });
         }
     }, []);
