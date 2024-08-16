@@ -1,9 +1,12 @@
 import GlobalDateRangeFilter from "@/components/core/GlobalDateRangeFilter";
 import ReactDOMServer from "react-dom/server";
 import dayjs from "dayjs";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import ReagentsTableForPriient from "./ReagentsTableForPrient";
 import { Button } from "@mui/material";
+import { getAllTestsAPI } from "@/services/patientResults/getAllPatientResultsAPIs";
+import AutocompleteForSelectTests from "@/components/core/AutocompleteForSelectTests";
+import { useSearchParams } from "next/navigation";
 
 const ReagentsFilters = ({
     setDateFilterDefaultValue,
@@ -11,8 +14,14 @@ const ReagentsFilters = ({
     getReagentsTests,
     searchParams,
     setReagentsData,
-    reagentsData
+    reagentsData,
+    setSelectTests,
+    selectTests
 }: any) => {
+    const params = useSearchParams();
+
+    const [testsData, setTestsData] = useState<any[]>([]);
+
 
     const downloadAsPdf = async () => {
         const downloadRefElement = (
@@ -49,10 +58,45 @@ const ReagentsFilters = ({
         }
     };
 
+    const getAllTests = async () => {
+        try {
+            const response = await getAllTestsAPI();
+            if (response.status == 200 || response.status == 201) {
+                const data = response?.data;
+
+                const groupedData: any = {};
+
+                data.forEach((item: any) => {
+                    if (!groupedData[item.category]) {
+                        groupedData[item.category] = {
+                            category: item.category,
+                            category_code: item.category_code,
+                            test_name: [],
+                            test_key: []
+                        };
+                    }
+
+                    groupedData[item.category].test_name.push(item.test_name);
+
+                    if (item.test_key !== "null") {
+                        groupedData[item.category].test_key.push(item.test_key);
+                    }
+                });
+
+                const groupedDataArray = Object.values(groupedData).filter((group: any) => group.test_key.length > 0);
+
+                setTestsData(groupedDataArray);
+            }
+        } catch (err) {
+            console.error(err);
+        }
+    };
+
 
     const onChangeData = (fromDate: any, toDate: any) => {
         if (fromDate) {
             getReagentsTests({
+                test: params?.getAll("test[]") ? params?.getAll("test[]") : undefined,
                 fromDate: fromDate,
                 toDate: toDate,
             });
@@ -61,22 +105,52 @@ const ReagentsFilters = ({
             setDateFilterDefaultValue([fromDateUTC, toDateUTC]);
         } else {
             setDateFilterDefaultValue("", "");
-            // getReagentsTests({
-            //     fromDate: "",
-            //     toDate: "",
-            // });
-            setReagentsData(null);
+            getReagentsTests({
+                test: params?.getAll("test[]") ? params?.getAll("test[]") : undefined,
+                fromDate: '',
+                toDate: '',
+            });
         }
     };
 
-    useEffect(() => {
-        if (searchParams) {
-            onChangeData(
-                searchParams?.from_date,
-                searchParams?.to_date
-            )
+    const onUpdateTests = (value: any) => {
+        if (value) {
+            getReagentsTests({
+                test: value?.test_key,
+                fromDate: params?.get("from_date"),
+                toDate: params?.get("to_date"),
+            });
+            setSelectTests(value)
+        } else {
+            setSelectTests(null)
+            getReagentsTests({
+                test: '',
+                fromDate: params?.get("from_date") ? params?.get("from_date") : "",
+                toDate: params?.get("to_date") ? params?.get("to_date") : "",
+            });
         }
-    }, [searchParams])
+    }
+
+    // useEffect(() => {
+    //     if (params?.get("from_date") || params?.get("to_date")) {
+    //         onChangeData(
+    //             params?.get("from_date"),
+    //             params?.get("to_date"),
+    //         )
+    //     }
+    // }, [params?.get("from_date"), params?.get("to_date")])
+
+    // useEffect(() => {
+    //     if (params?.getAll("test[]")) {
+    //         onUpdateTests(
+    //             params?.getAll("test[]"),
+    //         )
+    //     }
+    // }, [params?.getAll("test[]")])
+
+    useEffect(() => {
+        getAllTests();
+    }, [])
 
 
     return (
@@ -90,6 +164,11 @@ const ReagentsFilters = ({
                 flexWrap: "wrap",
             }}
         >
+            <AutocompleteForSelectTests
+                testsData={testsData}
+                setSelectTests={setSelectTests}
+                onUpdateTests={onUpdateTests}
+            />
             <GlobalDateRangeFilter
                 onChangeData={onChangeData}
                 dateFilterDefaultValue={dateFilterDefaultValue}

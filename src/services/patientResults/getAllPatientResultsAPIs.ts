@@ -120,3 +120,15 @@ export const getAllReagentsTestsAPI = async (params: any) => {
     throw err;
   }
 };
+
+export const getAllTestsAPI = async () => {
+  try {
+    const { success, data } = await $globalFetch.get("/clinical-chemistry-reagents/tests");
+    if (!success) {
+      return handleAPIErrorResponse(data);
+    }
+    return data;
+  } catch (err) {
+    throw err;
+  }
+};

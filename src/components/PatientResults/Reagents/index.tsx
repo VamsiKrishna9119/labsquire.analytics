@@ -15,21 +15,22 @@ const Reagents = () => {
     const [loading, setLoading] = useState(false);
     const [reagentsData, setReagentsData] = useState<any[]>([])
     const [dateFilterDefaultValue, setDateFilterDefaultValue] = useState<any>();
+    const [selectTests, setSelectTests] = useState<any>({})
     const [searchParams, setSearchParams] = useState(
         Object.fromEntries(new URLSearchParams(Array.from(params.entries())))
     );
 
     const getReagentsTests = async ({
-        // test = searchParams?.test,
+        test,
         fromDate,
         toDate,
     }: any) => {
         setLoading(true);
         try {
             let queryParams: any = {};
-            // if (test) {
-            //     queryParams["test"] = test;
-            // }
+            if (test.length) {
+                queryParams["test"] = test;
+            }
 
             if (fromDate) {
                 queryParams["from_date"] = fromDate;
@@ -37,13 +38,15 @@ const Reagents = () => {
             if (toDate) {
                 queryParams["to_date"] = toDate;
             }
+            if (queryParams?.length) {
+                const response = await getAllReagentsTestsAPI(queryParams);
 
-            const response = await getAllReagentsTestsAPI(queryParams);
-            let queryString = prepareURLEncodedParams("", queryParams);
-            router.replace(`${pathname}${queryString}`);
-            if (response.status == 200 || response.status == 201) {
+                let queryString = prepareURLEncodedParams("", queryParams);
+                router.replace(`${pathname}${queryString}`);
+                if (response.status == 200 || response.status == 201) {
 
-                setReagentsData(response?.data);
+                    setReagentsData(response?.data);
+                }
             }
         } catch (err) {
             console.error(err);
@@ -53,14 +56,14 @@ const Reagents = () => {
     };
 
     useEffect(() => {
-        if (params?.get("from_date") && params?.get("to_date")) {
+        if (params?.get("from_date") || params?.get("to_date") || params?.get("test")) {
             getReagentsTests({
-                // test: params?.get("test"),
                 fromDate: params?.get("from_date"),
                 toDate: params?.get("to_date"),
+                test: params?.getAll("test[]")
             });
         }
-    }, [params]);
+    }, []);
 
     useEffect(() => {
         setSearchParams(
@@ -80,6 +83,8 @@ const Reagents = () => {
                         searchParams={searchParams}
                         setReagentsData={setReagentsData}
                         reagentsData={reagentsData}
+                        setSelectTests={setSelectTests}
+                        selectTests={selectTests}
                     />
                 </div>
                 {reagentsData?.length ? (
