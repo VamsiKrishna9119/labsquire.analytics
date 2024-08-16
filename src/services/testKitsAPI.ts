@@ -19,3 +19,17 @@ export const getAllTestKitsAPI = async (
     console.log(err);
   }
 };
+
+export const deleteKitOrderAPI = async (order_id: string) => {
+  try {
+    const { data, success } = await $fetch.delete(
+      `/lab-kit-orders/${order_id}`
+    );
+    if (!success) {
+      return handleAPIErrorResponse;
+    }
+    return data;
+  } catch (err: any) {
+    console.log(err);
+  }
+};
