@@ -22,6 +22,9 @@ interface pageProps {
   searchParams?: any;
   getData?: any;
   anotherSumValues?: any;
+  paginationDetails?: any;
+  // page?: string | number;
+  // limit?: string | number;
 }
 const MultipleColumnsTableForTargets: FC<pageProps> = ({
   columns,
@@ -31,6 +34,7 @@ const MultipleColumnsTableForTargets: FC<pageProps> = ({
   searchParams,
   getData,
   anotherSumValues,
+  paginationDetails,
 }) => {
   const [sorting, setSorting] = useState<SortingState>([]);
   let removeSortingForColumnIds = [
@@ -147,19 +151,27 @@ const MultipleColumnsTableForTargets: FC<pageProps> = ({
         orderType = "";
       }
     }
-
     getData({
       orderBy: orderBy,
       orderType: orderType,
     });
   };
 
-  const captureRowsPerPage = (value: string) => {
+  const capturePageNum = (value: string) => {
     getData({
       ...searchParams,
       limit: searchParams.limit as string,
       pageSize: searchParams.pageSize as string,
       page: value,
+    });
+  };
+
+  const caputureRowsPerPage = (value?: number) => {
+    getData({
+      ...searchParams,
+      limit: value,
+      pageSize: value,
+      page: 1,
     });
   };
 
@@ -323,7 +335,11 @@ const MultipleColumnsTableForTargets: FC<pageProps> = ({
             </tr>
           </tfoot>
         ) : (
-          <TablePaginationComponent />
+          <TablePaginationComponent
+            caputureRowsPerPage={caputureRowsPerPage}
+            capturePageNum={capturePageNum}
+            paginationDetails={paginationDetails}
+          />
         )}
       </table>
     </div>

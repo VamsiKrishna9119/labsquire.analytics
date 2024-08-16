@@ -1,10 +1,15 @@
 import { $fetch } from "@/lib/fetch";
 import { handleAPIErrorResponse } from "@/lib/httpErrorHandler";
 
-export const getAllTestKitsAPI = async (page: string, limit: string) => {
+export const getAllTestKitsAPI = async (
+  page: string,
+  limit: string,
+  queryParams: any
+) => {
   try {
     const { data, success } = await $fetch.get(
-      `/lab-kit-orders/${page}/${limit}`
+      `/lab-kit-orders/${page}/${limit}`,
+      queryParams
     );
     if (!success) {
       return handleAPIErrorResponse;

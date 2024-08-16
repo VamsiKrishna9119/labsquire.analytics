@@ -11,9 +11,11 @@ import {
   useSearchParams,
 } from "next/navigation";
 import { prepareURLEncodedParams } from "../utils/prepareUrlEncodedParams";
+import { TestKitsFilter } from "./TestKitsFilters";
 
 export const TestKits = () => {
   const [testKitsData, setTestKitsData] = useState([]);
+  const [paginationDetails, setPaginationDetails] = useState({});
   const [loading, setLoading] = useState<boolean>(false);
   const [totalSumValues, setTotalSumValues] = useState([]);
   const params = useSearchParams();
@@ -25,20 +27,31 @@ export const TestKits = () => {
   const getAllTestKits = async ({
     page = params.get("page") as string,
     limit = params.get("limit") as string,
+    order_by = params.get("order_by") as string,
+    order_type = params.get("order_type") as string,
   }: Partial<testKitTypeProps>) => {
+    console.log(page, "clicked value");
     try {
-      let queryParams = {
+      let queryParams: any = {
         page: page ? page : 1,
         limit: limit ? limit : 10,
+        order_by: order_by ? order_by : "labKit_requested_date",
+        order_type: order_type ? order_type : "desc",
       };
+
       let queryString = prepareURLEncodedParams("", queryParams);
       router.push(`${pathname}${queryString}`);
       setLoading(true);
-      const response = await getAllTestKitsAPI("1", "10");
+      const response = await getAllTestKitsAPI(
+        queryParams.page,
+        queryParams?.limit,
+        queryParams
+      );
       if (response.status !== 200) {
-        console.log(response);
       } else {
+        const { data, ...rest } = response;
         setTestKitsData(response.data);
+        setPaginationDetails(rest);
       }
     } catch (err: any) {
       console.log(err);
@@ -78,15 +91,23 @@ export const TestKits = () => {
     getAllTestKits({});
   }, []);
   return (
-    <div>
-      <MultipleColumnsTableForTargets
-        data={testKitsData}
-        loading={loading}
-        columns={[...testKitCoulumns, ...actionColumns]}
-        getData={getAllTestKits}
-        // totalSumValues={coloumSums}
-        anotherSumValues={totalSumValues}
-      />
+    <div id="salesRepSalaries">
+      <div>
+        <TestKitsFilter />
+      </div>
+      <div className="s-no">
+        {" "}
+        <MultipleColumnsTableForTargets
+          paginationDetails={paginationDetails}
+          data={testKitsData}
+          loading={loading}
+          columns={[...testKitCoulumns, ...actionColumns]}
+          getData={getAllTestKits}
+          // totalSumValues={coloumSums}
+          anotherSumValues={totalSumValues}
+          searchParams={searchParams}
+        />
+      </div>
     </div>
   );
 };

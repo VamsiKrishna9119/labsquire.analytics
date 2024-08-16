@@ -1,4 +1,6 @@
 interface testKitTypeProps {
   page: string | number;
   limit: string | number;
+  order_by: string;
+  order_type: string;
 }
