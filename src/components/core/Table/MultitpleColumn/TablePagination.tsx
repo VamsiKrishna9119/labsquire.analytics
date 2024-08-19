@@ -7,13 +7,13 @@ import { useEffect, useState } from "react";
 
 export const TablePaginationComponent = ({
   capturePageNum,
-  caputureRowsPerPage,
+  captureRowPerItems,
   paginationDetails,
   limitOptionsFromProps,
   limitValue,
 }: {
   capturePageNum: (e: any) => void;
-  caputureRowsPerPage: (e: any) => void;
+  captureRowPerItems: (e: any) => void;
   paginationDetails: any;
   limitOptionsFromProps?: { tite: string; value: number }[] | any;
   limitValue?: number;
@@ -23,7 +23,7 @@ export const TablePaginationComponent = ({
   const [totalPages, setTotalPages] = useState(0);
   const [limitOptions, setLimitOptions] = useState<any>([]);
   const handlePageRowChnage = (event: any) => {
-    caputureRowsPerPage(event?.target?.value);
+    captureRowPerItems(event?.target?.value);
   };
   const onKeyDownChange = (e: any) => {
     if (e.key == "Enter") {

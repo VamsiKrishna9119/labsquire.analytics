@@ -7,8 +7,9 @@ import {
   getFilteredRowModel,
   useReactTable,
 } from "@tanstack/react-table";
-import TablePaginationComponent from "./TablePagination";
+
 import { allTasksDataPageProps } from "@/interfaces/table";
+import { TablePaginationComponent } from "./TablePagination";
 const TanStackTableComponent: FunctionComponent<allTasksDataPageProps> = ({
   columns,
   data,
@@ -222,7 +223,6 @@ const TanStackTableComponent: FunctionComponent<allTasksDataPageProps> = ({
             paginationDetails={paginationDetails}
             capturePageNum={capturePageNum}
             captureRowPerItems={captureRowPerItems}
-            values="Cases"
           />
         ) : (
           ""

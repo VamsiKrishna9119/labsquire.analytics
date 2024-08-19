@@ -1,9 +1,25 @@
 import { TextField } from "@mui/material";
 
-export const TestKitsFilter = () => {
+export const TestKitsFilter = ({
+  setOrderID,
+  getAllTestKits,
+  orderID,
+}: any) => {
+  const handelOrderIDChange = async (event: any) => {
+    const order_id = event?.target?.value;
+    setOrderID(order_id);
+    await getAllTestKits({ page: 1, search_string: order_id });
+  };
   return (
     <div>
-      <TextField id="outlined-basic" label="Outlined" variant="outlined" />
+      <TextField
+        id="outlined-basic"
+        label="Outlined"
+        variant="outlined"
+        onChange={handelOrderIDChange}
+        type="search"
+        value={orderID}
+      />
     </div>
   );
 };

@@ -3,4 +3,5 @@ interface testKitTypeProps {
   limit: string | number;
   order_by: string;
   order_type: string;
+  search_string: string;
 }

@@ -1,4 +1,5 @@
 import { UpdateStatusColumn } from "./UpdateStatusColumn";
+import dayjs from "dayjs";
 
 export const testKitCoulumns = [
   {
@@ -84,6 +85,23 @@ export const testKitCoulumns = [
 ];
 
 export const remainingColumns=[
+  {
+    accessorFn: (row: any) => row.labKit_approved_date,
+    id: "labKit_approved_date",
+    enableSorting: false,
+    header: () => <span>Approved Date</span>,
+    footer: (props: any) => props.column.id,
+    width: "60px",
+    minWidth: "60px",
+    maxWidth: "60px",
+    cell: (info: any) => {
+      return (
+        <span>
+          {info.getValue() ? dayjs(info.getValue()).format("MM-DD-YYYY") : null}
+        </span>
+      );
+    },
+  },
   {
     accessorFn: (row: any) => row.labKit_kit_item_qty,
     id: "labKit_kit_item_qty",
