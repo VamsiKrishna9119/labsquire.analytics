@@ -122,7 +122,13 @@ export const TestKits = () => {
             >
               <AddIcon />
             </IconButton>
-            <IconButton>
+            <IconButton
+              onClick={() => {
+                router.push(
+                  `/test-kits/update-order/${info.row?.original?.labKit_orders}`
+                );
+              }}
+            >
               <EditIcon />
             </IconButton>
             <IconButton

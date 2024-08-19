@@ -13,13 +13,14 @@ import {
   addTestKitOrderAPI,
   getAllFacilityIDsAPI,
   getSalesRepIDsAPI,
+  singleOrderAPI,
 } from "@/services/testKitsAPI";
 import {
   testKitsLabConstants,
   testKitsStatusConstants,
 } from "@/lib/constants/testKitsConstants";
 import { InsertEmoticon } from "@mui/icons-material";
-import { usePathname } from "next/navigation";
+import { useParams, usePathname } from "next/navigation";
 import { DatePicker } from "rsuite";
 import { checkAllowedValidText } from "@/lib/constants/regexFormats";
 
@@ -31,6 +32,10 @@ export const AddOrder = () => {
   const [facilityItem, setFacilityItem] = useState<any>({});
   const [salesRepItem, setSalesRepItem] = useState<any>({});
   const [labItem, setLabItem] = useState<any>();
+  const [singleOrderData, setSingleOrderData] = useState<any>([]);
+  const { order_id } = useParams();
+
+  console.log(kitOrderData, "kit orders");
 
   const pathname = usePathname();
 
@@ -81,6 +86,17 @@ export const AddOrder = () => {
     }
   };
 
+  const singleOrder = async () => {
+    try {
+      const response = await singleOrderAPI(order_id);
+      if (response?.status == 200 || response?.status == 201) {
+        setSingleOrderData(response?.data);
+      }
+    } catch (err: any) {
+      console.log(err);
+    }
+  };
+
   const onFieldsChange = (event?: any) => {
     const { name, value } = event?.target;
     if (value && checkAllowedValidText(value)) {
@@ -111,9 +127,8 @@ export const AddOrder = () => {
 
   useEffect(() => {
     getSalesRepIDs();
+    singleOrder();
   }, []);
-
-  console.log(facilityId, "grouped");
 
   return (
     <Container maxWidth="md">
@@ -158,6 +173,7 @@ export const AddOrder = () => {
             getOptionLabel={(option: any) => option.id}
             onChange={handleSaledRepChange}
             onFocus={getSalesRepIDs}
+            value={singleOrderData?.labId}
             sx={{ width: 300 }}
             renderInput={(params) => (
               <TextField {...params} label="Select SalesRepID" />
@@ -166,7 +182,7 @@ export const AddOrder = () => {
           <DatePicker
             className="defaultTextField"
             placeholder="Requested Date"
-            // value={}
+            value={singleOrderData?.requested_date}
             onChange={(value: any) =>
               onFieldsChange({
                 target: {
@@ -206,7 +222,7 @@ export const AddOrder = () => {
               <TextField {...params} label="Select Status" />
             )}
           />
-          {pathname?.includes("/test-kits/update") ? (
+          {pathname?.includes("/test-kits/update-order") ? (
             <TextField
               type="date"
               label="Approved Date"
@@ -221,7 +237,7 @@ export const AddOrder = () => {
           ) : (
             ""
           )}
-          {pathname?.includes("/test-kits/update") ? (
+          {pathname?.includes("/test-kits/update-order") ? (
             <TextField
               label="Approved By"
               name="approved_by"
@@ -232,7 +248,7 @@ export const AddOrder = () => {
           ) : (
             ""
           )}
-          {pathname?.includes("/test-kits/update") ? (
+          {pathname?.includes("/test-kits/update-order") ? (
             <TextField
               type="date"
               label="Delivered Date"
@@ -247,22 +263,22 @@ export const AddOrder = () => {
           ) : (
             ""
           )}
-          {pathname?.includes("/test-kits/update") ? (
+          {pathname?.includes("/test-kits/update-order") ? (
             <TextField
               label="Delivered By"
               name="delivered_by"
-              value={kitOrderData.delivered_by}
+              value={singleOrderData.delivered_by}
               onChange={onFieldsChange}
               fullWidth
             />
           ) : (
             ""
           )}
-          {pathname?.includes("/test-kits/update") ? (
+          {pathname?.includes("/test-kits/update-order") ? (
             <TextField
               label="Delivery Track Number"
               name="delivery_track_number"
-              value={kitOrderData.delivery_track_number}
+              value={singleOrderData.delivery_track_number}
               onChange={onFieldsChange}
               fullWidth
             />
