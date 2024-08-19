@@ -166,7 +166,7 @@ const MultipleColumnsTableForTargets: FC<pageProps> = ({
     });
   };
 
-  const caputureRowsPerPage = (value?: number) => {
+  const captureRowPerItems = (value?: number) => {
     getData({
       ...searchParams,
       limit: value,
@@ -336,7 +336,7 @@ const MultipleColumnsTableForTargets: FC<pageProps> = ({
           </tfoot>
         ) : (
           <TablePaginationComponent
-            caputureRowsPerPage={caputureRowsPerPage}
+            captureRowPerItems={captureRowPerItems}
             capturePageNum={capturePageNum}
             paginationDetails={paginationDetails}
           />

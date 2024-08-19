@@ -10,40 +10,55 @@ import {
   Autocomplete,
 } from "@mui/material";
 import {
+  addTestKitOrderAPI,
   getAllFacilityIDsAPI,
   getSalesRepIDsAPI,
 } from "@/services/testKitsAPI";
-import { testKitsLabConstants } from "@/lib/constants/testKitsConstants";
+import {
+  testKitsLabConstants,
+  testKitsStatusConstants,
+} from "@/lib/constants/testKitsConstants";
 import { InsertEmoticon } from "@mui/icons-material";
 import { usePathname } from "next/navigation";
+import { DatePicker } from "rsuite";
+import { checkAllowedValidText } from "@/lib/constants/regexFormats";
 
 export const AddOrder = () => {
   const [salesRepId, setSalesRepID] = useState<any>([]);
+  const [facilityId, setFacilityId] = useState<any>([]);
+  const [kitOrderData, setKitOderDate] = useState<any | null>({});
+  const [statusItem, setStatusItem] = useState<any>({});
+  const [facilityItem, setFacilityItem] = useState<any>({});
+  const [salesRepItem, setSalesRepItem] = useState<any>({});
   const [labItem, setLabItem] = useState<any>();
-  const [formData, setFormData] = useState({
-    lab_id: "",
-    facility_id: "",
-    sales_rep_id: "",
-    requested_date: "",
-    kit_item_id: "",
-    kit_item_qty: "",
-    status: "REQUESTED",
-    approved_date: "",
-    approved_by: "",
-    delivered_date: "",
-    delivered_by: "",
-    delivery_track_number: "",
-  });
 
   const pathname = usePathname();
-
-  const handleChange = (e: any) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
-  };
 
   const getSalesRepIDs = async () => {
     try {
       const response = await getSalesRepIDsAPI();
+      if (response?.status == 200 || response?.status == 201) {
+        setSalesRepID(response?.data);
+      }
+    } catch (err: any) {
+      console.log(err);
+    }
+  };
+
+  const addTestKitOrder = async () => {
+    try {
+      let body = {
+        lab_id: labItem?.id,
+        facility_id: facilityItem?.facility_id,
+        sales_rep_id: salesRepItem?.id,
+        // kit_item_id: 3,
+        requested_date: "2024-08-16",
+        // kit_item_qty: 50,
+
+        status: statusItem?.value,
+        ...kitOrderData,
+      };
+      const response = await addTestKitOrderAPI(body);
       if (response?.status == 200 || response?.status == 201) {
         setSalesRepID(response?.data);
       }
@@ -59,28 +74,46 @@ export const AddOrder = () => {
       };
       const response = await getAllFacilityIDsAPI(queryParams);
       if (response?.status == 200 || response?.status == 201) {
-        setSalesRepID(response?.data);
+        setFacilityId(response?.data);
       }
     } catch (err: any) {
       console.log(err);
     }
   };
 
-  const handleSubmit = (e: any) => {
-    e.preventDefault();
-    console.log("Order submitted:", formData);
-    // Add form submission logic (e.g., send data to the backend)
+  const onFieldsChange = (event?: any) => {
+    const { name, value } = event?.target;
+    if (value && checkAllowedValidText(value)) {
+      setKitOderDate((prev: any) => ({
+        ...prev,
+        [name]: value,
+      }));
+    } else {
+      let temp = { ...kitOrderData };
+      delete temp[name];
+      setKitOderDate(temp);
+    }
   };
 
   const handleLabChange = (event: any, newValue: any) => {
-    console.log(newValue);
-
     setLabItem(newValue);
+  };
+  const handleFacilityChange = (event: any, newValue: any) => {
+    setFacilityItem(newValue);
+  };
+  const handleSaledRepChange = (event: any, newValue: any) => {
+    setSalesRepItem(newValue);
+  };
+
+  const handleStatus = (event: any, newValue: any) => {
+    setStatusItem(newValue);
   };
 
   useEffect(() => {
     getSalesRepIDs();
   }, []);
+
+  console.log(facilityId, "grouped");
 
   return (
     <Container maxWidth="md">
@@ -89,7 +122,6 @@ export const AddOrder = () => {
           Add New Order
         </Typography>
         <Box
-          onSubmit={handleSubmit}
           sx={{
             display: "flex",
             flexDirection: "column",
@@ -100,7 +132,6 @@ export const AddOrder = () => {
             disablePortal
             id="combo-box-demo"
             options={testKitsLabConstants}
-            onFocus={getAllFacilityIDs}
             getOptionLabel={(option: any) => option.title}
             onChange={handleLabChange}
             sx={{ width: 300 }}
@@ -108,68 +139,80 @@ export const AddOrder = () => {
               <TextField {...params} label="Select lab" />
             )}
           />
-          <TextField
-            label="Facility ID"
-            name="facility_id"
-            value={formData.lab_id}
-            onChange={handleChange}
-            required
-            fullWidth
+          <Autocomplete
+            disablePortal
+            id="combo-box-demo"
+            options={labItem ? facilityId : []}
+            getOptionLabel={(option: any) => option.facility_id}
+            onFocus={getAllFacilityIDs}
+            onChange={handleFacilityChange}
+            sx={{ width: 300 }}
+            renderInput={(params) => (
+              <TextField {...params} label="Select FacilityID" />
+            )}
           />
           <Autocomplete
             disablePortal
             id="combo-box-demo"
             options={labItem ? salesRepId : []}
             getOptionLabel={(option: any) => option.id}
+            onChange={handleSaledRepChange}
             onFocus={getSalesRepIDs}
             sx={{ width: 300 }}
             renderInput={(params) => (
               <TextField {...params} label="Select SalesRepID" />
             )}
           />
-          <TextField
-            type="date"
-            label="Requested Date"
-            name="requested_date"
-            value={formData.requested_date}
-            onChange={handleChange}
-            required
-            fullWidth
-            InputLabelProps={{
-              shrink: true,
-            }}
+          <DatePicker
+            className="defaultTextField"
+            placeholder="Requested Date"
+            // value={}
+            onChange={(value: any) =>
+              onFieldsChange({
+                target: {
+                  name: "requested_date",
+                  value,
+                },
+              })
+            }
+            format="MM/dd/yyyy"
+            editable={false}
           />
           <TextField
             label="Kit Item ID"
             name="kit_item_id"
-            value={formData.kit_item_id}
-            onChange={handleChange}
+            value={kitOrderData.kit_item_id}
+            onChange={onFieldsChange}
             required
             fullWidth
           />
           <TextField
             label="Kit Item Quantity"
             name="kit_item_qty"
-            value={formData.kit_item_qty}
-            onChange={handleChange}
+            value={kitOrderData.kit_item_qty}
+            onChange={onFieldsChange}
             required
             fullWidth
           />
-          <TextField
-            label="Status"
-            name="status"
-            value={formData.status}
-            onChange={handleChange}
-            required
-            fullWidth
+          <Autocomplete
+            disablePortal
+            id="combo-box-demo"
+            options={testKitsStatusConstants}
+            getOptionLabel={(option: any) => option.title}
+            onChange={handleStatus}
+            onFocus={getSalesRepIDs}
+            sx={{ width: 300 }}
+            renderInput={(params) => (
+              <TextField {...params} label="Select Status" />
+            )}
           />
           {pathname?.includes("/test-kits/update") ? (
             <TextField
               type="date"
               label="Approved Date"
               name="approved_date"
-              value={formData.approved_date}
-              onChange={handleChange}
+              value={kitOrderData.approved_date}
+              onChange={onFieldsChange}
               fullWidth
               InputLabelProps={{
                 shrink: true,
@@ -182,8 +225,8 @@ export const AddOrder = () => {
             <TextField
               label="Approved By"
               name="approved_by"
-              value={formData.approved_by}
-              onChange={handleChange}
+              value={kitOrderData.approved_by}
+              onChange={onFieldsChange}
               fullWidth
             />
           ) : (
@@ -194,8 +237,8 @@ export const AddOrder = () => {
               type="date"
               label="Delivered Date"
               name="delivered_date"
-              value={formData.delivered_date}
-              onChange={handleChange}
+              value={kitOrderData.delivered_date}
+              onChange={onFieldsChange}
               fullWidth
               InputLabelProps={{
                 shrink: true,
@@ -208,8 +251,8 @@ export const AddOrder = () => {
             <TextField
               label="Delivered By"
               name="delivered_by"
-              value={formData.delivered_by}
-              onChange={handleChange}
+              value={kitOrderData.delivered_by}
+              onChange={onFieldsChange}
               fullWidth
             />
           ) : (
@@ -219,15 +262,15 @@ export const AddOrder = () => {
             <TextField
               label="Delivery Track Number"
               name="delivery_track_number"
-              value={formData.delivery_track_number}
-              onChange={handleChange}
+              value={kitOrderData.delivery_track_number}
+              onChange={onFieldsChange}
               fullWidth
             />
           ) : (
             ""
           )}
-          <Button type="submit" variant="contained" color="primary" fullWidth>
-            Submit Order
+          <Button variant="contained" color="primary" onClick={addTestKitOrder}>
+            Submit
           </Button>
         </Box>
       </Box>

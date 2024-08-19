@@ -1,3 +1,5 @@
+import dayjs from "dayjs";
+
 export const testKitCoulumns = [
   {
     accessorFn: (row: any) => row.serial,
@@ -90,6 +92,23 @@ export const testKitCoulumns = [
     maxWidth: "60px",
     cell: (info: any) => {
       return <span>{info.getValue()}</span>;
+    },
+  },
+  {
+    accessorFn: (row: any) => row.labKit_approved_date,
+    id: "labKit_approved_date",
+    enableSorting: false,
+    header: () => <span>Approved Date</span>,
+    footer: (props: any) => props.column.id,
+    width: "60px",
+    minWidth: "60px",
+    maxWidth: "60px",
+    cell: (info: any) => {
+      return (
+        <span>
+          {info.getValue() ? dayjs(info.getValue()).format("MM-DD-YYYY") : null}
+        </span>
+      );
     },
   },
   {

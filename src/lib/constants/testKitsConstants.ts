@@ -15,3 +15,10 @@ export const testKitsLabConstants = [
     id: 4,
   },
 ];
+
+export const testKitsStatusConstants = [
+  { value: "REQUESTED", title: "Requested" },
+  { value: "APPROVED", title: "Approved" },
+  { value: "REJECTED", title: "Rejected" },
+  { value: "DELIVERED", title: "Delivered" },
+];

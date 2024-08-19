@@ -19,6 +19,17 @@ export const getAllTestKitsAPI = async (
     console.log(err);
   }
 };
+export const addTestKitOrderAPI = async (body: any) => {
+  try {
+    const { data, success } = await $fetch.post(`/lab-kit-orders`, body);
+    if (!success) {
+      return handleAPIErrorResponse;
+    }
+    return data;
+  } catch (err: any) {
+    console.log(err);
+  }
+};
 
 export const deleteKitOrderAPI = async (order_id: string) => {
   try {
