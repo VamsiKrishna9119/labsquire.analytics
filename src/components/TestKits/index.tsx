@@ -2,7 +2,7 @@
 import { getAllTestKitsAPI } from "@/services/testKitsAPI";
 import { useEffect, useState } from "react";
 import MultipleColumnsTableForTargets from "../core/Table/MultitpleColumn/MultipleColumnTableForTargets";
-import { testKitCoulumns } from "./testkitcolumns";
+import { remainingColumns, testKitCoulumns } from "./testkitcolumns";
 import { Button } from "@mui/material";
 import {
   useParams,
@@ -12,6 +12,7 @@ import {
 } from "next/navigation";
 import { prepareURLEncodedParams } from "../utils/prepareUrlEncodedParams";
 import { TestKitsFilter } from "./TestKitsFilters";
+import { UpdateStatusColumn } from "./UpdateStatusColumn";
 
 export const TestKits = () => {
   const [testKitsData, setTestKitsData] = useState([]);
@@ -60,6 +61,26 @@ export const TestKits = () => {
     }
   };
 
+  const updateStatusCoumn=[
+    {
+      accessorFn: (row: any) => row.labKit_status,
+      id: "labKit_status",
+      enableSorting: false,
+      header: () => <span>Kit Status</span>,
+      footer: (props: any) => props.column.id,
+      width: "60px",
+      minWidth: "60px",
+      maxWidth: "60px",
+      cell: (info: any) => {
+        return       (
+         <div> {
+          <UpdateStatusColumn row={info?.row?.original} getAllTestKits={getAllTestKits}/>
+          }</div>
+        )
+      },
+    },
+  ]
+
   const actionColumns = [
     {
       accessorFn: (row: any) => row?.actions,
@@ -101,7 +122,7 @@ export const TestKits = () => {
           paginationDetails={paginationDetails}
           data={testKitsData}
           loading={loading}
-          columns={[...testKitCoulumns, ...actionColumns]}
+          columns={[...testKitCoulumns,...updateStatusCoumn,...remainingColumns, ...actionColumns]}
           getData={getAllTestKits}
           // totalSumValues={coloumSums}
           anotherSumValues={totalSumValues}

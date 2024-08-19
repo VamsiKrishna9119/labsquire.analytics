@@ -19,3 +19,18 @@ export const getAllTestKitsAPI = async (
     console.log(err);
   }
 };
+
+export const upadateIdByStatusAPI = async(orderid:any,body:any)=>{
+  try {
+    const { data, success } = await $fetch.patch(
+      `/lab-kit-orders/${orderid}/status`, 
+       body
+    );
+    if (!success) {
+      return handleAPIErrorResponse(data);
+    }
+    return data;
+  } catch (err) {
+    throw err;
+  }
+};

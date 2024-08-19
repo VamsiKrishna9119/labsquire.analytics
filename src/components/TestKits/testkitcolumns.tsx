@@ -1,3 +1,5 @@
+import { UpdateStatusColumn } from "./UpdateStatusColumn";
+
 export const testKitCoulumns = [
   {
     accessorFn: (row: any) => row.serial,
@@ -79,19 +81,9 @@ export const testKitCoulumns = [
       return <span>{info.getValue()}</span>;
     },
   },
-  {
-    accessorFn: (row: any) => row.labKit_status,
-    id: "labKit_status",
-    enableSorting: false,
-    header: () => <span>Kit Status</span>,
-    footer: (props: any) => props.column.id,
-    width: "60px",
-    minWidth: "60px",
-    maxWidth: "60px",
-    cell: (info: any) => {
-      return <span>{info.getValue()}</span>;
-    },
-  },
+];
+
+export const remainingColumns=[
   {
     accessorFn: (row: any) => row.labKit_kit_item_qty,
     id: "labKit_kit_item_qty",
@@ -119,4 +111,4 @@ export const testKitCoulumns = [
       return <span>{info.getValue()}</span>;
     },
   },
-];
+]
