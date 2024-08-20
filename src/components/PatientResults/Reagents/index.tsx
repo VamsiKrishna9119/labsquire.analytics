@@ -16,16 +16,13 @@ const Reagents = () => {
   const [reagentsData, setReagentsData] = useState<any[]>([]);
   const [dateFilterDefaultValue, setDateFilterDefaultValue] = useState<any>();
   const [selectTests, setSelectTests] = useState<any>({});
-  const [searchParams, setSearchParams] = useState(
-    Object.fromEntries(new URLSearchParams(Array.from(params.entries())))
-  );
-
+ 
   const getReagentsTests = async ({
     test,
-    fromDate,
-    toDate,
-    lab_id,
     category,
+    from_date,
+    to_date,
+    lab_id,
   }: any) => {
     setLoading(true);
     try {
@@ -33,30 +30,35 @@ const Reagents = () => {
       if (test?.length) {
         queryParams["test"] = test;
       }
+      if (category) {
+        queryParams["category"] = category;
+      }
       if (lab_id) {
         queryParams["lab_id"] = lab_id;
       }
-      if (fromDate) {
-        queryParams["from_date"] = fromDate;
+      if (from_date) {
+        queryParams["from_date"] = from_date;
       }
-      if (toDate) {
-        queryParams["to_date"] = toDate;
+      if (to_date) {
+        queryParams["to_date"] = to_date;
       }
       if (Object.values(queryParams)?.length) {
         const response = await getAllReagentsTestsAPI(queryParams);
         let newParams: any = {};
-
-        if (lab_id) {
-          newParams["lab_id"] = lab_id;
+        if (test?.length) {
+          newParams["test"] = test;
         }
         if (category) {
           newParams["category"] = category;
         }
-        if (fromDate) {
-          newParams["fromDate"] = fromDate;
+        if (lab_id) {
+          newParams["lab_id"] = lab_id;
         }
-        if (toDate) {
-          newParams["toDate"] = toDate;
+        if (from_date) {
+          newParams["from_date"] = from_date;
+        }
+        if (to_date) {
+          newParams["to_date"] = to_date;
         }
 
         let queryString = prepareURLEncodedParams("", newParams);
@@ -80,23 +82,20 @@ const Reagents = () => {
     if (
       params?.get("from_date") ||
       params?.get("to_date") ||
-      params?.get("test") ||
-      params?.get("lab_id")
+      params?.getAll("test[]") ||
+      params?.get("lab_id") ||
+      params?.get("category")
     ) {
       getReagentsTests({
-        fromDate: params?.get("from_date"),
-        toDate: params?.get("to_date"),
-        test: params?.getAll("test[]"),
-        lab_id: params?.get("lab_id"),
+        from_date: params?.get("from_date") ? params?.get("from_date") : "",
+        to_date: params?.get("to_date") ? params?.get("to_date") : "",
+        test: params?.getAll("test[]") ? params?.getAll("test[]") : undefined,
+        lab_id: params?.get("lab_id") ? params?.get("lab_id") : '',
+        category:params?.get("category") ? params?.get("category") : '',
       });
     }
   }, []);
 
-  useEffect(() => {
-    setSearchParams(
-      Object.fromEntries(new URLSearchParams(Array.from(params.entries())))
-    );
-  }, [params]);
 
   return (
     <div id="reagentsResults" className={"patientResultstsDashboard"}>
@@ -107,7 +106,6 @@ const Reagents = () => {
             setDateFilterDefaultValue={setDateFilterDefaultValue}
             dateFilterDefaultValue={dateFilterDefaultValue}
             getReagentsTests={getReagentsTests}
-            searchParams={searchParams}
             setReagentsData={setReagentsData}
             reagentsData={reagentsData}
             setSelectTests={setSelectTests}

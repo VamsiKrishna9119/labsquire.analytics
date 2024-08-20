@@ -7,14 +7,12 @@ import { Button } from "@mui/material";
 import { getAllTestsAPI } from "@/services/patientResults/getAllPatientResultsAPIs";
 import AutocompleteForSelectTests from "@/components/core/AutocompleteForSelectTests";
 import { useSearchParams } from "next/navigation";
-import { labConstants } from "@/lib/constants/filterOptions";
 import SelectLab from "@/components/core/SelectLab";
 
 const ReagentsFilters = ({
   setDateFilterDefaultValue,
   dateFilterDefaultValue,
   getReagentsTests,
-  searchParams,
   setReagentsData,
   reagentsData,
   setSelectTests,
@@ -77,10 +75,7 @@ const ReagentsFilters = ({
               test_key: [],
             };
           }
-
           groupedData[item.category].test_name.push(item.test_name);
-          console.log(groupedData[item.category_code], "grouped");
-
           if (item.test_key !== "null") {
             groupedData[item.category].test_key.push(item.test_key);
           }
@@ -97,69 +92,71 @@ const ReagentsFilters = ({
     }
   };
 
-  const onChangeData = (fromDate: any, toDate: any) => {
-    if (fromDate) {
+  const onChangeData = (from_date: any, to_date: any) => {
+    if (from_date && to_date) {
       getReagentsTests({
         test: params?.getAll("test[]") ? params?.getAll("test[]") : undefined,
         lab_id: params?.get("lab_id") ? params?.get("lab_id") : "",
-        fromDate: fromDate,
-        toDate: toDate,
+        category:params?.get("category") ? params?.get("category") : '',
+        from_date: from_date,
+        to_date: to_date,
       });
-      const fromDateUTC = dayjs(fromDate).toDate();
-      const toDateUTC = dayjs(toDate).toDate();
-      setDateFilterDefaultValue([fromDateUTC, toDateUTC]);
+      const from_dateUTC = dayjs(from_date).toDate();
+      const toDateUTC = dayjs(to_date).toDate();
+      setDateFilterDefaultValue([from_dateUTC, toDateUTC]);
     } else {
       setDateFilterDefaultValue("", "");
       getReagentsTests({
         test: params?.getAll("test[]") ? params?.getAll("test[]") : undefined,
-        lab_id: params?.get("lab_id"),
-        fromDate: "",
-        toDate: "",
+        lab_id: params?.get("lab_id") ? params?.get("lab_id") : "",
+        category:params?.get("category") ? params?.get("category") : '',
+        from_date: "",
+        to_date: "",
       });
     }
   };
 
   const onUpdateTests = (value: any) => {
-    console.log(value, "val");
-
-    setSelectTests(value);
     if (value) {
       getReagentsTests({
         test: value?.test_key,
-        category: value?.category_code,
-        // lab_id: params?.get("lab_id"),
-        // fromDate: params?.get("from_date"),
-        // toDate: params?.get("to_date"),
+        category:value?.category_code,
+         lab_id: params?.get("lab_id") ? params?.get("lab_id") : "",
+        from_date: params?.get("from_date") ? params?.get("from_date") : "",
+        to_date: params?.get("to_date") ? params?.get("to_date") : "",
       });
+      setSelectTests(value);
     } else {
       setSelectTests(null);
       getReagentsTests({
         test: "",
-        // lab_id: params?.get("lab_id"),
-        // fromDate: params?.get("from_date") ? params?.get("from_date") : "",
-        // toDate: params?.get("to_date") ? params?.get("to_date") : "",
+        category:"",
+         lab_id: params?.get("lab_id") ? params?.get("lab_id") : "",
+        from_date: params?.get("from_date") ? params?.get("from_date") : "",
+        to_date: params?.get("to_date") ? params?.get("to_date") : "",
       });
     }
   };
 
   const onUpdateLab = (value: any) => {
-    console.log(value);
 
     if (value) {
       getReagentsTests({
         lab_id: value?.id,
-        test: params?.get("test[]") ? params?.get("test[]") : undefined,
-        fromDate: params?.get("from_date"),
-        toDate: params?.get("to_date"),
+        test: params?.getAll("test[]") ? params?.getAll("test[]") : undefined,
+        from_date: params?.get("from_date") ? params?.get("from_date") : "",
+        to_date: params?.get("to_date") ? params?.get("to_date") : "",
+        category:params?.get("category") ? params?.get("category") : '',
       });
       setLabId(value);
     } else {
       setLabId(null);
       getReagentsTests({
         lab_id: "",
-        test: params?.get("test[]") ? params?.get("test[]") : undefined,
-        fromDate: params?.get("from_date") ? params?.get("from_date") : "",
-        toDate: params?.get("to_date") ? params?.get("to_date") : "",
+        test: params?.getAll("test[]") ? params?.getAll("test[]") : undefined,
+        from_date: params?.get("from_date") ? params?.get("from_date") : "",
+        to_date: params?.get("to_date") ? params?.get("to_date") : "",
+        category:params?.get("category") ? params?.get("category") : '',
       });
     }
   };

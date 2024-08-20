@@ -9,28 +9,29 @@ const AutocompleteForSelectTests = ({
   selectTests,
   params,
 }: any) => {
-  console.log(selectTests, "asdf");
-  //   console.log(params, "asdf");
 
   const setDefaultCategories = () => {
-    const category = selectTests?.map((item: any) => item);
-    console.log(category, "category");
+    const category = testsData?.find(
+      (item: any) => item?.category_code == (params?.get("category"))
+    );
+    setSelectTests(category)
   };
 
-  //   useEffect(() => {
-  //     // setDefaultCategories();
-  //   }, []);
+    useEffect(() => {
+      if(testsData?.length){
+      setDefaultCategories();
+      }
+    }, [testsData]);
 
   return (
     <div>
       <Autocomplete
-        options={testsData}
+        options={testsData ? testsData : null}
         getOptionLabel={(option: any) => option.category}
         onChange={(event, newValue) => {
-          //   setSelectTests(newValue);
           onUpdateTests(newValue);
         }}
-        value={selectTests}
+        value={selectTests ? selectTests :null}
         renderInput={(params) => (
           <TextField
             {...params}
