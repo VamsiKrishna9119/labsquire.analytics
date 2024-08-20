@@ -47,21 +47,11 @@ const LineGraphForResults = ({ graphValuesData, patientsData }: any) => {
     plotOptions: {
       series: {
         animation: true,
-        marker: {
-          enabled:
-            graphValuesData?.length && graphValuesData?.length == 1
-              ? true
-              : false,
-        },
-
         states: {
           hover: {
             enabled: false,
           },
         },
-      },
-      marker: {
-        enabled: false,
       },
     },
 

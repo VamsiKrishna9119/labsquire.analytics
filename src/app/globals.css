@@ -39,6 +39,10 @@ body {
   z-index: 9999999 !important;
 }
 @media print {
+@page {
+    margin: 0cm;
+    size: A3 landscape;
+  }
   table tr {
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
