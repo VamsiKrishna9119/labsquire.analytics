@@ -12,7 +12,6 @@ import { sortAndGetData } from "@/lib/Pipes/sortAndGetData";
 
 export const ArDashBoard = () => {
   const [loading, setLoading] = useState(false);
-  const [data, setData] = useState([]);
   const params = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
@@ -110,7 +109,7 @@ export const ArDashBoard = () => {
         const result = [
           { value: "Total", dolorSymbol: false },
           { value: null, dolorSymbol: false },
-          { value: billedAmount, dolorSymbol: false },
+          { value: billedAmount, dolorSymbol: true },
           { value: expectedAmount, dolorSymbol: false },
           { value: clearedAmount, dolorSymbol: false },
           { value: pendingAmount, dolorSymbol: false },
@@ -203,7 +202,7 @@ export const ArDashBoard = () => {
     const result: any = [
       { value: "Total", dolorSymbol: false },
       { value: null, dolorSymbol: false },
-      { value: billedAmount, dolorSymbol: false },
+      { value: billedAmount, dolorSymbol: true },
       { value: expectedAmount, dolorSymbol: false },
       { value: clearedAmount, dolorSymbol: false },
       { value: pendingAmount, dolorSymbol: false },

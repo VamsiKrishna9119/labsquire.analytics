@@ -19,8 +19,7 @@ export const ArDashboardFilters = ({
   const [status, setStatus] = useState("all");
   const router: any = useRouter();
   useEffect(() => {
-    // setSearch(params.get("search") ? (params.get("search") as string) : "");
-    setSearch("medicare");
+    setSearch(params.get("search") ? (params.get("search") as string) : "");
     console.log(params.get("search") as string, "default search");
     setStatus(params.get("status") ? (params.get("status") as string) : "all");
   }, [params]);

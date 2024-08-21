@@ -1,3 +1,5 @@
+import formatMoney from "@/lib/Pipes/moneyFormat";
+
 export const arDashboardColumns = [
   {
     accessorFn: (row: any) => row.serial,
@@ -37,7 +39,7 @@ export const arDashboardColumns = [
     maxWidth: "200px",
     minWidth: "200px",
     cell: ({ getValue }: any) => {
-      return <span>{getValue()}</span>;
+      return <span>{formatMoney(getValue())}</span>;
     },
   },
   {
@@ -49,7 +51,7 @@ export const arDashboardColumns = [
     maxWidth: "200px",
     minWidth: "200px",
     cell: ({ getValue }: any) => {
-      return <span>{getValue()}</span>;
+      return <span>{formatMoney(getValue())}</span>;
     },
   },
   {
@@ -61,7 +63,7 @@ export const arDashboardColumns = [
     maxWidth: "200px",
     minWidth: "200px",
     cell: ({ getValue }: any) => {
-      return <span>{getValue()}</span>;
+      return <span>{formatMoney(getValue())}</span>;
     },
   },
   {
@@ -73,7 +75,7 @@ export const arDashboardColumns = [
     maxWidth: "200px",
     minWidth: "200px",
     cell: ({ getValue }: any) => {
-      return <span>{getValue()}</span>;
+      return <span>{formatMoney(getValue())}</span>;
     },
   },
 ];
