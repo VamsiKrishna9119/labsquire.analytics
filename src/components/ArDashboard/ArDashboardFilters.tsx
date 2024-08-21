@@ -1,6 +1,9 @@
 import { Grid, InputAdornment, TextField } from "@mui/material";
 import GlobalDateRangeFilter from "../core/GlobalDateRangeFilter";
 import { changeDateToUTC } from "@/lib/helpers/apiHelpers";
+import { useRouter, useSearchParams } from "next/navigation";
+import { ChangeEvent, useEffect, useState } from "react";
+import SearchIcon from "@mui/icons-material/Search";
 
 export const ArDashboardFilters = ({
   totalSumValues,
@@ -11,6 +14,17 @@ export const ArDashboardFilters = ({
   setDateFilterDefaultValue,
   getArDahboardList,
 }: any) => {
+  const params = useSearchParams();
+  const [search, setSearch] = useState("");
+  const [status, setStatus] = useState("all");
+  const router: any = useRouter();
+  useEffect(() => {
+    // setSearch(params.get("search") ? (params.get("search") as string) : "");
+    setSearch("medicare");
+    console.log(params.get("search") as string, "default search");
+    setStatus(params.get("status") ? (params.get("status") as string) : "all");
+  }, [params]);
+
   const onChangeData = (fromDate: any, toDate: any) => {
     if (fromDate) {
       queryPreparations({ fromDate, toDate });
@@ -34,9 +48,9 @@ export const ArDashboardFilters = ({
                 dateFilterDefaultValue={dateFilterDefaultValue}
               />
             </li>
-            {/* <li className="eachFilterLists">
+            <li className="eachFilterLists">
               <TextField
-                placeholder="Search Insurance Name"
+                placeholder="Search Insurance Payor Name"
                 type="search"
                 InputProps={{
                   startAdornment: (
@@ -52,7 +66,7 @@ export const ArDashboardFilters = ({
                   onUpdateData({ search: e.target.value });
                 }}
               />
-            </li> */}
+            </li>
             {/* <li className="eachFilterLists">
               <ExportButton
                 onClick={() => {

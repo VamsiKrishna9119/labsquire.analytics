@@ -87,21 +87,33 @@ export const ArDashBoard = () => {
         );
         const modifieData = addSerial(data, 1, data?.length);
         setArDashboardData(modifieData);
-        const totalCases = data.reduce(
+
+        const billedAmount = data.reduce(
           (sum: any, item: any) => sum + +item.billed_amount,
           0
         );
-        const totalNoOfFacilities = data.reduce(
+
+        const expectedAmount = data.reduce(
           (sum: any, item: any) => sum + +item.expected_amount,
+          0
+        );
+        const clearedAmount = data.reduce(
+          (sum: any, item: any) => sum + +item.cleared_amount,
+          0
+        );
+
+        const pendingAmount = data.reduce(
+          (sum: any, item: any) => sum + +item.pending_amount,
           0
         );
 
         const result = [
           { value: "Total", dolorSymbol: false },
           { value: null, dolorSymbol: false },
-          { value: totalNoOfFacilities, dolorSymbol: false },
-          { value: totalCases, dolorSymbol: false },
-          { value: null, dolorSymbol: false },
+          { value: billedAmount, dolorSymbol: false },
+          { value: expectedAmount, dolorSymbol: false },
+          { value: clearedAmount, dolorSymbol: false },
+          { value: pendingAmount, dolorSymbol: false },
         ];
         setTotalSumValues(result);
       }
@@ -171,21 +183,30 @@ export const ArDashBoard = () => {
     const modifieData = addSerial(data, 1, data?.length);
     setArDashboardData(modifieData);
 
-    const totalCases = data.reduce(
+    const billedAmount = data.reduce(
       (sum: any, item: any) => sum + +item.billed_amount,
       0
     );
-    const totalNoOfFacilities = data.reduce(
+    const expectedAmount = data.reduce(
       (sum: any, item: any) => sum + +item.expected_amount,
+      0
+    );
+    const clearedAmount = data.reduce(
+      (sum: any, item: any) => sum + +item.cleared_amount,
+      0
+    );
+    const pendingAmount = data.reduce(
+      (sum: any, item: any) => sum + +item.pending_amount,
       0
     );
 
     const result: any = [
       { value: "Total", dolorSymbol: false },
       { value: null, dolorSymbol: false },
-      { value: totalNoOfFacilities, dolorSymbol: false },
-      { value: totalCases, dolorSymbol: false },
-      { value: null, dolorSymbol: false },
+      { value: billedAmount, dolorSymbol: false },
+      { value: expectedAmount, dolorSymbol: false },
+      { value: clearedAmount, dolorSymbol: false },
+      { value: pendingAmount, dolorSymbol: false },
     ];
     setTotalSumValues(result);
   };
@@ -209,16 +230,13 @@ export const ArDashBoard = () => {
     }
   }, []);
 
-  //   useEffect(() => {
-  //     getArDahboardList();
-  //   }, []);
-
   return (
     <div>
       <h1>AR Dashboard</h1>
       <ArDashboardFilters
         totalSumValues={totalSumValues}
         queryPreparations={queryPreparations}
+        onUpdateData={onUpdateData}
         dateFilterDefaultValue={dateFilterDefaultValue}
         setDateFilterDefaultValue={setDateFilterDefaultValue}
         getArDahboardList={getArDahboardList}
@@ -227,6 +245,7 @@ export const ArDashBoard = () => {
         loading={loading}
         data={arDashboarData}
         columns={arDashboardColumns}
+        totalSumValues={totalSumValues}
         searchParams={searchParams}
         getData={onUpdateData}
       />
