@@ -15,7 +15,7 @@ const Reagents = () => {
   const [loading, setLoading] = useState(false);
   const [reagentsData, setReagentsData] = useState<any[]>([]);
   const [dateFilterDefaultValue, setDateFilterDefaultValue] = useState<any>();
-  const [selectTests, setSelectTests] = useState<any>({});
+  const [selectTests, setSelectTests] = useState<any>(null);
  
   const getReagentsTests = async ({
     test,

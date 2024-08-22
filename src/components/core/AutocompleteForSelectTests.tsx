@@ -9,6 +9,8 @@ const AutocompleteForSelectTests = ({
   selectTests,
   params,
 }: any) => {
+  console.log(selectTests);
+  
 
   const setDefaultCategories = () => {
     const category = testsData?.find(
@@ -26,10 +28,11 @@ const AutocompleteForSelectTests = ({
   return (
     <div>
       <Autocomplete
-        options={testsData ? testsData : null}
+        options={testsData}
         getOptionLabel={(option: any) => option.category}
         onChange={(event, newValue) => {
           onUpdateTests(newValue);
+          setSelectTests(newValue);
         }}
         value={selectTests ? selectTests :null}
         renderInput={(params) => (

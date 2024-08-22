@@ -25,7 +25,7 @@ const SelectLab = ({
       onChange={(event, newValue) => {
         onUpdateLab(newValue);
       }}
-      value={labId}
+      value={labId ? labId : null}
       renderInput={(params) => (
         <TextField
           {...params}
