@@ -1,4 +1,3 @@
-
 "use client";
 import React, { useEffect, useState } from "react";
 import {
@@ -15,13 +14,16 @@ import {
   getAllFacilityIDsAPI,
   getSalesRepIDsAPI,
   getTestKitsItemsAPI,
-  getUpdateSingleOrderAPI,  
+  getUpdateSingleOrderAPI,
 } from "@/services/testKitsAPI";
 import {
   testKitsLabConstants,
   testKitsStatusConstants,
 } from "@/lib/constants/testKitsConstants";
-import { checkAllowedValidText, numberAllowedTextField } from "@/lib/constants/regexFormats";
+import {
+  checkAllowedValidText,
+  numberAllowedTextField,
+} from "@/lib/constants/regexFormats";
 import { useParams, usePathname, useRouter } from "next/navigation";
 import { DatePicker } from "rsuite";
 import { toast, Toaster } from "sonner";
@@ -33,13 +35,13 @@ export const AddOrder = () => {
   const [statusItem, setStatusItem] = useState<any>({});
   const [facilityItem, setFacilityItem] = useState<any>({});
   const [salesRepItem, setSalesRepItem] = useState<any>({});
-  const [KitItemsId,setKitItemId]=useState<any>([])
-  const [kitItemQulity,setKitItemQulity]=useState<any>({})
+  const [KitItemsId, setKitItemId] = useState<any>([]);
+  const [kitItemQulity, setKitItemQulity] = useState<any>({});
   const [labItem, setLabItem] = useState<any>();
   const [singleOrderData, setSingleOrderData] = useState<any>([]);
   const { order_id } = useParams();
   const pathname = usePathname();
-  const router=useRouter()
+  const router = useRouter();
 
   const getSalesRepIDs = async () => {
     try {
@@ -59,15 +61,15 @@ export const AddOrder = () => {
         facility_id: facilityItem?.facility_id,
         sales_rep_id: salesRepItem?.id,
         kit_item_id: KitItemsId?.lab_kit_items_id,
-        kit_item_qty:kitItemQulity?.id,
+        kit_item_qty: kitItemQulity?.id,
         status: statusItem?.value,
         ...kitOrderData,
       };
       const response = await addTestKitOrderAPI(body);
       if (response?.status == 200 || response?.status == 201) {
         setSalesRepID(response?.data);
-        toast.success(response?.message || "Add test kit order Successfuly")
-        router.push("/test-kits")
+        toast.success(response?.message || "Add test kit order Successfuly");
+        router.push("/test-kits");
       }
     } catch (err: any) {
       console.log(err);
@@ -93,10 +95,11 @@ export const AddOrder = () => {
       const response = await getUpdateSingleOrderAPI(order_id);
       if (response?.status == 200 || response?.status == 201) {
         setSingleOrderData(response?.data);
-        const defaultLab=testKitsLabConstants?.find((item:any)=>item?.id==response?.data?.labId)?.title
-        setLabItem(defaultLab)
-        console.log(defaultLab,"asdfasdf");
-        
+        const defaultLab = testKitsLabConstants?.find(
+          (item: any) => item?.id == response?.data?.labId
+        )?.title;
+        setLabItem(defaultLab);
+        console.log(defaultLab, "asdfasdf");
       }
     } catch (err: any) {
       console.log(err);
@@ -139,7 +142,7 @@ export const AddOrder = () => {
   const handleSaledRepChange = (event: any, newValue: any) => {
     setSalesRepItem(newValue);
   };
-  
+
   const handleKitItemChange = (event: any, newValue: any) => {
     setKitItemId(newValue);
   };
@@ -150,7 +153,7 @@ export const AddOrder = () => {
   useEffect(() => {
     getSalesRepIDs();
     getTestKitItems();
-    if(pathname.includes("/test-kits/update-order")){
+    if (pathname.includes("/test-kits/update-order")) {
       getUpdateSingleOrder();
     }
   }, []);
@@ -159,7 +162,9 @@ export const AddOrder = () => {
     <Container maxWidth="md">
       <Box sx={{ marginTop: 8 }}>
         <Typography variant="h4" component="h1" gutterBottom>
-          Add New Order
+          {pathname?.includes("/test-kits/update-order")
+            ? "Update Order"
+            : "Add New Order"}
         </Typography>
         <Box
           sx={{
@@ -171,7 +176,7 @@ export const AddOrder = () => {
           <Autocomplete
             disablePortal
             id="combo-box-demo"
-            options={testKitsLabConstants?.length? testKitsLabConstants:[]}
+            options={testKitsLabConstants?.length ? testKitsLabConstants : []}
             getOptionLabel={(option: any) => option.title}
             onChange={handleLabChange}
             sx={{ width: 300 }}
@@ -206,7 +211,7 @@ export const AddOrder = () => {
               <TextField {...params} label="Select SalesRepID" />
             )}
           />
-           <DatePicker
+          <DatePicker
             className="defaultTextField"
             placeholder="Requested Date"
             value={singleOrderData?.requested_date}
@@ -222,10 +227,10 @@ export const AddOrder = () => {
             editable={false}
           />
 
-           <Autocomplete
+          <Autocomplete
             disablePortal
             id="combo-box-demo"
-            options={KitItemsId?.length? KitItemsId : []}
+            options={KitItemsId?.length ? KitItemsId : []}
             getOptionLabel={(option: any) => option.lab_kit_items_id}
             onChange={handleKitItemChange}
             value={singleOrderData?.kit_item_id}
@@ -247,7 +252,9 @@ export const AddOrder = () => {
           <Autocomplete
             disablePortal
             id="combo-box-demo"
-            options={testKitsStatusConstants?.length? testKitsStatusConstants:[]}
+            options={
+              testKitsStatusConstants?.length ? testKitsStatusConstants : []
+            }
             getOptionLabel={(option: any) => option.title}
             onChange={handleStatus}
             onFocus={getSalesRepIDs}
@@ -262,7 +269,7 @@ export const AddOrder = () => {
               label="Approved Date"
               name="approved_date"
               value={kitOrderData.approved_date}
-              onChange={onFieldsChange}    
+              onChange={onFieldsChange}
               fullWidth
               InputLabelProps={{
                 shrink: true,
@@ -322,9 +329,9 @@ export const AddOrder = () => {
           <Button variant="contained" color="primary" onClick={addTestKitOrder}>
             Submit
           </Button>
-          <Toaster closeButton richColors  position='top-right'/>
+          <Toaster closeButton richColors position="top-right" />
         </Box>
       </Box>
     </Container>
   );
-}
+};

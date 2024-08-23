@@ -1,14 +1,14 @@
 "use client";
-import { deleteKitOrderAPI,getAllTestKitsAPI, getAllTestOrdersExportAPI,} from "@/services/testKitsAPI";
+import {
+  deleteKitOrderAPI,
+  getAllTestKitsAPI,
+  getAllTestOrdersExportAPI,
+} from "@/services/testKitsAPI";
 import { useEffect, useState } from "react";
 import MultipleColumnsTableForTargets from "../core/Table/MultitpleColumn/MultipleColumnTableForTargets";
 import { remainingColumns, testKitCoulumns } from "./testkitcolumns";
-import {IconButton } from "@mui/material";
-import {
-  usePathname,
-  useRouter,
-  useSearchParams,
-} from "next/navigation";
+import { IconButton } from "@mui/material";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { prepareURLEncodedParams } from "../utils/prepareUrlEncodedParams";
 import { TestKitsFilter } from "./TestKitsFilters";
 import { UpdateStatusColumn } from "./UpdateStatusColumn";
@@ -21,7 +21,7 @@ import { DeleteDialog } from "../core/Dialogs/DeleteDialog";
 
 export const TestKits = () => {
   const [testKitsData, setTestKitsData] = useState([]);
-  const [exportData,setExportData]=useState([]);
+  const [exportData, setExportData] = useState([]);
   const [paginationDetails, setPaginationDetails] = useState({});
   const [loading, setLoading] = useState<boolean>(false);
   const [totalSumValues, setTotalSumValues] = useState([]);
@@ -36,7 +36,7 @@ export const TestKits = () => {
     Object.fromEntries(new URLSearchParams(Array.from(params.entries())))
   );
 
-  const exportheaders=[
+  const exportheaders = [
     "Sl.No",
     "Labkit Order Id",
     "Facility Name",
@@ -47,7 +47,7 @@ export const TestKits = () => {
     "Labkit Approved Date",
     "Labkit Kit Item Qty",
     "Labkit Requested Date",
-  ]
+  ];
 
   const handleClickOpen = () => {
     setOpen(true);
@@ -57,27 +57,31 @@ export const TestKits = () => {
     setOpen(false);
   };
 
-     const convertToCSV = (objArray:any) => {
-       const Array = typeof objArray !== 'object' ? JSON.parse(objArray) :objArray;
-       let str = '';
-       str += exportheaders.join(',') + '\r\n';
-       for (let i = 0; i < Array.length; i++) {
-         let line = '';
-         line += (i + 1) + ',';
-         for (let j = 1; j < exportheaders.length; j++) {
-          const header = exportheaders[j];
-          line += (Array[i][header] !== undefined) && (Array[i][header] !== null) ? Array[i][header] : "";
-          if (j < exportheaders.length - 1) line += ',';
+  const convertToCSV = (objArray: any) => {
+    const Array =
+      typeof objArray !== "object" ? JSON.parse(objArray) : objArray;
+    let str = "";
+    str += exportheaders.join(",") + "\r\n";
+    for (let i = 0; i < Array.length; i++) {
+      let line = "";
+      line += i + 1 + ",";
+      for (let j = 1; j < exportheaders.length; j++) {
+        const header = exportheaders[j];
+        line +=
+          Array[i][header] !== undefined && Array[i][header] !== null
+            ? Array[i][header]
+            : "";
+        if (j < exportheaders.length - 1) line += ",";
       }
-         str += line + '\r\n';
-       }
-       return str;
-    };
-  
-  const downloadCSV = async (data:any,fileName:any) => {
-    const csvData = new Blob([convertToCSV(data)], { type: 'text/csv' });
+      str += line + "\r\n";
+    }
+    return str;
+  };
+
+  const downloadCSV = async (data: any, fileName: any) => {
+    const csvData = new Blob([convertToCSV(data)], { type: "text/csv" });
     const csvURL = URL.createObjectURL(csvData);
-    const link = document.createElement('a');
+    const link = document.createElement("a");
     link.href = csvURL;
     link.download = `${fileName}.csv`;
     document.body.appendChild(link);
@@ -128,14 +132,13 @@ export const TestKits = () => {
     }
   };
 
-  const getAllTestOrdersExport = async () => { 
+  const getAllTestOrdersExport = async () => {
     setLoading(true);
     try {
-      let queryParams={}
-      const response:any= await getAllTestOrdersExportAPI(queryParams);
-        setExportData(response) 
-        await downloadCSV(response,"")
-        console.log(response,"aaa")
+      let queryParams = {};
+      const response: any = await getAllTestOrdersExportAPI(queryParams);
+      setExportData(response);
+      await downloadCSV(response, "");
     } catch (err: any) {
       console.log(err);
     } finally {
@@ -143,7 +146,7 @@ export const TestKits = () => {
     }
   };
 
-  const updateStatusCoumn=[
+  const updateStatusCoumn = [
     {
       accessorFn: (row: any) => row.labKit_status,
       id: "labKit_status",
@@ -154,14 +157,20 @@ export const TestKits = () => {
       minWidth: "60px",
       maxWidth: "60px",
       cell: (info: any) => {
-        return       (
-         <div> {
-          <UpdateStatusColumn row={info?.row?.original} getAllTestKits={getAllTestKits}/>
-          }</div>
-        )
+        return (
+          <div>
+            {" "}
+            {
+              <UpdateStatusColumn
+                row={info?.row?.original}
+                getAllTestKits={getAllTestKits}
+              />
+            }
+          </div>
+        );
       },
     },
-  ]
+  ];
   const deleteKitOrder = async () => {
     setLoading(true);
     try {
@@ -269,7 +278,12 @@ export const TestKits = () => {
           paginationDetails={paginationDetails}
           data={testKitsData}
           loading={loading}
-          columns={[...testKitCoulumns,...updateStatusCoumn,...remainingColumns, ...actionColumns]}
+          columns={[
+            ...testKitCoulumns,
+            ...updateStatusCoumn,
+            ...remainingColumns,
+            ...actionColumns,
+          ]}
           getData={getAllTestKits}
           anotherSumValues={totalSumValues}
           searchParams={searchParams}
@@ -286,4 +300,3 @@ export const TestKits = () => {
     </div>
   );
 };
-
