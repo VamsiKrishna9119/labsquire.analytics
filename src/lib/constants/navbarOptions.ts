@@ -16,4 +16,5 @@ export const AnalyticsNavBarOptions = [
   { title: "Case Types", link: "case-types" },
   { title: "Sales Targets", link: "sales-targets" },
   { title: "Sales Reps Salaries", link: "sales-salaries" },
+  { title: "Test Kits", link: "test-kits" },
 ];
