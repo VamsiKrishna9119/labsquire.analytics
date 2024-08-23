@@ -16,7 +16,7 @@ const Reagents = () => {
   const [reagentsData, setReagentsData] = useState<any[]>([]);
   const [dateFilterDefaultValue, setDateFilterDefaultValue] = useState<any>();
   const [selectTests, setSelectTests] = useState<any>(null);
- 
+
   const getReagentsTests = async ({
     test,
     category,
@@ -90,12 +90,11 @@ const Reagents = () => {
         from_date: params?.get("from_date") ? params?.get("from_date") : "",
         to_date: params?.get("to_date") ? params?.get("to_date") : "",
         test: params?.getAll("test[]") ? params?.getAll("test[]") : undefined,
-        lab_id: params?.get("lab_id") ? params?.get("lab_id") : '',
-        category:params?.get("category") ? params?.get("category") : '',
+        lab_id: params?.get("lab_id") ? params?.get("lab_id") : "",
+        category: params?.get("category") ? params?.get("category") : "",
       });
     }
   }, []);
-
 
   return (
     <div id="reagentsResults" className={"patientResultstsDashboard"}>
