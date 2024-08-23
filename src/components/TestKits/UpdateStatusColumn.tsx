@@ -86,7 +86,6 @@ PopperProps={{
         key={index}
         disabled={row.labKit_status == item.value}
         onClick={() => {          
-          // updateIdByStatus(item);
           setStatusObject(item)
           handleStatusOpen();
         }}

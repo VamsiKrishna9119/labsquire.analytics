@@ -1,10 +1,13 @@
-import { TextField } from "@mui/material";
+import { Button, TextField } from "@mui/material";
+import { useRouter } from "next/navigation";
 
 export const TestKitsFilter = ({
   setOrderID,
   getAllTestKits,
   orderID,
+  getAllTestOrdersExport,
 }: any) => {
+  const router=useRouter()
   const handelOrderIDChange = async (event: any) => {
     const order_id = event?.target?.value;
     setOrderID(order_id);
@@ -20,6 +23,10 @@ export const TestKitsFilter = ({
         type="search"
         value={orderID}
       />
+      <Button  onClick={()=>{router.push(`/test-kit-items`)}}>
+        Test Kit Items
+      </Button>
+      <Button onClick={()=>{getAllTestOrdersExport()}}>Export </Button>
     </div>
   );
 };

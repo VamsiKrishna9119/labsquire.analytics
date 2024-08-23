@@ -1,11 +1,10 @@
 "use client";
-import { deleteKitOrderAPI, getAllTestKitsAPI } from "@/services/testKitsAPI";
+import { deleteKitOrderAPI,getAllTestKitsAPI, getAllTestOrdersExportAPI,} from "@/services/testKitsAPI";
 import { useEffect, useState } from "react";
 import MultipleColumnsTableForTargets from "../core/Table/MultitpleColumn/MultipleColumnTableForTargets";
 import { remainingColumns, testKitCoulumns } from "./testkitcolumns";
-import { Button, IconButton } from "@mui/material";
+import {IconButton } from "@mui/material";
 import {
-  useParams,
   usePathname,
   useRouter,
   useSearchParams,
@@ -22,12 +21,13 @@ import { DeleteDialog } from "../core/Dialogs/DeleteDialog";
 
 export const TestKits = () => {
   const [testKitsData, setTestKitsData] = useState([]);
+  const [exportData,setExportData]=useState([]);
   const [paginationDetails, setPaginationDetails] = useState({});
   const [loading, setLoading] = useState<boolean>(false);
   const [totalSumValues, setTotalSumValues] = useState([]);
   const [mount, setMount] = useState(false);
   const [deleteOrderID, setDeleteOrderID] = useState("");
-
+  const [open, setOpen] = useState(false);
   const [orderID, setOrderID] = useState("");
   const params = useSearchParams();
   const router = useRouter();
@@ -36,7 +36,18 @@ export const TestKits = () => {
     Object.fromEntries(new URLSearchParams(Array.from(params.entries())))
   );
 
-  const [open, setOpen] = useState(false);
+  const exportheaders=[
+    "Sl.No",
+    "Labkit Order Id",
+    "Facility Name",
+    "Lab Name",
+    "Sales Rep Name",
+    "Kit Item Name",
+    "Labkit Status",
+    "Labkit Approved Date",
+    "Labkit Kit Item Qty",
+    "Labkit Requested Date",
+  ]
 
   const handleClickOpen = () => {
     setOpen(true);
@@ -45,11 +56,40 @@ export const TestKits = () => {
   const handleClose = () => {
     setOpen(false);
   };
+
+     const convertToCSV = (objArray:any) => {
+       const Array = typeof objArray !== 'object' ? JSON.parse(objArray) :objArray;
+       let str = '';
+       str += exportheaders.join(',') + '\r\n';
+       for (let i = 0; i < Array.length; i++) {
+         let line = '';
+         line += (i + 1) + ',';
+         for (let j = 1; j < exportheaders.length; j++) {
+          const header = exportheaders[j];
+          line += (Array[i][header] !== undefined) && (Array[i][header] !== null) ? Array[i][header] : "";
+          if (j < exportheaders.length - 1) line += ',';
+      }
+         str += line + '\r\n';
+       }
+       return str;
+    };
+  
+  const downloadCSV = async (data:any,fileName:any) => {
+    const csvData = new Blob([convertToCSV(data)], { type: 'text/csv' });
+    const csvURL = URL.createObjectURL(csvData);
+    const link = document.createElement('a');
+    link.href = csvURL;
+    link.download = `${fileName}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
   const getAllTestKits = async ({
     page = params.get("page") as string,
     limit = params.get("limit") as string,
-    order_by = params.get("order_by") as string,
-    order_type = params.get("order_type") as string,
+    sortBy = params.get("sort_by") as string,
+    sortType = params.get("sort_type") as string,
     search_string = params.get("search_string") as string,
   }: Partial<testKitTypeProps>) => {
     setLoading(true);
@@ -57,9 +97,13 @@ export const TestKits = () => {
       let queryParams: any = {
         page: page ? page : 1,
         limit: limit ? limit : 10,
-        // order_by: order_by ? order_by : "labKit_requested_date",
-        // order_type: order_type ? order_type : "desc",
       };
+      if (sortBy) {
+        queryParams["sort_by"] = sortBy;
+      }
+      if (sortType) {
+        queryParams["sort_type"] = sortType;
+      }
       if (search_string) {
         queryParams["search_string"] = search_string;
       }
@@ -77,6 +121,21 @@ export const TestKits = () => {
         setTestKitsData(response.data);
         setPaginationDetails(rest);
       }
+    } catch (err: any) {
+      console.log(err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const getAllTestOrdersExport = async () => { 
+    setLoading(true);
+    try {
+      let queryParams={}
+      const response:any= await getAllTestOrdersExportAPI(queryParams);
+        setExportData(response) 
+        await downloadCSV(response,"")
+        console.log(response,"aaa")
     } catch (err: any) {
       console.log(err);
     } finally {
@@ -174,6 +233,7 @@ export const TestKits = () => {
   useEffect(() => {
     getAllTestKits({});
   }, []);
+
   useEffect(() => {
     if (mount) {
       let debounce = setTimeout(() => {
@@ -189,16 +249,17 @@ export const TestKits = () => {
           ? (params.get("search_string") as string)
           : ""
       );
-
       setMount(true);
     }
   }, [orderID]);
+
   return (
     <div id="salesRepSalaries">
       <div>
         <TestKitsFilter
           setOrderID={setOrderID}
           getAllTestKits={getAllTestKits}
+          getAllTestOrdersExport={getAllTestOrdersExport}
           orderID={orderID}
         />
       </div>
@@ -210,12 +271,12 @@ export const TestKits = () => {
           loading={loading}
           columns={[...testKitCoulumns,...updateStatusCoumn,...remainingColumns, ...actionColumns]}
           getData={getAllTestKits}
-          // totalSumValues={coloumSums}
           anotherSumValues={totalSumValues}
           searchParams={searchParams}
         />
         <DeleteDialog
           open={open}
+          label={"Are you Sure? You want to delete Order?"}
           handleClose={handleClose}
           OnOKClick={deleteKitOrder}
         />
@@ -225,3 +286,4 @@ export const TestKits = () => {
     </div>
   );
 };
+

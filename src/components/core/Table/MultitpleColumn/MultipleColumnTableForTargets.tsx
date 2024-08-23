@@ -301,7 +301,7 @@ const MultipleColumnsTableForTargets: FC<pageProps> = ({
             </tr>
           )}
         </tbody>
-        {!pathname?.includes("/test-kits") ? (
+        {!pathname?.includes("/test-kits") || !pathname?.includes("/test-kits") ? (
           <tfoot
             className="tfootRow"
             style={{
@@ -316,7 +316,7 @@ const MultipleColumnsTableForTargets: FC<pageProps> = ({
               <td className="cell">Total</td>
               <td className="cell"></td>
 
-              {caseTypesData.length && !pathname?.includes("/test-kits")
+              {caseTypesData.length && !pathname?.includes("/test-kit-items") || caseTypesData.length && !pathname?.includes(`/test-kit-items`)
                 ? caseTypesData?.map((item: any, index: number) => {
                     return (
                       <td key={index} className="cell">

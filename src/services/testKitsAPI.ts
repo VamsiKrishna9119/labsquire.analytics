@@ -84,7 +84,7 @@ export const getAllFacilityIDsAPI = async (queryParams: any) => {
   }
 };
 
-export const singleOrderAPI = async (order_id: any) => {
+export const getUpdateSingleOrderAPI = async (order_id: any) => {
   try {
     const { data, success } = await $fetch.get(`/lab-kit-orders/${order_id}`);
     if (!success) {
@@ -95,3 +95,69 @@ export const singleOrderAPI = async (order_id: any) => {
     console.log(err);
   }
 };
+
+export const getTestKitsItemsAPI = async () => {
+  try {
+    const { data, success } = await $fetch.get(`/lab-kit-items`);
+    if (!success) {
+      return handleAPIErrorResponse;
+    }
+    return data;
+  } catch (err: any) {
+    console.log(err);
+  }
+};
+
+export const getAllKitsItemsAPI = async () => {
+  try {
+    const { data, success } = await $fetch.get(`/lab-kit-items`);
+    if (!success) {
+      return handleAPIErrorResponse;
+    }
+    return data;
+  } catch (err: any) {
+    console.log(err);
+  }
+};
+
+export const getAllTestOrdersExportAPI = async (queryParams:any) => {
+  try {
+    const response= await fetch(`${process.env.NEXT_PUBLIC_API_URL}/lab-kit-orders/labKit/order/export`);
+     if(response.status == 200 || response.status == 201){
+      return await response.text();
+    }else{
+      throw await response.json()
+     }
+   } catch (err: any) {
+    console.log(err);
+  }
+};
+
+export const deleteKitItemAPI = async (deleteItemID: string) => {
+  try {
+    const { data, success } = await $fetch.delete(
+      `/lab-kit-items/${deleteItemID}`
+    );
+    if (!success) {
+      return handleAPIErrorResponse;
+    }
+    return data;
+  } catch (err: any) {
+    console.log(err);
+  }
+};
+
+export const upadateKitItemIdAPI = async(updateItemID:any,body:any)=>{
+  try {
+    const { data, success } = await $fetch.patch(
+      `lab-kit-items/${updateItemID}`, 
+       body
+    );
+    if (!success) {
+      return handleAPIErrorResponse(data);
+    }
+    return data;
+  } catch (err) {
+    throw err;
+  }
+}

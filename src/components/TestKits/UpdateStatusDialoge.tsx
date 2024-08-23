@@ -17,16 +17,17 @@ const UpdateStatusDialoge=({
     const handleDateChange = (date: Date | null) => {
         setSelectedDate(date);
       };
+
     return(
         <Dialog
         className="defaultPopup"
         onClose={handleStatusOpen}
         aria-labelledby="alert-dialog-title"
         aria-describedby="alert-dialog-description"
-        open={statusDialogOpen}
-        
+        open={statusDialogOpen}  
       >
         <DialogTitle className="popupHeader">
+          <div style={{display:"flex"}}>
           <h3 className="heading">UPDATE STATUS</h3>
           <IconButton
             aria-label="close"
@@ -45,6 +46,7 @@ const UpdateStatusDialoge=({
               src="/actions/close-icon.svg"
             />
           </IconButton>
+          </div>
         </DialogTitle>
         <DialogContent className="popupBody">
         
@@ -53,8 +55,7 @@ const UpdateStatusDialoge=({
           format="MM-dd-yyyy"
         />
 
-        
-           <TextField
+        <TextField
             placeholder="Enter Notes"
             onChange={handleNotes}
             multiline

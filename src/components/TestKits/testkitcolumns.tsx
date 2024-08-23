@@ -1,4 +1,4 @@
-import { UpdateStatusColumn } from "./UpdateStatusColumn";
+
 import dayjs from "dayjs";
 
 export const testKitCoulumns = [
@@ -20,7 +20,7 @@ export const testKitCoulumns = [
   {
     accessorFn: (row: any) => row.labKit_orderId,
     id: "labKit_orderId",
-    enableSorting: false,
+    // enableSorting: false,
     header: () => <span>Order ID</span>,
     footer: (props: any) => props.column.id,
     width: "60px",

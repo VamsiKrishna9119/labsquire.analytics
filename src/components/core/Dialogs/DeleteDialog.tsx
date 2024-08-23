@@ -6,7 +6,7 @@ import DialogContent from "@mui/material/DialogContent";
 import DialogContentText from "@mui/material/DialogContentText";
 import DialogTitle from "@mui/material/DialogTitle";
 
-export const DeleteDialog = ({ open, handleClose, OnOKClick }: any) => {
+export const DeleteDialog = ({ open, handleClose, OnOKClick ,label}: any) => {
   return (
     <React.Fragment>
       <Dialog
@@ -18,7 +18,7 @@ export const DeleteDialog = ({ open, handleClose, OnOKClick }: any) => {
         <DialogTitle id="alert-dialog-title">{"Wanrnig"}</DialogTitle>
         <DialogContent>
           <DialogContentText id="alert-dialog-description">
-            Are you Sure? You want to delete Order?
+            {label}
           </DialogContentText>
         </DialogContent>
         <DialogActions>
