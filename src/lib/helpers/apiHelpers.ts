@@ -22,9 +22,11 @@ export const createMonthYearArray = (fromDate: string, toDate: string) => {
 
   let current = new Date(start);
   while (current <= end) {
-    const month = current.toLocaleString('default', { month: 'short' });
+    const month = current.toLocaleString("default", { month: "short" });
     const year = current.getFullYear().toString().slice(-2);
-    const valueMonth = current.toLocaleString('default', { month: 'short' }).toLowerCase();
+    const valueMonth = current
+      .toLocaleString("default", { month: "short" })
+      .toLowerCase();
     const valueYear = current.getFullYear();
     result.push({
       title: `${month}'${year}`,
@@ -431,4 +433,16 @@ export const capitalizeAndRemoveUnderscore = (text: any) => {
   return text
     ?.replace(/_/g, " ")
     ?.replace(/\b\w/g, (char: string) => char.toUpperCase());
+};
+
+export const getUniqueMonthsForArDashboard = (data: any) => {
+  let monthArray = data?.map((item: any) =>
+    item.targets[0].month.replace(/\s/g, "")
+  );
+
+  let ascendingOrder: any = getAcendingOrder(monthArray);
+  // Get unique sorted months
+  let uniqueMonths = Array.from(new Set(ascendingOrder));
+  console.log(uniqueMonths, "uniqueMonths");
+  return uniqueMonths;
 };

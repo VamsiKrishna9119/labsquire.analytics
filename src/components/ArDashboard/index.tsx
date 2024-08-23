@@ -1,14 +1,21 @@
 "use client";
 import { prepareURLEncodedParams } from "@/lib/prepareUrlEncodedParams";
-import { getListAPI } from "@/services/arDashboardAPIs";
+import { getListAPI, updateTargetAmountAPI } from "@/services/arDashboardAPIs";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import MultipleColumnsTableForSalesRep from "../core/Table/MultitpleColumn/MultipleColumnsTableForSalesRep";
-import { arDashboardColumns } from "./ArDashboardColumns";
-import { changeDateToUTC } from "@/lib/helpers/apiHelpers";
+import { ArDashboardColumns } from "./ArDashboardColumns";
+import {
+  changeDateToUTC,
+  getUniqueMonthsForArDashboard,
+} from "@/lib/helpers/apiHelpers";
 import { ArDashboardFilters } from "./ArDashboardFilters";
 import { addSerial } from "@/lib/Pipes/addSerial";
 import { sortAndGetData } from "@/lib/Pipes/sortAndGetData";
+import { Button } from "@mui/material";
+import { UpdateTargetAmount } from "./UpdateTargetAmountDialog";
+import { toast, Toaster } from "sonner";
+import MultipleColumnsTableForTargets from "../core/Table/MultitpleColumn/MultipleColumnTableForTargets";
 
 export const ArDashBoard = () => {
   const [loading, setLoading] = useState(false);
@@ -21,8 +28,22 @@ export const ArDashBoard = () => {
   const [dateFilterDefaultValue, setDateFilterDefaultValue] = useState<any>();
   const [completeArDashboardData, setCompleteArDashboardData] = useState([]);
   const [arDashboarData, setArDashboardData] = useState([]);
-
   const [totalSumValues, setTotalSumValues] = useState<any>([]);
+  const [open, setOpen] = useState(false);
+  const [errors, setErrors] = useState<any>([]);
+  const [targetAmount, setTargetAmount] = useState<any | null>(null);
+  const [insuranceItem, setInsuranceItem] = useState<any>();
+  const [coloumSums, setColoumnsSums] = useState({});
+  const [monthData, setMonthData] = useState<any>({});
+  const [id, setId] = useState<any>();
+  const [focusedField, setFocusedField] = useState<any>();
+  const [yearOptions, setYearOptions] = useState<any>([]);
+  const [monthsArray, setMonthsArray] = useState<any>([
+    "jan",
+    "feb",
+    "mar",
+    "apr",
+  ]);
 
   const queryPreparations = async ({
     fromDate,
@@ -57,6 +78,8 @@ export const ArDashBoard = () => {
     }
   };
 
+  console.log(yearOptions, "year options");
+
   const getArDahboardList = async (queryParams: any) => {
     setLoading(true);
     try {
@@ -67,6 +90,13 @@ export const ArDashBoard = () => {
       const response = await getListAPI(updatedQueyParams);
       if (response.status == 200 || response.status == 201) {
         setCompleteArDashboardData(response?.data);
+        let uniqueMonths = getUniqueMonthsForArDashboard(response?.data);
+        console.log(uniqueMonths, "year options unique");
+
+        let monthyears = uniqueMonths.map((item: any) => {
+          return { month: item };
+        });
+        setYearOptions(uniqueMonths);
         let data = response?.data;
         if (queryParams.search) {
           data = data.filter(
@@ -110,9 +140,9 @@ export const ArDashBoard = () => {
           { value: "Total", dolorSymbol: false },
           { value: null, dolorSymbol: false },
           { value: billedAmount, dolorSymbol: true },
-          { value: expectedAmount, dolorSymbol: false },
-          { value: clearedAmount, dolorSymbol: false },
-          { value: pendingAmount, dolorSymbol: false },
+          { value: expectedAmount, dolorSymbol: true },
+          { value: clearedAmount, dolorSymbol: true },
+          { value: pendingAmount, dolorSymbol: true },
         ];
         setTotalSumValues(result);
       }
@@ -203,12 +233,113 @@ export const ArDashBoard = () => {
       { value: "Total", dolorSymbol: false },
       { value: null, dolorSymbol: false },
       { value: billedAmount, dolorSymbol: true },
-      { value: expectedAmount, dolorSymbol: false },
-      { value: clearedAmount, dolorSymbol: false },
-      { value: pendingAmount, dolorSymbol: false },
+      { value: expectedAmount, dolorSymbol: true },
+      { value: clearedAmount, dolorSymbol: true },
+      { value: pendingAmount, dolorSymbol: true },
     ];
     setTotalSumValues(result);
   };
+
+  console.log(monthData, "monthsData");
+
+  const updateTargetAmount = async (row: any) => {
+    setErrors([]);
+    try {
+      let payload = {
+        targets: row?.length
+          ? row.map((item: any) => {
+              return {
+                id: item?.id,
+                target_amount: monthData["06-2024_s"]
+                  ? monthData["06-2024_s"]
+                  : null,
+              };
+            })
+          : [],
+      };
+      const response = await updateTargetAmountAPI(payload);
+      if (response?.status == 200 || response?.status == 201) {
+        getArDahboardList({});
+        handleClose();
+        toast.success(response?.message);
+      } else if (response.status == 422) {
+        setErrors(response?.error_data["targets.0.target_amount"]);
+      } else if (response?.status == 500) {
+        handleClose();
+      }
+    } catch (err: any) {
+      console.log(err);
+    }
+  };
+
+  const handleClickOpen = () => {
+    setOpen(true);
+  };
+
+  const handleClose = () => {
+    setOpen(false);
+  };
+
+  const onTargetAountChange = (event: any) => {
+    const amount = event?.target?.value;
+    setTargetAmount(amount);
+  };
+
+  // const updateTargets = async (id: any) => {
+  //   setLoading(true);
+  //   try {
+  //     let body = {
+  //       ...monthData,
+  //     };
+
+  //     const response = await updateTargetAmountAPI(body);
+  //     if (response.status == 200 || response.status == 201) {
+  //       toast.success(response.message);
+  //       handleClose();
+  //       setMonthData({});
+  //       setId(null);
+  //       await queryPreparations({
+  //         year: searchParams?.year,
+  //         search: searchParams?.search,
+  //       });
+  //     } else {
+  //       toast.error(response.message);
+  //     }
+  //   } catch (err) {
+  //     console.error(err);
+  //   } finally {
+  //     setLoading(false);
+  //   }
+  // };
+
+  const actionColumn = [
+    {
+      accessorFn: (row: any) => row.actions,
+      id: "actions",
+      header: () => <span style={{ whiteSpace: "nowrap" }}>Actions</span>,
+      footer: (props: any) => props.column.id,
+      width: "200px",
+      maxWidth: "200px",
+      minWidth: "200px",
+      cell: (info: any) => {
+        return (
+          <span>
+            {
+              <Button
+                onClick={() => {
+                  setTargetAmount(null);
+                  setInsuranceItem(info?.row?.original);
+                  handleClickOpen();
+                }}
+              >
+                Update
+              </Button>
+            }
+          </span>
+        );
+      },
+    },
+  ];
 
   useEffect(() => {
     setSearchParams(
@@ -240,14 +371,45 @@ export const ArDashBoard = () => {
         setDateFilterDefaultValue={setDateFilterDefaultValue}
         getArDahboardList={getArDahboardList}
       />
-      <MultipleColumnsTableForSalesRep
+      {/* <MultipleColumnsTableForSalesRep
         loading={loading}
         data={arDashboarData}
-        columns={arDashboardColumns}
+        columns={[...arDashboardColumns, ...actionColumn]}
         totalSumValues={totalSumValues}
         searchParams={searchParams}
         getData={onUpdateData}
+      /> */}
+      <MultipleColumnsTableForTargets
+        data={arDashboarData}
+        columns={ArDashboardColumns({
+          handleClickOpen,
+          handleClose,
+          open,
+          setMonthData,
+          monthData,
+          setId,
+          id,
+          onUpdateData,
+          setFocusedField,
+          focusedField,
+          setMonthsArray,
+          yearOptions,
+          updateTargetAmount,
+        })}
+        loading={loading}
+        searchParams={searchParams}
+        getData={onUpdateData}
+        totalSumValues={totalSumValues}
+        anotherSumValues={totalSumValues}
       />
+      {/* <UpdateTargetAmount
+        open={open}
+        handleClose={handleClose}
+        updateTargetAmount={updateTargetAmount}
+        onTargetAountChange={onTargetAountChange}
+        errors={errors}
+      /> */}
+      <Toaster richColors closeButton position="top-right" />
     </div>
   );
 };

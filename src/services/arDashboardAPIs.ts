@@ -12,3 +12,15 @@ export const getListAPI = async (params: any) => {
     throw err;
   }
 };
+
+export const updateTargetAmountAPI = async (params: any) => {
+  try {
+    const { success, data } = await $fetch.put("/insurance-ar/targets", params);
+    if (!success) {
+      return handleAPIErrorResponse(data);
+    }
+    return data;
+  } catch (err) {
+    throw err;
+  }
+};
