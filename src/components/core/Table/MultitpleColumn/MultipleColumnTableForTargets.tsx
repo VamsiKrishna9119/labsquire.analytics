@@ -11,6 +11,8 @@ import Image from "next/image";
 import { FC, useState } from "react";
 import styles from "./multi-column.module.css";
 import { caseTypesData } from "@/lib/constants";
+import { usePathname } from "next/navigation";
+import { TablePaginationComponent } from "./TablePagination";
 
 interface pageProps {
   columns: any[];
@@ -20,6 +22,9 @@ interface pageProps {
   searchParams?: any;
   getData?: any;
   anotherSumValues?: any;
+  paginationDetails?: any;
+  // page?: string | number;
+  // limit?: string | number;
 }
 const MultipleColumnsTableForTargets: FC<pageProps> = ({
   columns,
@@ -29,6 +34,7 @@ const MultipleColumnsTableForTargets: FC<pageProps> = ({
   searchParams,
   getData,
   anotherSumValues,
+  paginationDetails,
 }) => {
   const [sorting, setSorting] = useState<SortingState>([]);
   let removeSortingForColumnIds = [
@@ -37,6 +43,8 @@ const MultipleColumnsTableForTargets: FC<pageProps> = ({
     "1_revenue_generated_amount",
     "",
   ];
+
+  const pathname = usePathname();
 
   const table = useReactTable({
     columns,
@@ -143,10 +151,27 @@ const MultipleColumnsTableForTargets: FC<pageProps> = ({
         orderType = "";
       }
     }
-
     getData({
       orderBy: orderBy,
       orderType: orderType,
+    });
+  };
+
+  const capturePageNum = (value: string) => {
+    getData({
+      ...searchParams,
+      limit: searchParams.limit as string,
+      pageSize: searchParams.pageSize as string,
+      page: value,
+    });
+  };
+
+  const captureRowPerItems = (value?: number) => {
+    getData({
+      ...searchParams,
+      limit: value,
+      pageSize: value,
+      page: 1,
     });
   };
 
@@ -173,9 +198,7 @@ const MultipleColumnsTableForTargets: FC<pageProps> = ({
                 {headerGroup.headers.map((header: any, index: number) => {
                   const highlight = header.column.id;
                   const additionalClass =
-                  highlight === "total_h" 
-                      ? "highlight-cell"
-                      : "";
+                    highlight === "total_h" ? "highlight-cell" : "";
                   return (
                     <th
                       className={`cell ${additionalClass}`}
@@ -224,9 +247,7 @@ const MultipleColumnsTableForTargets: FC<pageProps> = ({
                   {row.getVisibleCells().map((cell: any, index: number) => {
                     const highlight = cell.column.id;
                     const additionalClass =
-                      highlight === "total_h" 
-                        ? "highlight-cell"
-                        : "";
+                      highlight === "total_h" ? "highlight-cell" : "";
                     return (
                       <td
                         className={`cell ${additionalClass}`}
@@ -280,32 +301,46 @@ const MultipleColumnsTableForTargets: FC<pageProps> = ({
             </tr>
           )}
         </tbody>
-        <tfoot
-          className="tfootRow"
-          style={{
-            fontSize: "clamp(12px, 0.62vw, 14px)",
-            border: "1px solid #a5a5a5",
-            textTransform: "uppercase",
-            fontWeight: "600",
-            color: "#1B2459",
-          }}
-        >
-          <tr className="radiusLastChild">
-            <td className="cell">Total</td>
-            <td className="cell"></td>
+        {!pathname?.includes("/test-kits") || !pathname?.includes("/test-kits") ? (
+          <tfoot
+            className="tfootRow"
+            style={{
+              fontSize: "clamp(12px, 0.62vw, 14px)",
+              border: "1px solid #a5a5a5",
+              textTransform: "uppercase",
+              fontWeight: "600",
+              color: "#1B2459",
+            }}
+          >
+            <tr className="radiusLastChild">
+              <td className="cell">Total</td>
+              <td className="cell"></td>
 
-            {caseTypesData?.map((item: any, index: number) => {
-              return (
-                <td key={index} className="cell">
-                  {totalSumValues[item?.value]?.toLocaleString()}
-                </td>
-              );
-            })}
-            <td className="cell">{anotherSumValues?.[0]?.toLocaleString()}</td>
-            <td className="cell">{anotherSumValues?.[1]?.toLocaleString()}</td>
-            <td className="cell"></td>
-          </tr>
-        </tfoot>
+              {caseTypesData.length && !pathname?.includes("/test-kit-items") || caseTypesData.length && !pathname?.includes(`/test-kit-items`)
+                ? caseTypesData?.map((item: any, index: number) => {
+                    return (
+                      <td key={index} className="cell">
+                        {totalSumValues[item?.value]?.toLocaleString()}
+                      </td>
+                    );
+                  })
+                : ""}
+              <td className="cell">
+                {anotherSumValues?.[0]?.toLocaleString()}
+              </td>
+              <td className="cell">
+                {anotherSumValues?.[1]?.toLocaleString()}
+              </td>
+              <td className="cell"></td>
+            </tr>
+          </tfoot>
+        ) : (
+          <TablePaginationComponent
+            captureRowPerItems={captureRowPerItems}
+            capturePageNum={capturePageNum}
+            paginationDetails={paginationDetails}
+          />
+        )}
       </table>
     </div>
   );
