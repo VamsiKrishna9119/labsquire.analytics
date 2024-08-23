@@ -86,3 +86,38 @@ export const customSortByMonth = (
     }
   }
 };
+
+export const sortByMonth = (
+  data: any[],
+  sortType: any,
+  sortValue: any
+) => {
+
+  const specialColumns = ["sales_rep_name"];
+
+  if (specialColumns.includes(sortValue)) {
+    return data.slice().sort((a: any, b: any) => {
+      const sortValueA = a[sortValue];
+      const sortValueB = b[sortValue];
+
+      if (sortType === "asc") {
+        return sortValueA < sortValueB ? -1 : sortValueA > sortValueB ? 1 : 0;
+      } else {
+        return sortValueA > sortValueB ? -1 : sortValueA < sortValueB ? 1 : 0;
+      }
+    });
+  } else {
+    const [month, type] = sortValue.split("_");
+
+    return data.slice().sort((a: any, b: any) => {
+      const valueA = a[`${month}_${type}`];
+      const valueB = b[`${month}_${type}`];
+
+      if (sortType === "asc") {
+        return valueA < valueB ? -1 : valueA > valueB ? 1 : 0;
+      } else {
+        return valueA > valueB ? -1 : valueA < valueB ? 1 : 0;
+      }
+    });
+  }
+};

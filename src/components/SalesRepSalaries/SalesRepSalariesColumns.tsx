@@ -82,7 +82,7 @@ export const salesRepSalariescolumnDef = ({
       footer: (props: any) => props.column.id,
       width: "200px",
       maxWidth: "200px",
-    
+
       cell: (info: any) => (
         <span style={{ cursor: "pointer" }}>
           {info.row.original.sales_rep_name}
@@ -212,7 +212,7 @@ export const salesRepSalariescolumnDef = ({
     })),
     {
       accessorFn: (row: any) => row,
-      id: "action",
+      id: "actions",
       header: () => <span style={{ whiteSpace: "nowrap" }}>ACTIONS</span>,
       footer: (props: any) => props.column.id,
       width: "90px",

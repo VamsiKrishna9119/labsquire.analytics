@@ -7,6 +7,7 @@ ul {
 }
 
 * {
+
   /* width */
   &::-webkit-scrollbar {
     width: 8px;
@@ -533,6 +534,7 @@ table {
 
   .s-no {
     table {
+
       thead th:first-child,
       tbody td:first-child,
       tfoot td:first-child {
@@ -545,9 +547,11 @@ table {
       // }
     }
   }
+
   .tableContainer {
     overflow: auto;
     padding: 0 !important;
+
     td {
       input {
         max-width: 100%;
@@ -630,6 +634,7 @@ table {
     background: #f0edff !important;
     // z-index: 9999;
   }
+
   .tableContainer .thead .table-row .highlight-cell {
     border-left: 0.633951px solid #e0e0e0 !important;
     // position: sticky !important;
@@ -637,6 +642,7 @@ table {
     background: #f0edff !important;
     // z-index: 9999;
   }
+
   // .tableContainer .thead .table-row .cell:nth-last-child(2){
   //   border-left: 0.633951px solid #e0e0e0 !important;
   //   position: sticky !important;
@@ -652,6 +658,7 @@ table {
     background: #fff !important;
     // z-index: 999;
   }
+
   // .tableContainer .tbody .table-row .cell:nth-last-child(2) {
   //   border-left: 0.633951px solid #e0e0e0 !important;
   //   position: sticky !important;
@@ -659,16 +666,18 @@ table {
   //   background: #fff !important;
   //   // z-index: 999;
   // }
-  .tableContainer .tbody .table-row .highlight-cell{
+  .tableContainer .tbody .table-row .highlight-cell {
     border-left: 0.633951px solid #e0e0e0 !important;
     // position: sticky !important;
     // right: 230px !important;
     background: #fff !important;
     // z-index: 999;
   }
+
   .tableContainer .tfootRow {
     display: none;
   }
+
   .tableContainer .tfootRow .radiusLastChild .cell:first-child {
     border-left: 0.633951px solid #e0e0e0 !important;
     border-radius: 5px 0px 0px 5px !important;
@@ -727,14 +736,17 @@ table {
   //   z-index: 999;
   // }
 }
+
 #salesRepSalaries {
   border-radius: 15px;
   overflow: hidden;
 }
+
 #salesRepSalaries .tableContainer .tbody .table-row .cell:nth-child(2),
 #salesRepSalaries .tableContainer .tbody .table-row .cell:first-child {
   z-index: 1 !important;
 }
+
 #caseTypesData {
   .table {
     padding: 0;
@@ -838,8 +850,10 @@ table {
   }
 
   table {
+
     td,
     th {
+
       &:nth-child(2),
       &:nth-child(3),
       &:nth-child(4) {
@@ -892,6 +906,7 @@ table {
   tfoot {
     tr {
       td {
+
         &:nth-child(6),
         &:nth-child(7),
         &:nth-child(8) {
@@ -911,18 +926,17 @@ table {
   background-color: #1414f4;
   opacity: 0.8;
   background-image: radial-gradient(circle at center center, #444cf7, #1414f4),
-    repeating-radial-gradient(
-      circle at center center,
+    repeating-radial-gradient(circle at center center,
       #444cf7,
       #444cf7,
       10px,
       transparent 20px,
-      transparent 10px
-    );
+      transparent 10px);
   background-blend-mode: multiply;
 }
 
 #mothWiseCaseTypeData {
+
   table thead th:first-child,
   table tbody td:first-child,
   table tfoot td:first-child {
@@ -993,7 +1007,7 @@ table {
       }
     }
 
-    .remove-tooltip > div {
+    .remove-tooltip>div {
       height: 20px !important;
     }
 
@@ -1051,6 +1065,7 @@ table {
 }
 
 #mothWiseSingleCaseTypeData {
+
   table thead th:first-child,
   table tbody td:first-child,
   table tfoot td:first-child {
@@ -1130,7 +1145,7 @@ table {
       }
     }
 
-    .remove-tooltip > div {
+    .remove-tooltip>div {
       height: 20px !important;
     }
 
@@ -1222,7 +1237,7 @@ table {
       }
     }
 
-    .remove-tooltip > div {
+    .remove-tooltip>div {
       height: 20px !important;
     }
 
@@ -1359,6 +1374,7 @@ $actionButtonWidth: 95px;
 
   table {
     tr {
+
       td,
       th {
         &:nth-child(3) {
@@ -1402,6 +1418,7 @@ $actionButtonWidth: 95px;
 
   table {
     tr {
+
       td,
       th {
         &:nth-child(3) {
@@ -1649,6 +1666,7 @@ $actionButtonWidth: 95px;
 
 .s-no-column {
   table {
+
     thead th:first-child,
     tbody td:first-child,
     tfoot td:first-child {
@@ -1704,8 +1722,10 @@ $actionButtonWidth: 95px;
 #insuranceCaseTypesData {
   table {
     tr {
+
       td,
       th {
+
         &:nth-child(3),
         &:nth-child(4),
         &:nth-child(5),
@@ -1794,7 +1814,7 @@ input:-webkit-autofill {
   .tableFiltersContainer {
     padding-right: 0;
 
-    > div {
+    >div {
       justify-content: flex-end;
     }
 
@@ -1910,7 +1930,7 @@ input:-webkit-autofill {
       }
     }
 
-    .remove-tooltip > div {
+    .remove-tooltip>div {
       height: 20px !important;
     }
 
@@ -1938,7 +1958,7 @@ input:-webkit-autofill {
   //     height: 30px !important;
   //   }
   // }
-  .remove-tooltip > div {
+  .remove-tooltip>div {
     height: 30px !important;
   }
 }
@@ -1954,3 +1974,4 @@ input:-webkit-autofill {
 @import "./components/upload.scss";
 @import "./components/billing-revenue.scss";
 @import "./components/toxicologyResults.scss";
+@import "./components/reagents.scss";
