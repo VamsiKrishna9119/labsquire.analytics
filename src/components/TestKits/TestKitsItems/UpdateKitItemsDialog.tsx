@@ -5,8 +5,9 @@ const UpdateKitItemsDialoge=({
     kitItemsDialogOpen,
     handleKitItemsOpen,
     handleKitItemsClose,
-    name,
     updateKitItemId,
+    name,
+    setName,
     uploading
 }:any)=>{
     return(
@@ -17,7 +18,7 @@ const UpdateKitItemsDialoge=({
         aria-describedby="alert-dialog-description"
         open={kitItemsDialogOpen}        
       >
-        
+
         <DialogTitle className="popupHeader">
          <div style={{display:"flex"}}>
           <h3 className="heading">UPDATE KIT ITEMS</h3>
@@ -44,7 +45,8 @@ const UpdateKitItemsDialoge=({
 
            <TextField
             placeholder="Enter Notes"
-            onChange={name}
+            value={name}
+            onChange={(e) => setName(e.target.value)}
             minRows={3}
             sx={{
               "&.MuiTextField-root": {

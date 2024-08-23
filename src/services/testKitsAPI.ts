@@ -147,10 +147,10 @@ export const deleteKitItemAPI = async (deleteItemID: string) => {
   }
 };
 
-export const upadateKitItemIdAPI = async(updateItemID:any,body:any)=>{
+export const upadateKitItemIdAPI = async( updateItemID:string,body:any)=>{
   try {
     const { data, success } = await $fetch.patch(
-      `lab-kit-items/${updateItemID}`, 
+      `/lab-kit-items/${updateItemID}`,
        body
     );
     if (!success) {

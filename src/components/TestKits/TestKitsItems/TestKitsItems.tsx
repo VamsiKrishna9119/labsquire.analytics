@@ -2,21 +2,21 @@
 import MultipleColumnsTableForTargets from '@/components/core/Table/MultitpleColumn/MultipleColumnTableForTargets';
 import { prepareURLEncodedParams } from '@/components/utils/prepareUrlEncodedParams';
 import { deleteKitItemAPI, getAllKitsItemsAPI, upadateKitItemIdAPI } from '@/services/testKitsAPI';
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import React, { useEffect, useState } from 'react'
-import { kitsitemscolumns } from './kitsitemscolumns';
 import { IconButton } from '@mui/material';
 import EditIcon from "@mui/icons-material/Edit";
 import DeleteIcon from "@mui/icons-material/Delete";
-import { toast, Toaster } from 'sonner';
 import { DeleteDialog } from '@/components/core/Dialogs/DeleteDialog';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import React, { useEffect, useState } from 'react'
+import { kitsitemscolumns } from './kitsitemscolumns';
+import { toast, Toaster } from 'sonner';
 import UpdateKitItemsDialoge from './UpdateKitItemsDialog';
 
 const TestKitItems = () => {
     const [loading, setLoading] = useState<boolean>(false);
     const [testKitsItemsData, setTestKitsItemsData] = useState([]);
     const [deleteItemID, setDeleteItemID] = useState("");
-    const [updateItemID,setUpdateItemID]= useState("")
+    const [updateItemID,setUpdateItemID]= useState<any>({})
     const params = useSearchParams();
     const pathname = usePathname();
     const router = useRouter()
@@ -27,7 +27,7 @@ const TestKitItems = () => {
     const [searchParams, setSearchParams] = useState(
         Object.fromEntries(new URLSearchParams(Array.from(params.entries())))
       );
-     
+ 
       const handleClickOpen = () => {
         setOpen(true);
       };
@@ -43,6 +43,12 @@ const TestKitItems = () => {
         setKitItemsDialogOpen(false)
       };
 
+      const handleClick = (info: any) => {
+        setUpdateItemID(info.row?.original);
+        setName(info.row?.original?.lab_kit_items_name);
+        handleKitItemsOpen();
+      };
+
     const getAllKitsItems = async ({
         search_string = params.get("search_string") as string,
       }: Partial<testKitTypeProps>) => {
@@ -52,8 +58,7 @@ const TestKitItems = () => {
           };
           if (search_string) {
             queryParams["search_string"] = search_string;
-          }
-    
+          }    
           let queryString = prepareURLEncodedParams("", queryParams);
           router.push(`${pathname}${queryString}`);
           const response = await getAllKitsItemsAPI()
@@ -68,15 +73,15 @@ const TestKitItems = () => {
           setLoading(false);
         }
       };
-     
-      const deleteKitItem = async () => {
-        setLoading(true);
-        try {
+
+    const deleteKitItem = async () => {
+         setLoading(true);
+          try {
           const response = await deleteKitItemAPI(deleteItemID);
           if (response?.status == 200 || response?.status == 201) {
             getAllKitsItems({});
-            toast.success(response?.message || "Item deleted Successfully");
             handleClose();
+            toast.success(response?.message || "Item deleted Successfully");
           } else {
             getAllKitsItems({});
             toast.error(response?.message || "Failed to delete Order");
@@ -88,16 +93,17 @@ const TestKitItems = () => {
         }
       };
 
-      const updateKitItemId= async()=>{
+    const updateKitItemId= async()=>{
         setUploading(true)
        try{
           const body = {
-           name:name
+           name:name,
             };
-       const response = await upadateKitItemIdAPI(updateItemID,body)
+     const response = await upadateKitItemIdAPI(updateItemID?.lab_kit_items_id,body)
          if (response?.status == 200 || response?.status == 201) {
          toast.success(response?.message || "Status changed Successfully")
           getAllKitsItems({})
+          handleKitItemsClose()
          }else {
           throw response
          }
@@ -108,8 +114,8 @@ const TestKitItems = () => {
           setUploading(false)
          }
       } 
-
-      const actionTestItemsColumns = [
+     
+    const actionTestItemsColumns = [
         {
           accessorFn: (row: any) => row?.actions,
           id: "actions",
@@ -124,16 +130,16 @@ const TestKitItems = () => {
               <span style={{ display: "flex" }}>
                 <IconButton
                   onClick={()=>{
-                     setUpdateItemID(info.row?.original)
-                     handleKitItemsOpen()
+                    handleClick(info)
                   }}
                 >
                   <EditIcon/>
                 </IconButton>
+
                 <IconButton
                   onClick={() => {
-                     setDeleteItemID(info.row?.original?.lab_kit_items_id);
-                     handleClickOpen();
+                    setDeleteItemID(info.row?.original?.lab_kit_items_id)
+                    handleClickOpen()
                   }}
                 >
                   <DeleteIcon/>
@@ -147,6 +153,7 @@ const TestKitItems = () => {
       useEffect(() => {
         getAllKitsItems({});
       }, []);
+      
   return (
     <div>
       <MultipleColumnsTableForTargets
@@ -164,7 +171,7 @@ const TestKitItems = () => {
         />
           <UpdateKitItemsDialoge
            uploading={uploading}
-           updateKitItemID={updateKitItemId}
+           updateKitItemId={updateKitItemId}
            kitItemsDialogOpen={kitItemsDialogOpen}
            setKitItemsDialogOpen={setKitItemsDialogOpen}
            handleKitItemsClose={handleKitItemsClose}
