@@ -86,50 +86,52 @@ const NavBar: FC<pageProps> = ({ children }) => {
             <Grid item xs={9}>
               <ul className="flex items-center justify-end space-x-5">
                 {pathname?.includes("toxicology-results") ||
-                  pathname?.includes("patient-results") ? (
+                pathname?.includes("patient-results") ? (
                   ""
                 ) : (
                   <>
                     {AnalyticsNavBarOptions?.length &&
-                      !pathname?.includes("billing")
+                    !pathname?.includes("billing")
                       ? AnalyticsNavBarOptions?.map((item, index) => {
-                        return hasAccessOrNot(`/${item?.link}`, userType) &&
-                          userType ? (
-                          <li
-                            onClick={() => router.push(`/${item?.link}`)}
-                            className={`text-white font-normal capitalize cursor-pointer hover:text-[#DD5050] leading-5 focus:text-white text-sm hover:no-underline focus:no-underline ${styles[
-                              pathname?.includes(`/${item?.link}`)
-                                ? "activePagename"
-                                : "active"
-                            ]
+                          return hasAccessOrNot(`/${item?.link}`, userType) &&
+                            userType ? (
+                            <li
+                              onClick={() => router.push(`/${item?.link}`)}
+                              className={`text-white font-normal capitalize cursor-pointer hover:text-[#DD5050] leading-5 focus:text-white text-sm hover:no-underline focus:no-underline ${
+                                styles[
+                                  pathname?.includes(`/${item?.link}`)
+                                    ? "activePagename"
+                                    : "active"
+                                ]
                               }`}
-                          >
-                            {item?.title}
-                          </li>
-                        ) : (
-                          ""
-                        );
-                      })
+                            >
+                              {item?.title}
+                            </li>
+                          ) : (
+                            ""
+                          );
+                        })
                       : BillingNavBarOptions?.map((item, index) => {
-                        return hasAccessOrNot(`/${item?.link}`, userType) &&
-                          userType ? (
-                          <li
-                            onClick={() => router.push(`/${item?.link}`)}
-                            className={`text-white font-normal capitalize cursor-pointer hover:text-[#DD5050] leading-5 focus:text-white text-md hover:no-underline focus:no-underline text-sm ${styles[
-                              pathname?.includes(`/${item?.link}`) ||
-                                (item.title == "Upload" &&
-                                  pathname?.includes("/upload-file"))
-                                ? "activePagename"
-                                : "active"
-                            ]
+                          return hasAccessOrNot(`/${item?.link}`, userType) &&
+                            userType ? (
+                            <li
+                              onClick={() => router.push(`/${item?.link}`)}
+                              className={`text-white font-normal capitalize cursor-pointer hover:text-[#DD5050] leading-5 focus:text-white text-md hover:no-underline focus:no-underline text-sm ${
+                                styles[
+                                  pathname?.includes(`/${item?.link}`) ||
+                                  (item.title == "Upload" &&
+                                    pathname?.includes("/upload-file"))
+                                    ? "activePagename"
+                                    : "active"
+                                ]
                               }`}
-                          >
-                            {item?.title}
-                          </li>
-                        ) : (
-                          ""
-                        );
-                      })}
+                            >
+                              {item?.title}
+                            </li>
+                          ) : (
+                            ""
+                          );
+                        })}
                   </>
                 )}
                 {adminAccess() ? (
@@ -271,7 +273,7 @@ const NavBar: FC<pageProps> = ({ children }) => {
               2.Toxicology Results
             </MenuItem>
 
-            {!pathname?.includes("billing") ? (
+            {/* {!pathname?.includes("billing") ? (
               <MenuItem
                 className={styles.dropDownMenu}
                 onClick={() => {
@@ -291,8 +293,8 @@ const NavBar: FC<pageProps> = ({ children }) => {
               >
                 3. Volume analytics
               </MenuItem>
-            )}
-            <MenuItem
+            )} */}
+            {/* <MenuItem
               className={styles.dropDownMenu}
               id="admin-settings-menu-items"
               onClick={() => {
@@ -301,7 +303,7 @@ const NavBar: FC<pageProps> = ({ children }) => {
               }}
             >
               4. Reagents Tests
-            </MenuItem>
+            </MenuItem> */}
           </Menu>
 
           <Menu
@@ -338,7 +340,7 @@ const NavBar: FC<pageProps> = ({ children }) => {
       <div
         className={
           pathname?.includes("patient-results") ||
-            pathname?.includes("toxicology-results")
+          pathname?.includes("toxicology-results")
             ? "patientResultstsDashboard"
             : styles.primaryMainDashboard
         }
