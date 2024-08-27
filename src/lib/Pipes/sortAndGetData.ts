@@ -94,7 +94,6 @@ export const sortByMonth = (
 ) => {
 
   const specialColumns = ["sales_rep_name"];
-  console.log("Sorting with:", sortValue, sortType);
 
   if (specialColumns.includes(sortValue)) {
     return data.slice().sort((a: any, b: any) => {
