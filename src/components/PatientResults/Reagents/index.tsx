@@ -97,7 +97,7 @@ const Reagents = () => {
   }, []);
 
   return (
-    <div id="reagentsResults" className={"patientResultstsDashboard"}>
+    <div id="reagentsResults" className={"reagentsTestsDashboard"}>
       <div className="reagentsContainer">
         <div className="navActionsBlock">
           <h2 className="tableHeading">{"Reagents Tests"}</h2>
