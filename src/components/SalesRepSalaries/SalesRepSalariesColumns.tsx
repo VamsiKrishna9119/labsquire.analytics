@@ -202,7 +202,7 @@ export const salesRepSalariescolumnDef = ({
                 />
               ) : (
                 <span style={{ cursor: "pointer" }}>
-                  ${info.row.original[`${month}_s`]}
+                  ${info.row.original[`${month}_s`].toLocaleString()}
                 </span>
               )}
             </>
