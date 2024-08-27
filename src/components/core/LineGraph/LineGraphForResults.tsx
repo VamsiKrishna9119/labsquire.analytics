@@ -2,11 +2,14 @@ import Highcharts from "highcharts";
 import HighchartsReact from "highcharts-react-official";
 
 const LineGraphForResults = ({ graphValuesData, patientsData }: any) => {
+  console.log(
+    graphValuesData?.length ? graphValuesData?.map((item: any) => item) : []
+  );
   const options = {
     chart: {
       height: 30,
       width: 65,
-      type: "area",
+      type: "line",
       animation: {
         duration: 1000,
         easing: "easeOutBounce",
@@ -41,17 +44,24 @@ const LineGraphForResults = ({ graphValuesData, patientsData }: any) => {
     legend: {
       enabled: false,
     },
-    credits: {
-      enabled: false,
-    },
     plotOptions: {
       series: {
         animation: true,
+        marker: {
+          enabled:
+            graphValuesData?.length && graphValuesData?.length == 1
+              ? true
+              : false,
+        },
+
         states: {
           hover: {
             enabled: false,
           },
         },
+      },
+      marker: {
+        enabled: false,
       },
     },
 
