@@ -440,9 +440,8 @@ export const getUniqueMonthsForArDashboard = (data: any) => {
     item.targets[0].month.replace(/\s/g, "")
   );
 
-  let ascendingOrder: any = getAcendingOrder(monthArray);
+  let descendingOrder: any = getAcendingOrder(monthArray);
   // Get unique sorted months
-  let uniqueMonths = Array.from(new Set(ascendingOrder));
-  console.log(uniqueMonths, "uniqueMonths");
+  let uniqueMonths = Array.from(new Set(descendingOrder));
   return uniqueMonths;
 };

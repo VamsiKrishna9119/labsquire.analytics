@@ -22,10 +22,7 @@ const InsurancesFilters = ({
   const [search, setSearch] = useState("");
   const router: any = useRouter();
   useEffect(() => {
-    // setSearch(params.get("search") ? (params.get("search") as string) : "");
-    setSearch("va");
-    console.log(params.get("search") as string, "search");
-
+    setSearch(params.get("search") ? (params.get("search") as string) : "");
     setStatus(params.get("status") ? (params.get("status") as string) : "all");
   }, [params]);
 

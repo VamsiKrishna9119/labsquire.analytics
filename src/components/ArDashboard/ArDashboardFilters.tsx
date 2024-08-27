@@ -16,12 +16,11 @@ export const ArDashboardFilters = ({
 }: any) => {
   const params = useSearchParams();
   const [search, setSearch] = useState("");
-  const [status, setStatus] = useState("all");
-  const router: any = useRouter();
+  const router = useRouter();
   useEffect(() => {
-    setSearch(params.get("search") ? (params.get("search") as string) : "");
-    console.log(params.get("search") as string, "default search");
-    setStatus(params.get("status") ? (params.get("status") as string) : "all");
+    if (params?.get("search")) {
+      setSearch(params.get("search") ? (params.get("search") as string) : "");
+    }
   }, [params]);
 
   const onChangeData = (fromDate: any, toDate: any) => {
@@ -40,7 +39,12 @@ export const ArDashboardFilters = ({
           <h4>AR Dashboard</h4>
         </Grid>
         <Grid item xs={3}>
-          <button className="editButton" onClick={() => {}}>
+          <button
+            className="editButton"
+            onClick={() => {
+              router.replace(`/ar-dashboard/edit-target`);
+            }}
+          >
             <svg
               xmlns="http://www.w3.org/2000/svg"
               height="24"
@@ -79,7 +83,9 @@ export const ArDashboardFilters = ({
                 className="formItemInput"
                 onChange={(e: ChangeEvent<HTMLInputElement>) => {
                   setSearch(e.target.value);
-                  onUpdateData({ search: e.target.value });
+                  onUpdateData({
+                    search: e.target.value,
+                  });
                 }}
               />
             </li>

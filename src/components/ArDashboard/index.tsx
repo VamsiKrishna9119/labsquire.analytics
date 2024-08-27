@@ -13,7 +13,6 @@ import { ArDashboardFilters } from "./ArDashboardFilters";
 import { addSerial } from "@/lib/Pipes/addSerial";
 import { sortAndGetData } from "@/lib/Pipes/sortAndGetData";
 import { Button } from "@mui/material";
-import { UpdateTargetAmount } from "./UpdateTargetAmountDialog";
 import { toast, Toaster } from "sonner";
 import MultipleColumnsTableForTargets from "../core/Table/MultitpleColumn/MultipleColumnTableForTargets";
 
@@ -22,9 +21,6 @@ export const ArDashBoard = () => {
   const params = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
-  const [searchParams, setSearchParams] = useState(
-    Object.fromEntries(new URLSearchParams(Array.from(params.entries())))
-  );
   const [dateFilterDefaultValue, setDateFilterDefaultValue] = useState<any>();
   const [completeArDashboardData, setCompleteArDashboardData] = useState([]);
   const [arDashboarData, setArDashboardData] = useState([]);
@@ -38,6 +34,9 @@ export const ArDashBoard = () => {
   const [id, setId] = useState<any>();
   const [focusedField, setFocusedField] = useState<any>();
   const [yearOptions, setYearOptions] = useState<any>([]);
+  const [searchParams, setSearchParams] = useState(
+    Object.fromEntries(new URLSearchParams(Array.from(params.entries())))
+  );
   const [monthsArray, setMonthsArray] = useState<any>([
     "jan",
     "feb",
@@ -85,9 +84,9 @@ export const ArDashBoard = () => {
     try {
       const { search, ...updatedQueyParams } = queryParams;
 
-      let queryString = prepareURLEncodedParams("", updatedQueyParams);
+      let queryString = prepareURLEncodedParams("", queryParams);
       router.push(`${pathname}${queryString}`);
-      const response = await getListAPI(updatedQueyParams);
+      const response = await getListAPI(queryParams);
       if (response.status == 200 || response.status == 201) {
         setCompleteArDashboardData(response?.data);
         let uniqueMonths = getUniqueMonthsForArDashboard(response?.data);
@@ -138,9 +137,9 @@ export const ArDashBoard = () => {
 
         const result = [
           { value: "Total", dolorSymbol: false },
-          { value: null, dolorSymbol: false },
-          { value: billedAmount, dolorSymbol: true },
-          { value: expectedAmount, dolorSymbol: true },
+          // { value: null, dolorSymbol: false },
+          // { value: billedAmount, dolorSymbol: true },
+          // { value: expectedAmount, dolorSymbol: true },
           { value: clearedAmount, dolorSymbol: true },
           { value: pendingAmount, dolorSymbol: true },
         ];
@@ -152,6 +151,8 @@ export const ArDashBoard = () => {
       setLoading(false);
     }
   };
+
+  console.log(searchParams?.search, "searchP");
 
   const onUpdateData = ({
     search = searchParams?.search,
@@ -231,16 +232,14 @@ export const ArDashBoard = () => {
 
     const result: any = [
       { value: "Total", dolorSymbol: false },
-      { value: null, dolorSymbol: false },
-      { value: billedAmount, dolorSymbol: true },
-      { value: expectedAmount, dolorSymbol: true },
+      // { value: null, dolorSymbol: false },
+      // { value: billedAmount, dolorSymbol: true },
+      // { value: expectedAmount, dolorSymbol: true },
       { value: clearedAmount, dolorSymbol: true },
       { value: pendingAmount, dolorSymbol: true },
     ];
     setTotalSumValues(result);
   };
-
-  console.log(monthData, "monthsData");
 
   const updateTargetAmount = async (row: any) => {
     setErrors([]);
@@ -351,7 +350,7 @@ export const ArDashBoard = () => {
     queryPreparations({
       fromDate: searchParams?.from_date,
       toDate: searchParams?.to_date,
-      searchValue: searchParams?.search,
+      search: searchParams?.search,
     });
     if (searchParams?.from_date) {
       setDateFilterDefaultValue(
