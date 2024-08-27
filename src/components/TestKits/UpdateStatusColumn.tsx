@@ -17,7 +17,7 @@ export const UpdateStatusColumn = ({ row, getAllTestKits }: any) => {
       const body = {
         status: statusObject?.value,
       };
-      const response = await upadateIdByStatusAPI(row?.labKit_orders, body);
+      const response = await upadateIdByStatusAPI(row?.labKitOrders, body);
       if (response?.status == 200 || response?.status == 201) {
         toast.success(response?.message || "Status changed Successfully");
         handleStatusClose();
@@ -83,7 +83,7 @@ export const UpdateStatusColumn = ({ row, getAllTestKits }: any) => {
               <div key={index} style={{ cursor: "not-allowed" }}>
                 <MenuItem
                   key={index}
-                  disabled={row.labKit_status == item.value}
+                  disabled={row.status == item.value}
                   onClick={() => {
                     setStatusObject(item);
                     handleStatusOpen();

@@ -6,6 +6,6 @@ export const checkAllowedValidText = (value: any) => {
   }
 };
 export const numberAllowedTextField = (event: any) => {
-  const value = event.target.value.replace(/\D/g, "");
+  const value = event.target.value.replace(/\D/g);
   event.target.value = value.slice(0,3);
 };

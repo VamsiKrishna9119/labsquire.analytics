@@ -41,7 +41,10 @@ const MultipleColumnsTableForTargets: FC<pageProps> = ({
     "id",
     "actions",
     "1_revenue_generated_amount",
-    "",
+    "facilityName",
+    "labName",
+    "salesRepName",
+    "kitItemName",
   ];
 
   const pathname = usePathname();

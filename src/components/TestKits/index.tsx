@@ -92,8 +92,8 @@ export const TestKits = () => {
   const getAllTestKits = async ({
     page = params.get("page") as string,
     limit = params.get("limit") as string,
-    sortBy = params.get("sort_by") as string,
-    sortType = params.get("sort_type") as string,
+    orderBy= params.get("order_by") as string,
+    orderType = params.get("order_type") as string,
     search_string = params.get("search_string") as string,
   }: Partial<testKitTypeProps>) => {
     setLoading(true);
@@ -102,11 +102,11 @@ export const TestKits = () => {
         page: page ? page : 1,
         limit: limit ? limit : 10,
       };
-      if (sortBy) {
-        queryParams["sort_by"] = sortBy;
+      if (orderBy) {
+        queryParams["order_by"] = orderBy;
       }
-      if (sortType) {
-        queryParams["sort_type"] = sortType;
+      if (orderType) {
+        queryParams["order_type"] = orderType;
       }
       if (search_string) {
         queryParams["search_string"] = search_string;
@@ -148,8 +148,8 @@ export const TestKits = () => {
 
   const updateStatusCoumn = [
     {
-      accessorFn: (row: any) => row.labKit_status,
-      id: "labKit_status",
+      accessorFn: (row: any) => row.status,
+      id: "status",
       enableSorting: false,
       header: () => <span>Kit Status</span>,
       footer: (props: any) => props.column.id,
@@ -205,15 +205,8 @@ export const TestKits = () => {
           <span style={{ display: "flex" }}>
             <IconButton
               onClick={() => {
-                router.push(`/test-kits/add-order`);
-              }}
-            >
-              <AddIcon />
-            </IconButton>
-            <IconButton
-              onClick={() => {
                 router.push(
-                  `/test-kits/update-order/${info.row?.original?.labKit_orders}`
+                  `/test-kits/update-order/${info.row?.original?.labKitOrders}`
                 );
               }}
             >
@@ -221,7 +214,7 @@ export const TestKits = () => {
             </IconButton>
             <IconButton
               onClick={() => {
-                setDeleteOrderID(info.row?.original?.labKit_orders);
+                setDeleteOrderID(info.row?.original?.labKitOrders);
                 handleClickOpen();
               }}
             >

@@ -84,9 +84,21 @@ export const getAllFacilityIDsAPI = async (queryParams: any) => {
   }
 };
 
-export const getUpdateSingleOrderAPI = async (order_id: any) => {
+export const getSingleKitOrderAPI = async (order_id:any) => {
   try {
     const { data, success } = await $fetch.get(`/lab-kit-orders/${order_id}`);
+    if (!success) {
+      return handleAPIErrorResponse;
+    }
+    return data;
+  } catch (err: any) {
+    console.log(err);
+  }
+};
+
+export const UpdateSingleOrderAPI = async (order_id: any,body:any) => {
+  try {
+    const { data, success } = await $fetch.patch(`/lab-kit-orders/${order_id}`,body);
     if (!success) {
       return handleAPIErrorResponse;
     }

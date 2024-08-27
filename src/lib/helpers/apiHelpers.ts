@@ -430,7 +430,7 @@ export const formatTeamWiseSalesRepsData = (data: any) => {
 };
 
 export const testKitsStatus = (row:any)=>{
-    const obj = testKitsStatusConstants.find((item:any) =>item.value==row?.labKit_status);
+    const obj = testKitsStatusConstants.find((item:any) =>item.value==row?.status);
     return obj ? obj?.title:""
 };
 export const capitalizeAndRemoveUnderscore = (text: any) => {

@@ -23,6 +23,13 @@ export const TestKitsFilter = ({
         type="search"
         value={orderID}
       />
+      <Button
+              onClick={() => {
+                router.push(`/test-kits/add-order`);
+              }}
+            >
+              Add Order
+            </Button>
       <Button  onClick={()=>{router.push(`/test-kit-items`)}}>
         Test Kit Items
       </Button>
