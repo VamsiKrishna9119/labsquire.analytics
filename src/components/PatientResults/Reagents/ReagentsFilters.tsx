@@ -2,6 +2,7 @@ import GlobalDateRangeFilter from "@/components/core/GlobalDateRangeFilter";
 import ReactDOMServer from "react-dom/server";
 import dayjs from "dayjs";
 import { useEffect, useState } from "react";
+import { startOfMonth } from "date-fns";
 import ReagentsTableForPriient from "./ReagentsTableForPrient";
 import { Button } from "@mui/material";
 import { getAllTestsAPI } from "@/services/patientResults/getAllPatientResultsAPIs";
@@ -160,6 +161,14 @@ const ReagentsFilters = ({
       });
     }
   };
+
+  useEffect(() => {
+    const currentYearStart = startOfMonth(new Date());
+    const today = new Date();
+    const formattedFromDate = dayjs(currentYearStart).format('YYYY-MM-DD');
+    const formattedToDate = dayjs(today).format('YYYY-MM-DD');
+    onChangeData(formattedFromDate, formattedToDate);
+  }, []);
 
   useEffect(() => {
     if (params?.get("from_date") || params?.get("to_date")) {
