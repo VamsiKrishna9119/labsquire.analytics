@@ -373,11 +373,15 @@ const FacilitiesView = () => {
                 tabValue={tabValue}
               />
             </Grid>
-            {/* <Grid item xs={12}>
+            {userType == "LAB_ADMIN" || userType == "SALES_DIRECTOR" ? (
+            <Grid item xs={12}>
               <FacilitiesSaleRepsSalariesDialog
                 facilityId={id}
               />
-            </Grid> */}
+            </Grid>
+            ) : (
+              ""
+            )}
           </Grid>
         </div>
       </div>
