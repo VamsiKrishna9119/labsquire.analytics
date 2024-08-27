@@ -1,0 +1,350 @@
+import formatMoney from "@/lib/Pipes/moneyFormat";
+import {
+  SortingState,
+  flexRender,
+  getCoreRowModel,
+  getFilteredRowModel,
+  getSortedRowModel,
+  useReactTable,
+} from "@tanstack/react-table";
+import Image from "next/image";
+import { FC, useState } from "react";
+import styles from "./multi-column.module.css";
+import { caseTypesData } from "@/lib/constants";
+import { usePathname } from "next/navigation";
+import { TablePaginationComponent } from "./Table/MultitpleColumn/TablePagination";
+
+interface pageProps {
+  columns: any[];
+  data: any[];
+  totalSumValues?: any;
+  loading: boolean;
+  searchParams?: any;
+  getData?: any;
+  anotherSumValues?: any;
+  paginationDetails?: any;
+  // page?: string | number;
+  // limit?: string | number;
+}
+const SalesRepSalariesColumnTable: FC<pageProps> = ({
+  columns,
+  data,
+  totalSumValues,
+  loading,
+  searchParams,
+  getData,
+  anotherSumValues,
+  paginationDetails,
+}) => {
+  const [sorting, setSorting] = useState<SortingState>([]);
+  let removeSortingForColumnIds = [
+    "id",
+    "actions",
+    "1_revenue_generated_amount",
+    "",
+  ];
+
+  const pathname = usePathname();
+
+  const table = useReactTable({
+    columns,
+    data,
+    state: {
+      sorting,
+    },
+    onSortingChange: setSorting,
+    getCoreRowModel: getCoreRowModel(),
+    getFilteredRowModel: getFilteredRowModel(),
+    getSortedRowModel: getSortedRowModel(),
+    debugTable: true,
+  });
+
+  function findObjectById(array: any[], id: string) {
+    for (let i = 0; i < array.length; i++) {
+      const element = array[i];
+      if (typeof element === "object" && element.id === id) {
+        return element;
+      }
+      if (Array.isArray(element)) {
+        const foundObject: any = findObjectById(element, id);
+        if (foundObject) {
+          return foundObject;
+        }
+      }
+    }
+    return null;
+  }
+
+  const SortItems = ({
+    searchParams,
+    header,
+  }: {
+    searchParams: any;
+    header: any;
+  }) => {
+    return (
+      <div>
+        {searchParams?.order_by == header?.id ? (
+          searchParams?.order_type == "asc" ? (
+            <Image
+              src="/core/sort/sort-asc.svg"
+              height={8}
+              width={8}
+              style={{
+                display: removeSortingForColumnIds?.includes(header.id)
+                  ? "none"
+                  : "",
+              }}
+              alt="image"
+            />
+          ) : (
+            <Image
+              src="/core/sort/sort-desc.svg"
+              height={8}
+              width={8}
+              style={{
+                display: removeSortingForColumnIds?.includes(header.id)
+                  ? "none"
+                  : "",
+              }}
+              alt="image"
+            />
+          )
+        ) : removeSortingForColumnIds?.includes(header.id) ||
+          header.id.includes("1_") ? (
+          ""
+        ) : (
+          <Image
+            src="/core/sort/un-sort.svg"
+            height={8}
+            width={8}
+            alt="image"
+          />
+        )}
+      </div>
+    );
+  };
+
+  const getWidth = (id: string) => {
+    const widthObj = findObjectById(columns, id);
+
+    if (widthObj) {
+      const width = widthObj?.width;
+      return width;
+    } else return "100px";
+  };
+
+  const sortAndGetData = (header: any) => {
+    if (
+      (header.id == "select_rows" || header.id == "actions",
+      header.id.includes("1_"))
+    ) {
+      return;
+    }
+    let order_by = header.id;
+    let order_type = "asc";
+    if ((searchParams?.order_by as string) == header.id) {
+      if (searchParams?.order_type == "asc") {
+        order_type = "desc";
+      } else {
+        order_by = "";
+        order_type = "";
+      }
+    }
+    getData({
+        year: searchParams?.year ? searchParams?.year : "",
+        search: searchParams?.search ? searchParams?.search : "",
+        order_by: order_by,
+        order_type: order_type,
+    });
+  };
+
+  const capturePageNum = (value: string) => {
+    getData({
+      ...searchParams,
+      limit: searchParams.limit as string,
+      pageSize: searchParams.pageSize as string,
+      page: value,
+    });
+  };
+
+  const captureRowPerItems = (value?: number) => {
+    getData({
+      ...searchParams,
+      limit: value,
+      pageSize: value,
+      page: 1,
+    });
+  };
+
+  return (
+    <div
+      className="tableContainer"
+      style={{ width: "100%", overflowX: "auto" }}
+    >
+      <table style={{ width: "100%" }}>
+        <thead
+          className="thead"
+          style={{
+            height: "32px",
+            position: "sticky",
+            top: "0px",
+            zIndex: "2",
+            color: "white",
+          }}
+        >
+          {table
+            .getHeaderGroups()
+            .map((headerGroup: any, mainIndex: number) => (
+              <tr className="table-row" key={headerGroup.id}>
+                {headerGroup.headers.map((header: any, index: number) => {
+                  const highlight = header.column.id;
+                  const additionalClass =
+                    highlight === "total_h" ? "highlight-cell" : "";
+                  return (
+                    <th
+                      className={`cell ${additionalClass}`}
+                      key={index}
+                      align="center"
+                      colSpan={header.colSpan}
+                      style={{
+                        minWidth: getWidth(header.id),
+                        width: getWidth(header.id),
+                        color: "#000",
+                        background: "#F0EDFF",
+                      }}
+                    >
+                      {header.isPlaceholder ? null : (
+                        <div
+                          onClick={() => sortAndGetData(header)}
+                          style={{
+                            display: "flex",
+                            gap: "10px",
+                            cursor: "pointer",
+                            minWidth: getWidth(header.id),
+                            width: getWidth(header.id),
+                          }}
+                        >
+                          {flexRender(
+                            header.column.columnDef.header,
+                            header.getContext()
+                          )}
+                          <SortItems
+                            searchParams={searchParams}
+                            header={header}
+                          />
+                        </div>
+                      )}
+                    </th>
+                  );
+                })}
+              </tr>
+            ))}
+        </thead>
+        <tbody className="tbody">
+          {data?.length ? (
+            table.getRowModel().rows.map((row: any, mainIndex: number) => {
+              return (
+                <tr className="table-row" key={mainIndex}>
+                  {row.getVisibleCells().map((cell: any, index: number) => {
+                    const highlight = cell.column.id;
+                    const additionalClass =
+                      highlight === "total_h" ? "highlight-cell" : "";
+                    return (
+                      <td
+                        className={`cell ${additionalClass}`}
+                        key={index}
+                        style={{
+                          width: "100%",
+                        }}
+                      >
+                        {flexRender(
+                          cell.column.columnDef.cell,
+                          cell.getContext()
+                        )}
+                      </td>
+                    );
+                  })}
+                </tr>
+              );
+            })
+          ) : !loading ? (
+            <tr>
+              <td colSpan={10}>
+                <div
+                  style={{
+                    display: "flex",
+                    justifyContent: "center",
+                    alignItems: "center",
+                    height: "40vh",
+                  }}
+                >
+                  <Image
+                    src="/NoDataImageAnalytics.svg"
+                    alt=""
+                    height={150}
+                    width={250}
+                  />
+                </div>
+              </td>
+            </tr>
+          ) : (
+            <tr>
+              <td colSpan={10}>
+                <div
+                  style={{
+                    display: "flex",
+                    justifyContent: "center",
+                    alignItems: "center",
+                    height: "40vh",
+                  }}
+                ></div>
+              </td>
+            </tr>
+          )}
+        </tbody>
+        {!pathname?.includes("/test-kits") || !pathname?.includes("/test-kits") ? (
+          <tfoot
+            className="tfootRow"
+            style={{
+              fontSize: "clamp(12px, 0.62vw, 14px)",
+              border: "1px solid #a5a5a5",
+              textTransform: "uppercase",
+              fontWeight: "600",
+              color: "#1B2459",
+            }}
+          >
+            <tr className="radiusLastChild">
+              <td className="cell">Total</td>
+              <td className="cell"></td>
+
+              {caseTypesData.length && !pathname?.includes("/test-kit-items") || caseTypesData.length && !pathname?.includes(`/test-kit-items`)
+                ? caseTypesData?.map((item: any, index: number) => {
+                    return (
+                      <td key={index} className="cell">
+                        {totalSumValues[item?.value]?.toLocaleString()}
+                      </td>
+                    );
+                  })
+                : ""}
+              <td className="cell">
+                {anotherSumValues?.[0]?.toLocaleString()}
+              </td>
+              <td className="cell">
+                {anotherSumValues?.[1]?.toLocaleString()}
+              </td>
+              <td className="cell"></td>
+            </tr>
+          </tfoot>
+        ) : (
+          <TablePaginationComponent
+            captureRowPerItems={captureRowPerItems}
+            capturePageNum={capturePageNum}
+            paginationDetails={paginationDetails}
+          />
+        )}
+      </table>
+    </div>
+  );
+};
+export default SalesRepSalariesColumnTable;
