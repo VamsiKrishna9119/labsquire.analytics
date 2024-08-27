@@ -44,25 +44,20 @@ export const EditTargetTableColumns = ({
     return { total_h, total_s };
   };
 
-  console.log(monthData, "new month");
-
   const handleChange = (e: any) => {
     const { name, value } = e.target;
-    setMonthData((prev: any, index: number) => {
-      const updatedData = {
-        ...prev,
-        [name]: +value,
-      };
-
-      const totals = calculateTotals(updatedData);
-
-      return {
-        ...updatedData,
-        ...totals,
-      };
+    let monthDetails = [...monthData];
+    const updatedDetails = monthDetails.map((detail: any, i: any) => {
+      if (detail?.month == name) {
+        return {
+          ...detail,
+          ["target_amount"]: +value,
+        };
+      }
+      return detail;
     });
+    setMonthData(updatedDetails);
   };
-
   const handleFocus = (name: string) => {
     setFocusedField(name);
   };
@@ -102,62 +97,6 @@ export const EditTargetTableColumns = ({
         <span style={{ whiteSpace: "nowrap" }}>{month.toUpperCase()}</span>
       ),
       columns: [
-        // {
-        //   accessorFn: (row: any) => row?.cleared_amount,
-        //   id: `cleared_amount`,
-        //   header: () => (
-        //     <span style={{ whiteSpace: "nowrap" }}>Cleared Amount($)</span>
-        //   ),
-        //   footer: (props: any) => props.column.id,
-        //   width: "80px",
-        //   maxWidth: "80px",
-        //   minWidth: "80px",
-        //   cell: (info: any) => (
-        //     <>
-        //       {open && id === info.row.original.id ? (
-        //         <TextField
-        //           variant="outlined"
-        //           size="small"
-        //           sx={{
-        //             "& .MuiInputBase-root": {
-        //               height: "26px",
-        //               fontSize: "12px",
-        //               padding: "0.5px 15px",
-        //               backgroundColor: "#ffffff",
-        //               borderRadius: "4px",
-        //               overflow: "hidden",
-        //               border: "none",
-        //             },
-        //           }}
-        //           onFocus={() => handleFocus(`${month}_h`)}
-        //           autoFocus={isFirstEditableField(`${month}_h`)}
-        //           disabled={`${month}_h` == "total_h"}
-        //           name={`${month}_h`}
-        //           value={monthData[`${month}_h`] || 0}
-        //           onChange={handleChange}
-        //           InputProps={{
-        //             endAdornment: (
-        //               <InputAdornment
-        //                 sx={{
-        //                   "& .MuiTypography-root ": {
-        //                     fontSize: "14px!important",
-        //                   },
-        //                 }}
-        //                 position="end"
-        //               >
-        //                 hr
-        //               </InputAdornment>
-        //             ),
-        //           }}
-        //         />
-        //       ) : (
-        //         <span style={{ cursor: "pointer" }}>
-        //           {info.row.original?.cleared_amount}
-        //         </span>
-        //       )}
-        //     </>
-        //   ),
-        // },
         {
           accessorFn: (row: any) => row?.targets?.target_amount,
           id: `target_amount`,
@@ -189,7 +128,10 @@ export const EditTargetTableColumns = ({
                   autoFocus={isFirstEditableField(`${month}`)}
                   // disabled={`${month}_s` == "total_s"}
                   name={`${month}`}
-                  value={monthData[`${month}`] || 0}
+                  value={
+                    monthData?.find((item: any) => item["month"] == month)
+                      ?.target_amount || 0
+                  }
                   onChange={handleChange}
                   InputProps={{
                     startAdornment: (
@@ -209,7 +151,12 @@ export const EditTargetTableColumns = ({
                 />
               ) : (
                 <span style={{ cursor: "pointer" }}>
-                  ${info.row.original?.targets[0]?.target_amount}
+                  $
+                  {
+                    info.row?.original?.targets?.find(
+                      (item: any) => item["month"] == month
+                    )?.target_amount
+                  }
                 </span>
               )}
             </>
@@ -267,7 +214,6 @@ export const EditTargetTableColumns = ({
                 handleClickOpen();
                 setMonthData(info.row.original?.targets);
                 setId(info.row.original.insurance_id);
-                setEditedMonthItem(info?.row?.original?.targets);
               }}
             >
               <svg

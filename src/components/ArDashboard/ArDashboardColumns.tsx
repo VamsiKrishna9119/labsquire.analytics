@@ -17,33 +17,6 @@ export const ArDashboardColumns = ({
   yearOptions,
   updateTargetAmount,
 }: any) => {
-  // console.log(monthData, "editMonthData");
-
-  const calculateTotals = (data: any) => {
-    let total_h = 0;
-    let total_s = 0;
-
-    [
-      "jan",
-      "feb",
-      "mar",
-      "apr",
-      "may",
-      "jun",
-      "jul",
-      "aug",
-      "sep",
-      "oct",
-      "nov",
-      "dec",
-    ].forEach((month) => {
-      total_h += data[`${month}_h`] || 0;
-      total_s += data[`${month}_s`] || 0;
-    });
-
-    return { total_h, total_s };
-  };
-
   const handleChange = (e: any) => {
     const { name, value } = e.target;
     // console.log(name, value, "nameValue");
@@ -53,12 +26,8 @@ export const ArDashboardColumns = ({
         ...prev,
         [name]: +value,
       };
-
-      const totals = calculateTotals(updatedData);
-
       return {
         ...updatedData,
-        ...totals,
       };
     });
   };
@@ -114,47 +83,9 @@ export const ArDashboardColumns = ({
           minWidth: "80px",
           cell: (info: any) => (
             <>
-              {/* {open && id === info.row.original.id ? (
-                <TextField
-                  variant="outlined"
-                  size="small"
-                  sx={{
-                    "& .MuiInputBase-root": {
-                      height: "26px",
-                      fontSize: "12px",
-                      padding: "0.5px 15px",
-                      backgroundColor: "#ffffff",
-                      borderRadius: "4px",
-                      overflow: "hidden",
-                      border: "none",
-                    },
-                  }}
-                  onFocus={() => handleFocus(`${month}_h`)}
-                  autoFocus={isFirstEditableField(`${month}_h`)}
-                  disabled={`${month}_h` == "total_h"}
-                  name={`${month}_h`}
-                  value={monthData[`${month}_h`] || 0}
-                  onChange={handleChange}
-                  InputProps={{
-                    endAdornment: (
-                      <InputAdornment
-                        sx={{
-                          "& .MuiTypography-root ": {
-                            fontSize: "14px!important",
-                          },
-                        }}
-                        position="end"
-                      >
-                        hr
-                      </InputAdornment>
-                    ),
-                  }}
-                />
-              ) : ( */}
               <span style={{ cursor: "pointer" }}>
                 {info.row.original?.cleared_amount}
               </span>
-              {/* )} */}
             </>
           ),
         },
@@ -209,7 +140,12 @@ export const ArDashboardColumns = ({
                 />
               ) : (
                 <span style={{ cursor: "pointer" }}>
-                  ${info.row.original?.targets[0]?.target_amount}
+                  $
+                  {
+                    info.row?.original?.targets?.find(
+                      (item: any) => item["month"] == month
+                    )?.target_amount
+                  }
                 </span>
               )}
             </>
@@ -217,75 +153,5 @@ export const ArDashboardColumns = ({
         },
       ],
     })),
-    // {
-    //   accessorFn: (row: any) => row,
-    //   id: "actions",
-    //   header: () => <span style={{ whiteSpace: "nowrap" }}>ACTIONS</span>,
-    //   footer: (props: any) => props.column.id,
-    //   width: "90px",
-    //   maxWidth: "90px",
-    //   minWidth: "90px",
-    //   cell: (info: any) => (
-    //     <div
-    //       style={{
-    //         display: "flex",
-    //         flexDirection: "row",
-    //         alignItems: "center",
-    //         cursor: "pointer",
-    //         gap: "0.5rem",
-    //       }}
-    //     >
-    //       {open && id === info.row.original.insurance_id ? (
-    //         <>
-    //           <Tooltip title={"Save"}>
-    //             <IconButton
-    //               sx={{ padding: "2px" }}
-    //               onClick={() => {
-    //                 updateTargetAmount(info.row.original.targets);
-    //               }}
-    //             >
-    //               <SaveIcon color="success" />
-    //             </IconButton>
-    //           </Tooltip>
-    //           <Tooltip title={"Cancel"}>
-    //             <IconButton
-    //               onClick={() => {
-    //                 handleClose();
-    //                 setMonthData(null);
-    //                 setId(null);
-    //               }}
-    //               sx={{ padding: "2px" }}
-    //             >
-    //               <CloseIcon color="error" />
-    //             </IconButton>
-    //           </Tooltip>
-    //         </>
-    //       ) : (
-    //         <button
-    //           className="editButton"
-    //           onClick={() => {
-    //             handleClickOpen();
-    //             setMonthData(info.row.original);
-    //             setId(info.row.original.insurance_id);
-    //           }}
-    //         >
-    //           <svg
-    //             xmlns="http://www.w3.org/2000/svg"
-    //             height="24"
-    //             viewBox="0 0 24 24"
-    //             width="24"
-    //           >
-    //             <path d="M0 0h24v24H0z" fill="none" />
-    //             <path
-    //               d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"
-    //               fill="#fff"
-    //             />
-    //           </svg>
-    //           Edit
-    //         </button>
-    //       )}
-    //     </div>
-    //   ),
-    // },
   ];
 };

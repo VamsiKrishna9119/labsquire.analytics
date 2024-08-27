@@ -26,7 +26,7 @@ export const EditTargets = () => {
   const [totalSumValues, setTotalSumValues] = useState<any>([]);
   const [open, setOpen] = useState(false);
   const [errors, setErrors] = useState<any>([]);
-  const [monthData, setMonthData] = useState<any>({});
+  const [monthData, setMonthData] = useState<any>([]);
   const [editedMonthItem, setEditedMonthItem] = useState<any>([]);
   const [id, setId] = useState<any>();
   const [focusedField, setFocusedField] = useState<any>();
@@ -242,16 +242,7 @@ export const EditTargets = () => {
     setErrors([]);
     try {
       let payload = {
-        targets: row?.length
-          ? row.map((item: any) => {
-              return {
-                id: item?.id,
-                target_amount: monthData["06-2024"]
-                  ? monthData["06-2024"]
-                  : null,
-              };
-            })
-          : [],
+        targets: monthData || [],
       };
       const response = await updateTargetAmountAPI(payload);
       if (response?.status == 200 || response?.status == 201) {
