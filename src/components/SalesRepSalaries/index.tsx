@@ -90,7 +90,7 @@ const SalesRepsSalaries = () => {
       router.push(`${pathname}${queryString}`);
       const response = await getSalesRepSalariesAPI(queryParams);
       if (response.status == 200 || response.status == 201) {
-        let modifieData = addSerial(response?.data, 1, response?.data.length);
+        let modifieData=[...response?.data]
         setCompleteData(response?.data);
         if (queryParams.search) {
           modifieData = modifieData.filter((item: any) =>
@@ -107,8 +107,9 @@ const SalesRepsSalaries = () => {
             queryParams.order_by
           );
         }
+        let afterAddingSerial = addSerial(modifieData, 1, modifieData.length);
 
-        setAllSalariesData(modifieData);
+        setAllSalariesData(afterAddingSerial);
       } else {
         throw response;
       }
