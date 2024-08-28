@@ -69,7 +69,13 @@ const ExportAllGraphs = ({
             dashStyle: "line",
             width: 2,
             label: {
-              text: `Lower Limit (${graphData?.lower_limit} ${graphData?.units})`,
+              align:
+                +graphData?.lower_limit == +graphData?.cutoff
+                  ? "right"
+                  : "left",
+              text: `Lower Limit (${graphData?.lower_limit} ${
+                graphData?.units ? graphData?.units : ""
+              })`,
             },
           },
           {
@@ -78,7 +84,9 @@ const ExportAllGraphs = ({
             dashStyle: "shortdash",
             width: 2,
             label: {
-              text: `Cut Off (${graphData?.cutoff} ${graphData?.units})`,
+              text: `Cut Off (${graphData?.cutoff} ${
+                graphData?.units ? graphData?.units : ""
+              })`,
             },
           },
           {
@@ -87,7 +95,9 @@ const ExportAllGraphs = ({
             dashStyle: "line",
             width: 2,
             label: {
-              text: `Upper Limit (${graphData?.upper_limit} ${graphData?.units})`,
+              text: `Upper Limit (${graphData?.upper_limit} ${
+                graphData?.units ? graphData?.units : ""
+              })`,
             },
           },
         ],
@@ -118,12 +128,11 @@ const ExportAllGraphs = ({
               let dates: any = { ...Object.keys(graphData.results) };
               return (
                 this.point.category +
-                "<b>" +
-                " :" +
-                graphData.results[dates[this.point.index]]?.result +
-                " " +
-                graphData?.units +
-                "</b>"
+                  "<b>" +
+                  " :" +
+                  graphData.results[dates[this.point.index]]?.result +
+                  " " +
+                  graphData?.units || "" + "</b>"
               );
             },
           },
