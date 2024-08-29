@@ -436,9 +436,7 @@ export const capitalizeAndRemoveUnderscore = (text: any) => {
 };
 
 export const getUniqueMonthsForArDashboard = (data: any) => {
-  let monthArray = data?.map((item: any) =>
-    item.targets[0].month.replace(/\s/g, "")
-  );
+  let monthArray = data?.map((item: any) => item["month_wise"][0]["month"]);
 
   let descendingOrder: any = getAcendingOrder(monthArray);
   // Get unique sorted months

@@ -1,7 +1,7 @@
 import { $fetch } from "@/lib/fetch";
 import { handleAPIErrorResponse } from "@/lib/httpErrorHandler";
 
-export const getListAPI = async (params: any) => {
+export const getInsuranceListAPI = async (params: any) => {
   try {
     const { success, data } = await $fetch.get("/insurance-ar", params);
     if (!success) {

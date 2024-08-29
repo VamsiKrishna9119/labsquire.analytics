@@ -19,7 +19,6 @@ export const ArDashboardColumns = ({
 }: any) => {
   const handleChange = (e: any) => {
     const { name, value } = e.target;
-    // console.log(name, value, "nameValue");
 
     setMonthData((prev: any, index: number) => {
       const updatedData = {
@@ -50,18 +49,17 @@ export const ArDashboardColumns = ({
       maxWidth: "100px",
     },
     {
-      accessorFn: (row: any) => row.insurance_payor_name,
-      id: "insurance_payor_name",
+      accessorFn: (row: any) => row.insurance_payer_name,
+      id: "insurance_payer_name",
       header: () => (
         <span style={{ whiteSpace: "nowrap" }}>Insurance Payor Name</span>
       ),
       footer: (props: any) => props.column.id,
       width: "200px",
       maxWidth: "200px",
-
       cell: (info: any) => (
         <span style={{ cursor: "pointer" }}>
-          {info.row.original.insurance_payor_name}
+          {info.row?.original?.insurance_payer_name}
         </span>
       ),
     },

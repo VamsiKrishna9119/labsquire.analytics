@@ -1,10 +1,10 @@
-import { EditTargets } from "@/components/ArDashboard/EditTargets";
+import ArCaseTypeWiseTargets from "@/components/ArDashboard/EditArTarget";
 import { Suspense } from "react";
 
 const EditTargetPage = () => {
   return (
     <Suspense>
-      <EditTargets />
+      <ArCaseTypeWiseTargets />
     </Suspense>
   );
 };

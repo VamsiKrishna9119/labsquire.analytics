@@ -6,7 +6,10 @@ import {
 import { addSerial } from "@/lib/Pipes/addSerial";
 import { sortAndGetData } from "@/lib/Pipes/sortAndGetData";
 import { prepareURLEncodedParams } from "@/lib/prepareUrlEncodedParams";
-import { getListAPI, updateTargetAmountAPI } from "@/services/arDashboardAPIs";
+import {
+  getInsuranceListAPI,
+  updateTargetAmountAPI,
+} from "@/services/arDashboardAPIs";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { toast, Toaster } from "sonner";
@@ -83,7 +86,7 @@ export const EditTargets = () => {
 
       let queryString = prepareURLEncodedParams("", queryParams);
       router.push(`${pathname}${queryString}`);
-      const response = await getListAPI(queryParams);
+      const response = await getInsuranceListAPI(queryParams);
       if (response.status == 200 || response.status == 201) {
         setCompleteArDashboardData(response?.data);
         let uniqueMonths = getUniqueMonthsForArDashboard(response?.data);

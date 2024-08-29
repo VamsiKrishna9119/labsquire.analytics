@@ -1,64 +1,46 @@
-"use client";
-import { prepareURLEncodedParams } from "@/lib/prepareUrlEncodedParams";
-import { getListAPI, updateTargetAmountAPI } from "@/services/arDashboardAPIs";
+import { getInsuranceListAPI } from "@/services/arDashboardAPIs";
+import dayjs from "dayjs";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import MultipleColumnsTableForSalesRep from "../core/Table/MultitpleColumn/MultipleColumnsTableForSalesRep";
-import { ArDashboardColumns } from "./ArDashboardColumns";
+import MultipleColumnsTableForTargets from "../core/Table/MultitpleColumn/MultipleColumnTableForTargets";
+import { addSerial } from "@/lib/Pipes/addSerial";
+import { Tooltip } from "@mui/material";
+import { prepareURLEncodedParams } from "@/lib/prepareUrlEncodedParams";
 import {
-  changeDateToUTC,
+  formatDateToMonthName,
   getUniqueMonthsForArDashboard,
 } from "@/lib/helpers/apiHelpers";
-import { ArDashboardFilters } from "./ArDashboardFilters";
-import { addSerial } from "@/lib/Pipes/addSerial";
-import { sortAndGetData } from "@/lib/Pipes/sortAndGetData";
-import { Button } from "@mui/material";
-import { toast, Toaster } from "sonner";
-import MultipleColumnsTableForTargets from "../core/Table/MultitpleColumn/MultipleColumnTableForTargets";
+import { caseTypesData } from "@/lib/constants";
 
-export const ArDashBoard = () => {
-  const [loading, setLoading] = useState(false);
+export const ArCaseTypeWiseTargets = () => {
+  const [loading, setLoading] = useState(true);
+  const [searchParams, setSearchParams] = useState<any>({});
   const params = useSearchParams();
-  const router = useRouter();
-  const pathname = usePathname();
-  const [dateFilterDefaultValue, setDateFilterDefaultValue] = useState<any>();
-  const [completeArDashboardData, setCompleteArDashboardData] = useState([]);
-  const [arDashboarData, setArDashboardData] = useState([]);
+  const [data, setData] = useState<any>([]);
+  const [defaultYearValue, setDefaultYearValue] = useState<any>();
   const [totalSumValues, setTotalSumValues] = useState<any>([]);
-  const [open, setOpen] = useState(false);
-  const [errors, setErrors] = useState<any>([]);
-  const [targetAmount, setTargetAmount] = useState<any | null>(null);
-  const [insuranceItem, setInsuranceItem] = useState<any>();
   const [coloumSums, setColoumnsSums] = useState({});
-  const [monthData, setMonthData] = useState<any>({});
-  const [id, setId] = useState<any>();
-  const [focusedField, setFocusedField] = useState<any>();
-  const [yearOptions, setYearOptions] = useState<any>([]);
-  const [searchParams, setSearchParams] = useState(
-    Object.fromEntries(new URLSearchParams(Array.from(params.entries())))
-  );
-  const [monthsArray, setMonthsArray] = useState<any>([
-    "jan",
-    "feb",
-    "mar",
-    "apr",
-  ]);
+  const [headerMonths, setHeaderMonths] = useState<any[]>([]);
+  // const [caseTypesData, setCaseTypeData] = useState<any>([]);
+  const pathname = usePathname();
+  const router = useRouter();
 
   const queryPreparations = async ({
-    fromDate,
-    toDate,
+    month,
     searchValue = searchParams?.search,
     orderBy = searchParams?.order_by,
     orderType = searchParams?.order_type,
   }: any) => {
-    let queryParams: any = {};
-
-    if (fromDate) {
-      queryParams["from_date"] = fromDate;
-    }
-    if (toDate) {
-      queryParams["to_date"] = toDate;
-    }
+    // const currentMonthYear = dayjs().format("MM-YYYY");
+    let queryParams: any = {
+      // month: currentMonthYear,
+      // general_sales_reps_exclude_count: false,
+      from_date: "2024-06",
+      to_date: "2024-08",
+    };
+    // if (month) {
+    //   queryParams["month"] = month;
+    // }
     if (searchValue) {
       queryParams["search"] = searchValue;
     }
@@ -68,277 +50,142 @@ export const ArDashBoard = () => {
     if (orderType) {
       queryParams["order_type"] = orderType;
     }
+
     try {
-      await getArDahboardList(queryParams);
+      await getInsuranceList(queryParams);
     } catch (err: any) {
       console.error(err);
     } finally {
       setLoading(false);
     }
   };
-
-  console.log(yearOptions, "year options");
-
-  const getArDahboardList = async (queryParams: any) => {
-    setLoading(true);
+  const getInsuranceList = async (queryParams: any) => {
+    let queryString = prepareURLEncodedParams("", queryParams);
+    router.push(`${pathname}${queryString}`);
     try {
-      const { search, ...updatedQueyParams } = queryParams;
-
-      let queryString = prepareURLEncodedParams("", queryParams);
-      router.push(`${pathname}${queryString}`);
-      const response = await getListAPI(queryParams);
+      const response = await getInsuranceListAPI(queryParams);
       if (response.status == 200 || response.status == 201) {
-        setCompleteArDashboardData(response?.data);
+        let groupData = addSerial(response.data, 1, response?.data?.length);
+
         let uniqueMonths = getUniqueMonthsForArDashboard(response?.data);
-        console.log(uniqueMonths, "year options unique");
-
-        let monthyears = uniqueMonths.map((item: any) => {
-          return { month: item };
-        });
-        setYearOptions(uniqueMonths);
-        let data = response?.data;
-        if (queryParams.search) {
-          data = data.filter(
-            (item: any) =>
-              item.insurance_payor_name
-                ?.toLowerCase()
-                ?.includes(search?.toLowerCase()?.trim()) ||
-              item.facility_name
-                ?.toLowerCase()
-                ?.includes(search?.toLowerCase()?.trim())
-          );
-        }
-        data = sortAndGetData(
-          data,
-          queryParams.order_by,
-          queryParams.order_type
-        );
-        const modifieData = addSerial(data, 1, data?.length);
-        setArDashboardData(modifieData);
-
-        const billedAmount = data.reduce(
-          (sum: any, item: any) => sum + +item.billed_amount,
-          0
-        );
-
-        const expectedAmount = data.reduce(
-          (sum: any, item: any) => sum + +item.expected_amount,
-          0
-        );
-        const clearedAmount = data.reduce(
-          (sum: any, item: any) => sum + +item.cleared_amount,
-          0
-        );
-
-        const pendingAmount = data.reduce(
-          (sum: any, item: any) => sum + +item.pending_amount,
-          0
-        );
-
-        const result = [
-          { value: "Total", dolorSymbol: false },
-          // { value: null, dolorSymbol: false },
-          // { value: billedAmount, dolorSymbol: true },
-          // { value: expectedAmount, dolorSymbol: true },
-          { value: clearedAmount, dolorSymbol: true },
-          { value: pendingAmount, dolorSymbol: true },
-        ];
-        setTotalSumValues(result);
+        setHeaderMonths(uniqueMonths);
+        // setCaseTypeData(response?.data[0]?.month_wise[0]?.["case_type_wise"]);
+        setData(groupData);
       }
-    } catch (err: any) {
-      console.log(err);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  console.log(searchParams?.search, "searchP");
-
-  const onUpdateData = ({
-    search = searchParams?.search,
-    orderBy = searchParams?.order_by,
-    orderType = searchParams?.order_type as "asc" | "desc",
-  }: Partial<{
-    search: string;
-    orderBy: string;
-    orderType: "asc" | "desc";
-  }>) => {
-    let queryParams: any = {};
-    if (search) {
-      queryParams["search"] = search;
-    }
-    if (orderBy) {
-      queryParams["order_by"] = orderBy;
-    }
-    if (orderType) {
-      queryParams["order_type"] = orderType;
-    }
-    if (params.get("from_date")) {
-      queryParams["from_date"] = params.get("from_date");
-    }
-    if (params.get("to_date")) {
-      queryParams["to_date"] = params.get("to_date");
-    }
-
-    router.push(`${pathname}${prepareURLEncodedParams("", queryParams)}`);
-    let data = [...completeArDashboardData];
-
-    if (orderBy && orderType) {
-      data = sortAndGetData(data, orderBy, orderType);
-      if (search) {
-        data = data.filter(
-          (item: any) =>
-            item.insurance_payor_name
-              ?.toLowerCase()
-              ?.includes(search?.toLowerCase()?.trim()) ||
-            item.facility_name
-              ?.toLowerCase()
-              ?.includes(search?.toLowerCase()?.trim())
-        );
-      }
-    } else {
-      data = [...completeArDashboardData];
-      if (search) {
-        data = data.filter(
-          (item: any) =>
-            item.insurance_payor_name
-              ?.toLowerCase()
-              ?.includes(search?.toLowerCase()?.trim()) ||
-            item.facility_name
-              ?.toLowerCase()
-              ?.includes(search?.toLowerCase()?.trim())
-        );
-      }
-    }
-    const modifieData = addSerial(data, 1, data?.length);
-    setArDashboardData(modifieData);
-
-    const billedAmount = data.reduce(
-      (sum: any, item: any) => sum + +item.billed_amount,
-      0
-    );
-    const expectedAmount = data.reduce(
-      (sum: any, item: any) => sum + +item.expected_amount,
-      0
-    );
-    const clearedAmount = data.reduce(
-      (sum: any, item: any) => sum + +item.cleared_amount,
-      0
-    );
-    const pendingAmount = data.reduce(
-      (sum: any, item: any) => sum + +item.pending_amount,
-      0
-    );
-
-    const result: any = [
-      { value: "Total", dolorSymbol: false },
-      // { value: null, dolorSymbol: false },
-      // { value: billedAmount, dolorSymbol: true },
-      // { value: expectedAmount, dolorSymbol: true },
-      { value: clearedAmount, dolorSymbol: true },
-      { value: pendingAmount, dolorSymbol: true },
-    ];
-    setTotalSumValues(result);
-  };
-
-  const updateTargetAmount = async (row: any) => {
-    setErrors([]);
-    try {
-      let payload = {
-        targets: row?.length
-          ? row.map((item: any) => {
-              return {
-                id: item?.id,
-                target_amount: monthData["06-2024_s"]
-                  ? monthData["06-2024_s"]
-                  : null,
-              };
-            })
-          : [],
-      };
-      const response = await updateTargetAmountAPI(payload);
-      if (response?.status == 200 || response?.status == 201) {
-        getArDahboardList({});
-        handleClose();
-        toast.success(response?.message);
-      } else if (response.status == 422) {
-        setErrors(response?.error_data["targets.0.target_amount"]);
-      } else if (response?.status == 500) {
-        handleClose();
-      }
-    } catch (err: any) {
+    } catch (err) {
       console.log(err);
     }
   };
+  // console.log(caseTypesData, "caseTypesData");
 
-  const handleClickOpen = () => {
-    setOpen(true);
-  };
-
-  const handleClose = () => {
-    setOpen(false);
-  };
-
-  const onTargetAountChange = (event: any) => {
-    const amount = event?.target?.value;
-    setTargetAmount(amount);
-  };
-
-  // const updateTargets = async (id: any) => {
-  //   setLoading(true);
-  //   try {
-  //     let body = {
-  //       ...monthData,
-  //     };
-
-  //     const response = await updateTargetAmountAPI(body);
-  //     if (response.status == 200 || response.status == 201) {
-  //       toast.success(response.message);
-  //       handleClose();
-  //       setMonthData({});
-  //       setId(null);
-  //       await queryPreparations({
-  //         year: searchParams?.year,
-  //         search: searchParams?.search,
-  //       });
-  //     } else {
-  //       toast.error(response.message);
-  //     }
-  //   } catch (err) {
-  //     console.error(err);
-  //   } finally {
-  //     setLoading(false);
-  //   }
-  // };
-
-  const actionColumn = [
+  const columnDef = [
     {
-      accessorFn: (row: any) => row.actions,
-      id: "actions",
-      header: () => <span style={{ whiteSpace: "nowrap" }}>Actions</span>,
+      accessorFn: (row: any) => row.serial,
+      id: "id",
+      header: () => <span>S.No</span>,
       footer: (props: any) => props.column.id,
-      width: "200px",
-      maxWidth: "200px",
-      minWidth: "200px",
+      width: "60px",
+      minWidth: "60px",
+      maxWidth: "60px",
+    },
+    {
+      accessorFn: (row: any) => row.insurance_payer_name,
+      id: "insurance_payer_name",
+
+      header: () => (
+        <span style={{ whiteSpace: "nowrap" }}>INSURANCE PAYER NAME</span>
+      ),
+      footer: (props: any) => props.column.id,
+      width: "220px",
+      maxWidth: "220px",
+      minWidth: "220px",
       cell: (info: any) => {
+        console.log(info, "info");
+
         return (
-          <span>
-            {
-              <Button
-                onClick={() => {
-                  setTargetAmount(null);
-                  setInsuranceItem(info?.row?.original);
-                  handleClickOpen();
-                }}
-              >
-                Update
-              </Button>
-            }
+          <span style={{ cursor: "pointer" }}>
+            {info.row.original.insurance_payer_name}
           </span>
         );
       },
     },
   ];
+
+  let additionalColumns: any = headerMonths?.map((item: any) => ({
+    accessorFn: (row: any) => row.month?.[item],
+    header: (props: any) => (
+      <div style={{ textAlign: "center", margin: "auto" }}>
+        <span style={{ whiteSpace: "nowrap" }}>
+          {formatDateToMonthName(item)}
+        </span>
+      </div>
+    ),
+    id: item,
+    width: "800px",
+    columns: [
+      ...caseTypesData?.map((casetype: any, caseIndex: number) => ({
+        accessorFn: (row: any) => row.month[item][casetype.value],
+        header: () => (
+          <span style={{ whiteSpace: "nowrap", textOverflow: "ellipsis" }}>
+            {casetype.title}
+          </span>
+        ),
+        id: `${item}-${casetype.value}`,
+        width: "300px",
+        maxWidth: "300px",
+        minWidth: "300px",
+        cell: (info: any) => (
+          <div>
+            <span style={{ whiteSpace: "nowrap", textWrap: "wrap" }}>
+              {/* {info.getValue()} */}
+            </span>
+          </div>
+        ),
+      })),
+      {
+        header: () => (
+          <span style={{ whiteSpace: "nowrap", textWrap: "wrap" }}>
+            NEW FACILITIES
+          </span>
+        ),
+        accessorFn: (row: any) => row.original.new_facilities,
+        id: `new_facilities`,
+        width: "200px",
+        cell: (info: any) => {
+          return <div></div>;
+        },
+      },
+      {
+        header: () => <span style={{ whiteSpace: "nowrap" }}>TOTAL</span>,
+        accessorFn: (row: any) => row.original.total,
+        id: `rowTotal`,
+        width: "200px",
+        cell: (info: any) => {
+          return <div></div>;
+        },
+      },
+
+      {
+        header: () => <span style={{ whiteSpace: "nowrap" }}>ACTIONS</span>,
+        accessorFn: (row: any) => row.original.monthwiseData[item],
+        id: `actions`,
+        width: "200px",
+        cell: (info: any) => {
+          return (
+            <div
+              style={{
+                display: "flex",
+                flexDirection: "row",
+                alignItems: "center",
+                cursor: "pointer",
+                gap: "0.5rem",
+              }}
+            ></div>
+          );
+        },
+      },
+    ],
+  }));
 
   useEffect(() => {
     setSearchParams(
@@ -348,67 +195,26 @@ export const ArDashBoard = () => {
 
   useEffect(() => {
     queryPreparations({
-      fromDate: searchParams?.from_date,
-      toDate: searchParams?.to_date,
-      search: searchParams?.search,
+      month: searchParams?.month,
+      searchValue: searchParams?.search,
     });
-    if (searchParams?.from_date) {
-      setDateFilterDefaultValue(
-        changeDateToUTC(searchParams?.from_date, searchParams?.to_date)
-      );
+    if (searchParams?.month) {
+      setDefaultYearValue({ month: searchParams.month });
     }
   }, []);
-
   return (
     <div>
-      <h1>AR Dashboard</h1>
-      <ArDashboardFilters
-        totalSumValues={totalSumValues}
-        queryPreparations={queryPreparations}
-        onUpdateData={onUpdateData}
-        dateFilterDefaultValue={dateFilterDefaultValue}
-        setDateFilterDefaultValue={setDateFilterDefaultValue}
-        getArDahboardList={getArDahboardList}
-      />
-      {/* <MultipleColumnsTableForSalesRep
-        loading={loading}
-        data={arDashboarData}
-        columns={[...arDashboardColumns, ...actionColumn]}
-        totalSumValues={totalSumValues}
-        searchParams={searchParams}
-        getData={onUpdateData}
-      /> */}
+      <h1>Ar Dashboard</h1>
+
       <MultipleColumnsTableForTargets
-        data={arDashboarData}
-        columns={ArDashboardColumns({
-          handleClickOpen,
-          handleClose,
-          open,
-          setMonthData,
-          monthData,
-          setId,
-          id,
-          onUpdateData,
-          setFocusedField,
-          focusedField,
-          setMonthsArray,
-          yearOptions,
-          updateTargetAmount,
-        })}
+        data={data}
+        columns={[...columnDef, ...additionalColumns]}
         loading={loading}
         searchParams={searchParams}
-        getData={onUpdateData}
-        totalSumValues={totalSumValues}
+        getData={getInsuranceList}
+        totalSumValues={coloumSums}
         anotherSumValues={totalSumValues}
       />
-      {/* <UpdateTargetAmount
-        open={open}
-        handleClose={handleClose}
-        updateTargetAmount={updateTargetAmount}
-        onTargetAountChange={onTargetAountChange}
-        errors={errors}
-      /> */}
-      <Toaster richColors closeButton position="top-right" />
     </div>
   );
 };
