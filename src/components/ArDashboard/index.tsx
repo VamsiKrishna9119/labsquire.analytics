@@ -36,7 +36,7 @@ export const ArCaseTypeWiseTargets = () => {
       // month: currentMonthYear,
       // general_sales_reps_exclude_count: false,
       from_date: "2024-06",
-      to_date: "2024-08",
+      to_date: "2024-06",
     };
     // if (month) {
     //   queryParams["month"] = month;
@@ -76,7 +76,6 @@ export const ArCaseTypeWiseTargets = () => {
       console.log(err);
     }
   };
-  // console.log(caseTypesData, "caseTypesData");
 
   const columnDef = [
     {
@@ -111,6 +110,14 @@ export const ArCaseTypeWiseTargets = () => {
     },
   ];
 
+  const getCaseTypeBasedTargets = (rowData: any, caseType: string) => {
+    let rowDetails: any = [...rowData];
+    let targetValue = rowDetails?.[0]?.case_type_wise?.find(
+      (item: any) => item.mapping_key == caseType
+    );
+    return targetValue?.expected_amount || 0;
+  };
+
   let additionalColumns: any = headerMonths?.map((item: any) => ({
     accessorFn: (row: any) => row.month?.[item],
     header: (props: any) => (
@@ -134,27 +141,20 @@ export const ArCaseTypeWiseTargets = () => {
         width: "300px",
         maxWidth: "300px",
         minWidth: "300px",
-        cell: (info: any) => (
-          <div>
-            <span style={{ whiteSpace: "nowrap", textWrap: "wrap" }}>
-              {/* {info.getValue()} */}
-            </span>
-          </div>
-        ),
-      })),
-      {
-        header: () => (
-          <span style={{ whiteSpace: "nowrap", textWrap: "wrap" }}>
-            NEW FACILITIES
-          </span>
-        ),
-        accessorFn: (row: any) => row.original.new_facilities,
-        id: `new_facilities`,
-        width: "200px",
         cell: (info: any) => {
-          return <div></div>;
+          console.log(info.row.original.month_wise, "inffdfdfdsfo");
+          return (
+            <div>
+              <span style={{ whiteSpace: "nowrap", textWrap: "wrap" }}>
+                {getCaseTypeBasedTargets(
+                  info.row.original.month_wise,
+                  casetype?.value
+                )}
+              </span>
+            </div>
+          );
         },
-      },
+      })),
       {
         header: () => <span style={{ whiteSpace: "nowrap" }}>TOTAL</span>,
         accessorFn: (row: any) => row.original.total,
