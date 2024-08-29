@@ -272,7 +272,7 @@ const NavBar: FC<pageProps> = ({ children }) => {
             >
               2.Toxicology Results
             </MenuItem>
-            {/* 
+            
             {!pathname?.includes("billing") ? (
               <MenuItem
                 className={styles.dropDownMenu}
@@ -293,8 +293,8 @@ const NavBar: FC<pageProps> = ({ children }) => {
               >
                 3. Volume analytics
               </MenuItem>
-            )} */}
-            {/* <MenuItem
+            )}
+            <MenuItem
               className={styles.dropDownMenu}
               id="admin-settings-menu-items"
               onClick={() => {
@@ -303,7 +303,7 @@ const NavBar: FC<pageProps> = ({ children }) => {
               }}
             >
               4. Reagents Tests
-            </MenuItem> */}
+            </MenuItem>
           </Menu>
 
           <Menu

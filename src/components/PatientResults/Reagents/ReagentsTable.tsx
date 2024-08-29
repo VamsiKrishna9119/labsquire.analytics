@@ -2,6 +2,7 @@ import GraphDialogForToxiResults from "@/components/core/GrpahDilogInToxiResults
 import LineGraphForPatientResult from "@/components/core/LineGraph/LineGraphForPatientResult";
 import LineGraphForResults from "@/components/core/LineGraph/LineGraphForResults";
 import { momentWithTimezone } from "@/lib/Pipes/timeFormat";
+import dayjs from "dayjs";
 import { useState } from "react";
 
 const ReagentsTable = ({
@@ -14,7 +15,7 @@ const ReagentsTable = ({
 
     const getGraphValuesData = (testKey: any) => {
         return reagentsData.map((data: any) => ({
-            date: momentWithTimezone(data.date),
+            date: data.date,
             result: data[testKey.toLowerCase().replace(/\s+/g, '_')] || 0,
         }));
     };
@@ -36,7 +37,7 @@ const ReagentsTable = ({
                 <tr>
                     <th style={{ minWidth: "100px" }}>Tests</th>
                     {uniqueDates.map((date: any, index: any) => (
-                        <th key={index} style={{ minWidth: "100px" }}>{momentWithTimezone(date)}</th>
+                        <th key={index} style={{ minWidth: "100px" }}>{dayjs(date).format("MM-DD-YYYY")}</th>
                     ))}
                     <th style={{ minWidth: "70px" }}>Trend</th>
                 </tr>

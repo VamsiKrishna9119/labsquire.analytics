@@ -84,7 +84,7 @@ export const salesRepSalariescolumnDef = ({
       maxWidth: "200px",
 
       cell: (info: any) => (
-        <span style={{ cursor: "pointer" }}>
+        <span>
           {info.row.original.sales_rep_name}
         </span>
       ),
@@ -144,7 +144,7 @@ export const salesRepSalariescolumnDef = ({
                   }}
                 />
               ) : (
-                <span style={{ cursor: "pointer" }}>
+                <span>
                   {info.row.original[`${month}_h`]} hr
                 </span>
               )}
@@ -201,7 +201,7 @@ export const salesRepSalariescolumnDef = ({
                   }}
                 />
               ) : (
-                <span style={{ cursor: "pointer" }}>
+                <span>
                   ${info.row.original[`${month}_s`].toLocaleString()}
                 </span>
               )}

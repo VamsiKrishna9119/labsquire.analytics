@@ -2,6 +2,7 @@ import datePipe from "@/lib/Pipes/datePipe";
 import { momentWithTimezone } from "@/lib/Pipes/timeFormat";
 import CloseIcon from "@mui/icons-material/Close";
 import { Dialog, IconButton } from "@mui/material";
+import dayjs from "dayjs";
 import Highcharts from "highcharts";
 import HighchartsReact from "highcharts-react-official";
 
@@ -15,7 +16,7 @@ const LineGraphForPatientResult = ({
     patientsData
 }: any) => {
     const filterData = graphValuesData?.filter((item: any) => item?.result !== "-");
-    const formattedDates = filterData?.map((item: any) => momentWithTimezone(item?.date));
+    const formattedDates = filterData?.map((item: any) => dayjs(item?.date).format("MM-DD-YYYY"));
 
     const options = {
         title: {

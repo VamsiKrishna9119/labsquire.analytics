@@ -146,7 +146,7 @@ const SalesRepsSalariesFilters = ({
                 onChange={(e: ChangeEvent<HTMLInputElement>) => {
                   setSearch(e.target.value);
                   onUpdateData({
-                    search: e.target.value,
+                    search: encodeURIComponent(e.target.value),
                     year: searchParams?.year ? searchParams?.year : "",
                     order_by: searchParams?.order_by
                       ? searchParams?.order_by

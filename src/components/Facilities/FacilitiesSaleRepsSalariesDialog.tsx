@@ -181,7 +181,7 @@ const FacilitiesSaleRepsSalariesDialog = ({ facilityId }: any) => {
     maxWidth: "220px",
     minWidth: "220px",
     sortDescFirst: false,
-    cell: (info: any) => <span>{info.getValue() || 0}</span>,
+    cell: (info: any) => <span>${info.getValue() || 0}</span>,
   }));
 
   const addAddtionalColoumns = [...columnDef, ...addtionalcolumns];

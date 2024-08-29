@@ -1,5 +1,6 @@
 import { salariesYearOptions } from "@/lib/constants/filterOptions";
 import { Autocomplete, TextField } from "@mui/material";
+import { useSearchParams } from "next/navigation";
 import { useEffect } from "react";
 
 const YearAutocompleteFilter = ({
@@ -9,19 +10,15 @@ const YearAutocompleteFilter = ({
   setDefaultYearValue,
   searchParams,
 }: any) => {
+  const params = useSearchParams();
   useEffect(() => {
-    if (searchParams?.year) {
-      setDefaultYearValue({
-        label: searchParams?.year,
-        value: searchParams?.year,
-      });
-    } else {
-      setDefaultYearValue({
-        label: "2024",
-        value: "2024",
-      });
+    if (params.get('year')) {
+      const category = salariesYearOptions?.find(
+        (item: any) => item?.label == (params?.get("year"))
+      );
+      setDefaultYearValue(category);
     }
-  }, [searchParams?.year]);
+  }, [params.get('year'),defaultYearValue]);
 
   return (
     <div>
@@ -36,7 +33,7 @@ const YearAutocompleteFilter = ({
           if (newValue?.label) {
             setDefaultYearValue(newValue);
             getData({
-              year: newValue?.value,
+              year: newValue?.value ? newValue?.value : searchParams?.year,
               search: searchParams?.search ? searchParams?.search : "",
               order_by: searchParams?.order_by ? searchParams?.order_by : "",
               order_type: searchParams?.order_type
@@ -46,7 +43,7 @@ const YearAutocompleteFilter = ({
           } else {
             setDefaultYearValue("");
             getData({
-              year: "",
+              year: "2024",
               search: searchParams?.search ? searchParams?.search : "",
               order_by: searchParams?.order_by ? searchParams?.order_by : "",
               order_type: searchParams?.order_type
