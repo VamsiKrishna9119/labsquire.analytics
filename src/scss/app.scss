@@ -7,7 +7,6 @@ ul {
 }
 
 * {
-
   /* width */
   &::-webkit-scrollbar {
     width: 8px;
@@ -534,7 +533,6 @@ table {
 
   .s-no {
     table {
-
       thead th:first-child,
       tbody td:first-child,
       tfoot td:first-child {
@@ -546,18 +544,16 @@ table {
       //   font-size: 10px;
       // }
 
-      thead{
-        
-      tr {
-        &:first-child {
-          th {
+      thead {
+        tr {
+          &:first-child {
+            th {
               div {
                 justify-content: center;
               }
             }
-          
+          }
         }
-      }
       }
     }
   }
@@ -598,9 +594,9 @@ table {
     text-align: left;
   }
 
-  .tableContainer .highlight-cell {
-    background: red !important;
-  }
+  // .tableContainer .highlight-cell {
+  //   background: red !important;
+  // }
 
   // .tableContainer .thead .table-row .cell:nth-child(19) {
   //   border-left: 0.633951px solid #e0e0e0 !important;
@@ -865,10 +861,8 @@ table {
   }
 
   table {
-
     td,
     th {
-
       &:nth-child(2),
       &:nth-child(3),
       &:nth-child(4) {
@@ -921,7 +915,6 @@ table {
   tfoot {
     tr {
       td {
-
         &:nth-child(6),
         &:nth-child(7),
         &:nth-child(8) {
@@ -941,17 +934,18 @@ table {
   background-color: #1414f4;
   opacity: 0.8;
   background-image: radial-gradient(circle at center center, #444cf7, #1414f4),
-    repeating-radial-gradient(circle at center center,
+    repeating-radial-gradient(
+      circle at center center,
       #444cf7,
       #444cf7,
       10px,
       transparent 20px,
-      transparent 10px);
+      transparent 10px
+    );
   background-blend-mode: multiply;
 }
 
 #mothWiseCaseTypeData {
-
   table thead th:first-child,
   table tbody td:first-child,
   table tfoot td:first-child {
@@ -1022,7 +1016,7 @@ table {
       }
     }
 
-    .remove-tooltip>div {
+    .remove-tooltip > div {
       height: 20px !important;
     }
 
@@ -1080,7 +1074,6 @@ table {
 }
 
 #mothWiseSingleCaseTypeData {
-
   table thead th:first-child,
   table tbody td:first-child,
   table tfoot td:first-child {
@@ -1160,7 +1153,7 @@ table {
       }
     }
 
-    .remove-tooltip>div {
+    .remove-tooltip > div {
       height: 20px !important;
     }
 
@@ -1252,7 +1245,7 @@ table {
       }
     }
 
-    .remove-tooltip>div {
+    .remove-tooltip > div {
       height: 20px !important;
     }
 
@@ -1389,7 +1382,6 @@ $actionButtonWidth: 95px;
 
   table {
     tr {
-
       td,
       th {
         &:nth-child(3) {
@@ -1433,7 +1425,6 @@ $actionButtonWidth: 95px;
 
   table {
     tr {
-
       td,
       th {
         &:nth-child(3) {
@@ -1681,7 +1672,6 @@ $actionButtonWidth: 95px;
 
 .s-no-column {
   table {
-
     thead th:first-child,
     tbody td:first-child,
     tfoot td:first-child {
@@ -1737,10 +1727,8 @@ $actionButtonWidth: 95px;
 #insuranceCaseTypesData {
   table {
     tr {
-
       td,
       th {
-
         &:nth-child(3),
         &:nth-child(4),
         &:nth-child(5),
@@ -1829,7 +1817,7 @@ input:-webkit-autofill {
   .tableFiltersContainer {
     padding-right: 0;
 
-    >div {
+    > div {
       justify-content: flex-end;
     }
 
@@ -1945,7 +1933,7 @@ input:-webkit-autofill {
       }
     }
 
-    .remove-tooltip>div {
+    .remove-tooltip > div {
       height: 20px !important;
     }
 
@@ -1973,7 +1961,7 @@ input:-webkit-autofill {
   //     height: 30px !important;
   //   }
   // }
-  .remove-tooltip>div {
+  .remove-tooltip > div {
     height: 30px !important;
   }
 }
