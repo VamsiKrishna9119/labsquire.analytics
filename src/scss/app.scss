@@ -538,6 +538,7 @@ table {
       tfoot td:first-child {
         width: 50px !important;
         max-width: 50px !important;
+        min-width: 50px!important;
       }
 
       // tfoot td:first-child {
@@ -588,7 +589,7 @@ table {
   .tableContainer .thead .table-row .cell:nth-child(2) {
     border-left: 0.633951px solid #e0e0e0 !important;
     position: sticky !important;
-    left: 100px !important;
+    left: 50px !important;
     background: #f0edff !important;
     z-index: 9999;
     text-align: left;
@@ -633,7 +634,7 @@ table {
   .tableContainer .tbody .table-row .cell:nth-child(2) {
     border-right: 0.633951px solid #e0e0e0 !important;
     position: sticky !important;
-    left: 100px !important;
+    left: 50px !important;
     background: #fff !important;
     z-index: 999;
   }
