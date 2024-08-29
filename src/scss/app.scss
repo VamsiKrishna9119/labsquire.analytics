@@ -545,6 +545,20 @@ table {
       // tfoot td:first-child {
       //   font-size: 10px;
       // }
+
+      thead{
+        
+      tr {
+        &:first-child {
+          th {
+              div {
+                justify-content: center;
+              }
+            }
+          
+        }
+      }
+      }
     }
   }
 
@@ -581,6 +595,7 @@ table {
     left: 100px !important;
     background: #f0edff !important;
     z-index: 9999;
+    text-align: left;
   }
 
   .tableContainer .highlight-cell {
