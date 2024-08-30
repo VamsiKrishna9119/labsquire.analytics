@@ -98,7 +98,7 @@ const ReagentsFilters = ({
       getReagentsTests({
         test: params?.getAll("test[]") ? params?.getAll("test[]") : undefined,
         lab_id: params?.get("lab_id") ? params?.get("lab_id") : "",
-        category:params?.get("category") ? params?.get("category") : '',
+        category: params?.get("category") ? params?.get("category") : "",
         from_date: from_date,
         to_date: to_date,
       });
@@ -106,13 +106,19 @@ const ReagentsFilters = ({
       const toDateUTC = dayjs(to_date).toDate();
       setDateFilterDefaultValue([from_dateUTC, toDateUTC]);
     } else {
-      setDateFilterDefaultValue("", "");
+      const currentYearStart = startOfMonth(new Date());
+      const today = new Date();
+      const formattedFromDate = dayjs(currentYearStart).format("YYYY-MM-DD");
+      const formattedToDate = dayjs(today).format("YYYY-MM-DD");
+      const from_dateUTC = dayjs(formattedFromDate).toDate();
+      const toDateUTC = dayjs(formattedToDate).toDate();
+      setDateFilterDefaultValue([from_dateUTC, toDateUTC]);
       getReagentsTests({
         test: params?.getAll("test[]") ? params?.getAll("test[]") : undefined,
         lab_id: params?.get("lab_id") ? params?.get("lab_id") : "",
-        category:params?.get("category") ? params?.get("category") : '',
-        from_date: "",
-        to_date: "",
+        category: params?.get("category") ? params?.get("category") : "",
+        from_date: formattedFromDate,
+        to_date: formattedToDate,
       });
     }
   };
@@ -121,8 +127,8 @@ const ReagentsFilters = ({
     if (value) {
       getReagentsTests({
         test: value?.test_key,
-        category:value?.category_code,
-         lab_id: params?.get("lab_id") ? params?.get("lab_id") : "",
+        category: value?.category_code,
+        lab_id: params?.get("lab_id") ? params?.get("lab_id") : "",
         from_date: params?.get("from_date") ? params?.get("from_date") : "",
         to_date: params?.get("to_date") ? params?.get("to_date") : "",
       });
@@ -131,8 +137,8 @@ const ReagentsFilters = ({
       setSelectTests(null);
       getReagentsTests({
         test: "",
-        category:"",
-         lab_id: params?.get("lab_id") ? params?.get("lab_id") : "",
+        category: "",
+        lab_id: params?.get("lab_id") ? params?.get("lab_id") : "",
         from_date: params?.get("from_date") ? params?.get("from_date") : "",
         to_date: params?.get("to_date") ? params?.get("to_date") : "",
       });
@@ -140,24 +146,27 @@ const ReagentsFilters = ({
   };
 
   const onUpdateLab = (value: any) => {
-
     if (value) {
       getReagentsTests({
         lab_id: value?.id,
         test: params?.getAll("test[]") ? params?.getAll("test[]") : undefined,
         from_date: params?.get("from_date") ? params?.get("from_date") : "",
         to_date: params?.get("to_date") ? params?.get("to_date") : "",
-        category:params?.get("category") ? params?.get("category") : '',
+        category: params?.get("category") ? params?.get("category") : "",
       });
       setLabId(value);
     } else {
+      // const labData = {
+      //   title: "Microgen Health",
+      //   id: 1,
+      // };
       setLabId(null);
       getReagentsTests({
         lab_id: "",
         test: params?.getAll("test[]") ? params?.getAll("test[]") : undefined,
         from_date: params?.get("from_date") ? params?.get("from_date") : "",
         to_date: params?.get("to_date") ? params?.get("to_date") : "",
-        category:params?.get("category") ? params?.get("category") : '',
+        category: params?.get("category") ? params?.get("category") : "",
       });
     }
   };
@@ -165,18 +174,10 @@ const ReagentsFilters = ({
   useEffect(() => {
     const currentYearStart = startOfMonth(new Date());
     const today = new Date();
-    const formattedFromDate = dayjs(currentYearStart).format('YYYY-MM-DD');
-    const formattedToDate = dayjs(today).format('YYYY-MM-DD');
+    const formattedFromDate = dayjs(currentYearStart).format("YYYY-MM-DD");
+    const formattedToDate = dayjs(today).format("YYYY-MM-DD");
     onChangeData(formattedFromDate, formattedToDate);
   }, []);
-
-  useEffect(() => {
-    if (params?.get("from_date") || params?.get("to_date")) {
-      onChangeData(params?.get("from_date"), params?.get("to_date"));
-    } else {
-      onChangeData("", "");
-    }
-  }, [params?.get("from_date"), params?.get("to_date")]);
 
   useEffect(() => {
     getAllTests();

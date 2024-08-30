@@ -14,6 +14,7 @@ const SelectLab = ({
       (item: any) => item?.id == (params?.get("lab_id") as string)
     );
     setLabId(lab);
+    // onUpdateLab(lab);
   };
   useEffect(() => {
     setDefalutLab();
