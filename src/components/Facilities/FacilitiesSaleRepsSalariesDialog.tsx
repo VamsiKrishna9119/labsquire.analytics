@@ -187,7 +187,7 @@ const FacilitiesSaleRepsSalariesDialog = ({ facilityId }: any) => {
   const addAddtionalColoumns = [...columnDef, ...addtionalcolumns];
 
   return (
-    <div className="eachDataCard s-no-column" style={{ position: "relative" }}>
+    <div className="eachDataCard s-no-column" style={{ position: "relative" }} id="facilitySalesRepSalaries">
       <div className="cardHeader">
         <h3>
           <Image alt="" src="/tableDataIcon.svg" height={20} width={20} />
@@ -198,7 +198,7 @@ const FacilitiesSaleRepsSalariesDialog = ({ facilityId }: any) => {
           dateFilterDefaultValue={dateFilterDefaultValue}
         />
       </div>
-      <div className="cardBody">
+      <div className="cardBody monthWiseSalesRepSalriesTable">
         <FacilityTypeSalesRepsSalariesTable
           data={groupedByYearDataArray}
           columns={addAddtionalColoumns}
