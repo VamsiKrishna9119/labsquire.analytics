@@ -132,3 +132,18 @@ export const getAllTestsAPI = async () => {
     throw err;
   }
 };
+
+export const getAllReagentsFacilitiesAPI = async (params: any) => {
+  try {
+    const { success, data } = await $globalFetch.get(
+      "/clinical-chemistry-reagents/hospitals",
+      params
+    );
+    if (!success) {
+      return handleAPIErrorResponse(data);
+    }
+    return data;
+  } catch (err) {
+    throw err;
+  }
+};
