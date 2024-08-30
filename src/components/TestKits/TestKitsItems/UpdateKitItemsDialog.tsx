@@ -9,7 +9,8 @@ const UpdateKitItemsDialoge=({
     name,
     setName,
     uploading,
-    errors
+    errors,
+    setErrors
 }:any)=>{
 
   const handleChange = (event:any) => {
@@ -18,7 +19,10 @@ const UpdateKitItemsDialoge=({
     return(
         <Dialog
         className="defaultPopup"
-        onClose={handleKitItemsOpen}
+        onClose={() => {
+          handleKitItemsClose();
+          setErrors(null);
+          }}
         aria-labelledby="alert-dialog-title"
         aria-describedby="alert-dialog-description"
         open={kitItemsDialogOpen}        
@@ -61,7 +65,10 @@ const UpdateKitItemsDialoge=({
        {errors?.name ? <p style={{ color: 'red',}}> {errors?.name}</p>:""}
         </DialogContent>
         <DialogActions className="popupFooter">
-          <Button className="defaultBtn" autoFocus onClick={handleKitItemsClose}>
+          <Button className="defaultBtn" autoFocus onClick={() => {
+            handleKitItemsClose();
+            setErrors(null);
+            }}>
             Cancel
           </Button>
           <Button

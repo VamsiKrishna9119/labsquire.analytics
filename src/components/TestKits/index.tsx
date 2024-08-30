@@ -301,6 +301,7 @@ export const TestKits = () => {
           getData={getAllTestKits}
           anotherSumValues={totalSumValues}
           searchParams={searchParams}
+          totalSumValues={[]}
         />
         <div
           style={{

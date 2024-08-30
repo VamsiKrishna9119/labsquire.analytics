@@ -26,6 +26,7 @@ import {
 } from "@/lib/constants/regexFormats";
 import { useParams, usePathname, useRouter } from "next/navigation";
 import { DatePicker } from "rsuite";
+import "rsuite/dist/rsuite.css";
 import { toast, Toaster } from "sonner";
 import ErrorMessages from "../core/ErrorMessage/ErrorMessages";
 import LoadingComponent from "../core/LoadingComponent";
@@ -194,7 +195,7 @@ export const AddOrder = () => {
   const handleKitItemChange = (event: any, newValue: any) => {
     setSingleOrderData((prevData: any) => ({
       ...prevData,
-      kitItemId: newValue?.kitItemId,
+      kitItemId: newValue?.lab_kit_items_id,
     }));
   };
 
@@ -225,7 +226,7 @@ export const AddOrder = () => {
     (item: any) => item?.id === singleOrderData?.salesRepId   
   );
   const selectedKitItem = KitItemId?.find(
-    (item: any) => item?.lab_kit_items_name === singleOrderData?.kitItemName
+    (item: any) => item?.lab_kit_items_id === singleOrderData?.kitItemId
   );
   const selectedStatus= testKitsStatusConstants?.find(
     (item: any) => item?.value === singleOrderData?.status
@@ -314,7 +315,7 @@ export const AddOrder = () => {
             options={KitItemId?.length ? KitItemId : []}
             getOptionLabel={(option: any) => option.lab_kit_items_name}
             onChange={handleKitItemChange}
-            value={selectedKitItem ||null}
+            value={selectedKitItem || null}
             sx={{ width: 300 }}
             renderInput={(params) => (
               <TextField {...params} label="Select Kit Item Name" />
