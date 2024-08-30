@@ -26,6 +26,8 @@ const Reagents = () => {
     hospital_id,
   }: any) => {
     setLoading(true);
+    console.log(hospital_id,"hospital_id");
+    
     try {
       let queryParams: any = {};
       if (test?.length) {
@@ -69,6 +71,7 @@ const Reagents = () => {
         }
 
         let queryString = prepareURLEncodedParams("", newParams);
+        console.log(queryString,'queryString');
         router.replace(`${pathname}${queryString}`);
         if (response.status == 200 || response.status == 201) {
           setReagentsData(response?.data);
@@ -76,6 +79,8 @@ const Reagents = () => {
       } else {
         setReagentsData([]);
         let queryString = prepareURLEncodedParams("", queryParams);
+        console.log(queryString,'queryString');
+        
         router.replace(`${pathname}${queryString}`);
       }
     } catch (err) {

@@ -26,7 +26,6 @@ const ReagentsFilters = ({
   const [labId, setLabId] = useState<any>({});
   const [facilitiesData, setFacilitisData] = useState<any[]>([]);
   const [selectFacility, setSelectFacility] = useState<any>({});
-  console.log(facilitiesData);
 
   const downloadAsPdf = async () => {
     const downloadRefElement = (
@@ -101,7 +100,7 @@ const ReagentsFilters = ({
     try {
       let queryParams: any = {};
       if (lab_id) {
-        queryParams["lab_id"] = lab_id;
+        queryParams["labId"] = lab_id;
       }
       const response = await getAllReagentsFacilitiesAPI(queryParams);
       if (response.status == 200 || response.status == 201) {
@@ -178,9 +177,9 @@ const ReagentsFilters = ({
         from_date: params?.get("from_date") ? params?.get("from_date") : "",
         to_date: params?.get("to_date") ? params?.get("to_date") : "",
       });
-      setSelectTests(value);
+      setSelectFacility(value);
     } else {
-      setSelectTests(null);
+      setSelectFacility(null);
       getReagentsTests({
         hospital_id: '',
         test: params?.getAll("test[]") ? params?.getAll("test[]") : undefined,

@@ -9,8 +9,6 @@ const AutocompleteForSelectTests = ({
   selectTests,
   params,
 }: any) => {
-  console.log(selectTests);
-  
 
   const setDefaultCategories = () => {
     const category = testsData?.find(
