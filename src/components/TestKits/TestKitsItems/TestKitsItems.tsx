@@ -241,6 +241,7 @@ const deleteKitItem = async () => {
            name={name}
            setName={setName}
            errors={errors}
+           setErrors={setErrors}
           />
           <AddKitItemDialog
             uploading={uploading}
@@ -248,6 +249,7 @@ const deleteKitItem = async () => {
             addKitItemDialogOpen={addKitItemDialogOpen}
             name={name}
             errors={errors}
+            setErrors={setErrors}
             setName={setName}
             setAddKitItemDialogOpen={setAddKitItemDialogOpen}
             handleAddKitItemsClose={handleAddKitItemsClose}

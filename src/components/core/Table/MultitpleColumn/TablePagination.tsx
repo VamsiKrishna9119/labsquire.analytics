@@ -74,6 +74,7 @@ export const TablePaginationComponent = ({
         position: "sticky",
         bottom: "0",
         left: "0",
+        width: "100%",
       }}
     >
       <Typography
@@ -138,7 +139,7 @@ export const TablePaginationComponent = ({
             fontFamily: "'Poppins', sans-serif !important",
             fontWeight: "500 !important",
             fontSize: "14px !important",
-            borderRadius:"50%",
+            borderRadius: "50%",
           },
           "& .Mui-selected": {
             background: "#fff !important",
@@ -146,7 +147,7 @@ export const TablePaginationComponent = ({
             fontFamily: "'Poppins', sans-serif",
             fontWeight: "500",
             fontSize: "14px",
-            borderRadius:"50%"
+            borderRadius: "50%",
           },
           "& .Mui-selected:hover": {
             // background: "#e8f3fb !important",
@@ -188,7 +189,7 @@ export const TablePaginationComponent = ({
             "& .MuiInputBase-input": {
               padding: "2px",
               width: "40px",
-              fontSize:"12px",
+              fontSize: "12px",
               height: "20px",
               textAlign: "center",
             },

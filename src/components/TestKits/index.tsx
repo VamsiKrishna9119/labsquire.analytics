@@ -18,12 +18,12 @@ import { UpdateStatusColumn } from "./UpdateStatusColumn";
 import { toast, Toaster } from "sonner";
 import LoadingComponent from "../core/LoadingComponent";
 import { DeleteDialog } from "../core/Dialogs/DeleteDialog";
-
+import { TablePaginationComponent } from "../core/Table/MultitpleColumn/TablePagination";
 
 export const TestKits = () => {
   const [testKitsData, setTestKitsData] = useState([]);
   const [exportData, setExportData] = useState([]);
-  const[uploading,setUploading]=useState<boolean>(false)
+  const [uploading, setUploading] = useState<boolean>(false);
   const [paginationDetails, setPaginationDetails] = useState({});
   const [loading, setLoading] = useState<boolean>(false);
   const [totalSumValues, setTotalSumValues] = useState([]);
@@ -76,7 +76,7 @@ export const TestKits = () => {
         if (j < exportheaders.length - 1) line += ",";
       }
       str += line + "\r\n";
-     }
+    }
     return str;
   };
 
@@ -94,7 +94,7 @@ export const TestKits = () => {
   const getAllTestKits = async ({
     page = params.get("page") as string,
     limit = params.get("limit") as string,
-    orderBy= params.get("order_by") as string,
+    orderBy = params.get("order_by") as string,
     orderType = params.get("order_type") as string,
     search_string = params.get("search_string") as string,
   }: Partial<testKitTypeProps>) => {
@@ -124,7 +124,11 @@ export const TestKits = () => {
       if (response.status !== 200) {
       } else {
         const { data, ...rest } = response;
-        const modifieData = addSerial(response.data,  queryParams.page, response.data?.length);
+        const modifieData = addSerial(
+          response.data,
+          queryParams.page,
+          response.data?.length
+        );
         setTestKitsData(modifieData);
         setPaginationDetails(rest);
       }
@@ -230,6 +234,22 @@ export const TestKits = () => {
     },
   ];
 
+  const capturePageNum = (value: string) => {
+    getAllTestKits({
+      ...searchParams,
+      limit: searchParams.limit as string,
+      page: value,
+    });
+  };
+
+  const captureRowPerItems = (value?: number) => {
+    getAllTestKits({
+      ...searchParams,
+      limit: value,
+      page: 1,
+    });
+  };
+
   useEffect(() => {
     setSearchParams(
       Object.fromEntries(new URLSearchParams(Array.from(params.entries())))
@@ -261,16 +281,13 @@ export const TestKits = () => {
 
   return (
     <div id="salesRepSalaries">
-      <div>
-        <TestKitsFilter
-          setOrderID={setOrderID}
-          getAllTestKits={getAllTestKits}
-          getAllTestOrdersExport={getAllTestOrdersExport}
-          orderID={orderID}
-        />
-      </div>
+      <TestKitsFilter
+        setOrderID={setOrderID}
+        getAllTestKits={getAllTestKits}
+        getAllTestOrdersExport={getAllTestOrdersExport}
+        orderID={orderID}
+      />
       <div className="s-no">
-        {" "}
         <MultipleColumnsTableForTargets
           paginationDetails={paginationDetails}
           data={testKitsData}
@@ -284,17 +301,31 @@ export const TestKits = () => {
           getData={getAllTestKits}
           anotherSumValues={totalSumValues}
           searchParams={searchParams}
+          totalSumValues={[]}
         />
-        <DeleteDialog
-          open={open}
-          label={"Are you sure? You want to delete Order?"}
-          handleClose={handleClose}
-          OnOKClick={deleteKitOrder}
-          uploading={uploading}
-        />
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "flex-end",
+            width: "100%",
+          }}
+        >
+          <TablePaginationComponent
+            captureRowPerItems={captureRowPerItems}
+            capturePageNum={capturePageNum}
+            paginationDetails={paginationDetails}
+          />
+        </div>
       </div>
       <LoadingComponent loading={loading} />
       <Toaster closeButton richColors position="top-right" />
+      <DeleteDialog
+        open={open}
+        label={"Are you Sure? You want to delete Order?"}
+        handleClose={handleClose}
+        OnOKClick={deleteKitOrder}
+        uploading={uploading}
+      />
     </div>
   );
 };

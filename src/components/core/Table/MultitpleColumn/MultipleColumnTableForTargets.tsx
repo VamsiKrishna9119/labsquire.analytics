@@ -158,24 +158,6 @@ const MultipleColumnsTableForTargets: FC<pageProps> = ({
     });
   };
 
-  const capturePageNum = (value: string) => {
-    getData({
-      ...searchParams,
-      limit: searchParams.limit as string,
-      pageSize: searchParams.pageSize as string,
-      page: value,
-    });
-  };
-
-  const captureRowPerItems = (value?: number) => {
-    getData({
-      ...searchParams,
-      limit: value,
-      pageSize: value,
-      page: 1,
-    });
-  };
-
   return (
     <div
       className="tableContainer"
@@ -302,7 +284,8 @@ const MultipleColumnsTableForTargets: FC<pageProps> = ({
             </tr>
           )}
         </tbody>
-        {!pathname?.includes("/test-kits") || !pathname?.includes("/test-kits") ? (
+        {!pathname?.includes("/test") ||
+        !pathname?.includes("/test-kit-items") ? (
           <tfoot
             className="tfootRow"
             style={{
@@ -317,7 +300,9 @@ const MultipleColumnsTableForTargets: FC<pageProps> = ({
               <td className="cell">Total</td>
               <td className="cell"></td>
 
-              {caseTypesData.length && !pathname?.includes("/test-kit-items") || caseTypesData.length && !pathname?.includes(`/test-kit-items`)
+              {(caseTypesData.length &&
+                !pathname?.includes("/test-kit-items")) ||
+              (caseTypesData.length && !pathname?.includes(`/test-kit-items`))
                 ? caseTypesData?.map((item: any, index: number) => {
                     return (
                       <td key={index} className="cell">
@@ -336,11 +321,7 @@ const MultipleColumnsTableForTargets: FC<pageProps> = ({
             </tr>
           </tfoot>
         ) : (
-          <TablePaginationComponent
-            captureRowPerItems={captureRowPerItems}
-            capturePageNum={capturePageNum}
-            paginationDetails={paginationDetails}
-          />
+          ""
         )}
       </table>
     </div>

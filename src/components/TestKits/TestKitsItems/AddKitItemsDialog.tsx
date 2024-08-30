@@ -9,6 +9,7 @@ const AddKitItemDialog=({
     name,
     setName,
     errors,
+    setErrors,
     uploading
 }:any)=>{
 
@@ -23,7 +24,10 @@ const AddKitItemDialog=({
     return(
         <Dialog
         className="defaultPopup"
-        onClose={handleAddKitItemsOpen}
+        onClose={() => {
+          handleAddKitItemsClose();
+          setErrors(null);
+          }}
         aria-labelledby="alert-dialog-title"
         aria-describedby="alert-dialog-description"
         open={addKitItemDialogOpen}        
@@ -66,7 +70,10 @@ const AddKitItemDialog=({
          {name ? "":<p style={{ color: 'red',}}> {errors?.name}</p>}
         </DialogContent>
         <DialogActions className="popupFooter">
-          <Button className="defaultBtn" autoFocus onClick={handleAddKitItemsClose}>
+          <Button className="defaultBtn" autoFocus onClick={() => {
+            handleAddKitItemsClose();
+            setErrors(null);
+            }}>
             Cancel
           </Button>
           <Button
