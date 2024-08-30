@@ -287,7 +287,7 @@ export const TestKits = () => {
         />
         <DeleteDialog
           open={open}
-          label={"Are you Sure? You want to delete Order?"}
+          label={"Are you sure? You want to delete Order?"}
           handleClose={handleClose}
           OnOKClick={deleteKitOrder}
           uploading={uploading}

@@ -126,6 +126,7 @@ export const UpdateStatusColumn = ({ row, getAllTestKits }: any) => {
       <UpdateStatusDialoge
         uploading={uploading}
         updateIdByStatus={updateIdByStatus}
+        label={"Are you sure? You want to update status?"}
         statusDialogOpen={statusDialogOpen}
         setStatusDialogOpen={setStatusDialogOpen}
         handleStatusClose={handleStatusClose}

@@ -1,5 +1,5 @@
 
-import { Button, CircularProgress, Dialog, DialogActions, DialogContent, DialogTitle, IconButton, TextField } from "@mui/material";
+import { Button, CircularProgress, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle, IconButton, TextField } from "@mui/material";
 import Image from "next/image";
 import { DatePicker } from "rsuite";
 
@@ -7,7 +7,7 @@ const UpdateStatusDialoge=({
     statusDialogOpen,
     handleStatusOpen,
     handleStatusClose,
-    handleNotes,
+    label,
     updateIdByStatus,
     uploading
 }:any)=>{
@@ -42,24 +42,10 @@ const UpdateStatusDialoge=({
           </IconButton>
           </div>
         </DialogTitle>
-        <DialogContent className="popupBody">
-        
-        <DatePicker
-          placeholder="Select Date"
-          format="MM-dd-yyyy"
-        />
-
-        <TextField
-            placeholder="Enter Notes"
-            onChange={handleNotes}
-            multiline
-            minRows={3}
-            sx={{
-              "&.MuiTextField-root": {
-                width: "100%",
-              },
-            }}
-          />
+        <DialogContent>
+        <DialogContentText id="alert-dialog-description">
+            {label}
+          </DialogContentText>
         </DialogContent>
         <DialogActions className="popupFooter">
           <Button className="defaultBtn" autoFocus onClick={handleStatusClose}>

@@ -32,16 +32,22 @@ import LoadingComponent from "../core/LoadingComponent";
 
 export const AddOrder = () => {
   const[loading,setLoading]=useState<boolean>(false)
+  const [selectedstatus, setSelectedStatus] = useState<any>("");
   const [salesRepId, setSalesRepID] = useState<any>([]);
   const [facilityId, setFacilityId] = useState<any>([]);
   const [kitOrderData, setKitOderDate] = useState<any | null>({});
   const [errors,setErrors]= useState<any>({})
   const [KitItemId, setKitItemId] = useState<any>([]);
   const [labItem, setLabItem] = useState<any>();
-  const [singleOrderData, setSingleOrderData] = useState<any>([]);
+  const [singleOrderData, setSingleOrderData] = useState<any>({status:"REQUESTED"});
   const { order_id } = useParams();
   const pathname = usePathname();
   const router = useRouter();
+
+
+  const handleClick = () => {
+    router.back();
+  };
 
   const getSalesRepIDs = async () => {
     try {
@@ -132,11 +138,9 @@ export const AddOrder = () => {
         setLabItem(defaultLab);
       }
       else if (response?.status == 422) {
-        console.log(response,"sss")
         const validationerrors = response?.error_data;
          setErrors(validationerrors);
       }
-
     } catch (err: any) {
       console.log(err);
     }
@@ -233,12 +237,16 @@ export const AddOrder = () => {
 
   return (
     <Container maxWidth="md">
-      <Box sx={{ marginTop: 8 }}>
+       <Button variant="contained" color="primary" onClick={handleClick}>
+      Back
+    </Button>
+      <Box sx={{ marginTop: 8 }}>  
         <Typography variant="h4" component="h1" gutterBottom>
           {pathname?.includes("/test-kits/update-order")
             ? "Update Order"
             : "Add New Order"}
         </Typography>
+
         <Box
           sx={{
             display: "flex",
@@ -333,16 +341,16 @@ export const AddOrder = () => {
           <Autocomplete
             disablePortal
             id="combo-box-demo"
-            options={
-              testKitsStatusConstants?.length ? testKitsStatusConstants : []
-            }
+            options={ testKitsStatusConstants?.length ? testKitsStatusConstants : []}
             getOptionLabel={(option: any) => option.title}
+            disabled={!order_id}
             onChange={handleStatus}
             onFocus={getSalesRepIDs}
             value={selectedStatus||null}
             sx={{ width: 300 }}
             renderInput={(params) => (
-              <TextField {...params} label="Select Status" />
+              <TextField {...params} label="Select Status"
+               />
             )}
           />
            {singleOrderData?.status ? "":<p style={{ color: 'red',}}> {errors?.status}</p>}
@@ -413,10 +421,10 @@ export const AddOrder = () => {
             Submit
           </Button>
           <LoadingComponent loading={loading} />
-          <Toaster closeButton richColors position="top-right" />
         </Box>
       </Box>
       <ErrorMessages keyname="key" errorMessages={errors}/>
+      <Toaster closeButton richColors position="top-right" />
     </Container>
   );
 };

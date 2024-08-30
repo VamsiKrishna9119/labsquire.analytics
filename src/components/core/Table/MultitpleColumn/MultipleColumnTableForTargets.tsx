@@ -23,6 +23,7 @@ interface pageProps {
   getData?: any;
   anotherSumValues?: any;
   paginationDetails?: any;
+  removeSortingForColumnIds?:any;
   // page?: string | number;
   // limit?: string | number;
 }
@@ -37,18 +38,15 @@ const MultipleColumnsTableForTargets: FC<pageProps> = ({
   paginationDetails,
 }) => {
   const [sorting, setSorting] = useState<SortingState>([]);
-  let removeSortingForColumnIds = [
-    "id",
-    "actions",
-    "1_revenue_generated_amount",
-    "facilityName",
-    "labName",
-    "salesRepName",
-    "kitItemName",
+  let removeSortingForColumnIds=[
+      "id",
+      "facilityName",
+      "labName",
+      "salesRepName",
+      "kitItemName",
+      "actions",
   ];
-
   const pathname = usePathname();
-
   const table = useReactTable({
     columns,
     data,
