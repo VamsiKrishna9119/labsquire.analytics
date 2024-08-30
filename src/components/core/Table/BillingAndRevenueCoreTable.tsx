@@ -52,6 +52,8 @@ const BillingAndRevenueCoreTable: FC<pageProps> = ({
     debugTable: true,
   });
 
+  const params = useSearchParams();
+
   let removeSortingForColumnIds = [
     "id",
     "actions",
@@ -61,9 +63,11 @@ const BillingAndRevenueCoreTable: FC<pageProps> = ({
   ];
 
   const useParams = useSearchParams();
+  const pathname = usePathname();
   const [searchParams, setSearchParams] = useState(
     Object.fromEntries(new URLSearchParams(Array.from(useParams.entries())))
   );
+  console.log(data, "data");
 
   useEffect(() => {
     setSearchParams(
@@ -260,25 +264,26 @@ const BillingAndRevenueCoreTable: FC<pageProps> = ({
           >
             <td className="cell">Total</td>
             <td className="cell"></td>
-
-            {headerMonths?.map((item: any, index: number) => {
-              return (
-                <>
-                  <td
-                    key={index}
-                    className="cell"
-                    style={{ cursor: "pointer" }}
-                  >
-                    {tabValue == "revenue"
-                      ? formatMoney(totalSumValues?.[item]?.[0])
-                      : totalSumValues[item]?.[0]?.toLocaleString()}
-                  </td>
-                  <td className="cell">
-                    {formatMoney(totalSumValues?.[item]?.[1])}
-                  </td>
-                </>
-              );
-            })}
+            {!pathname?.includes("/edit-target")
+              ? headerMonths?.map((item: any, index: number) => {
+                  return (
+                    <>
+                      <td
+                        key={index}
+                        className="cell"
+                        style={{ cursor: "pointer" }}
+                      >
+                        {tabValue == "revenue"
+                          ? formatMoney(totalSumValues?.[item]?.[0])
+                          : totalSumValues[item]?.[0]?.toLocaleString()}
+                      </td>
+                      <td className="cell">
+                        {formatMoney(totalSumValues?.[item]?.[1])}
+                      </td>
+                    </>
+                  );
+                })
+              : ""}
 
             <td
               className="cell"

@@ -443,3 +443,12 @@ export const getUniqueMonthsForArDashboard = (data: any) => {
   let uniqueMonths = Array.from(new Set(descendingOrder));
   return uniqueMonths;
 };
+
+export const getUniqueCaseTypes = (data: any) => {
+  let caseTypeArray = data?.map(
+    (item: any) => item.month_wise[0].case_type_wise[0].case_type_name
+  );
+  let uniqueCaseTypes = Array.from(new Set(caseTypeArray));
+  console.log(uniqueCaseTypes, "caseTypeArray");
+  return uniqueCaseTypes;
+};

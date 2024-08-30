@@ -1,10 +1,11 @@
-import ArCaseTypeWiseTargets from "@/components/ArDashboard/EditArTarget";
+"use client";
+import { EditCaseTypeWiseTargets } from "@/components/ArDashboard/EditCaseTypeWiseTargets";
 import { Suspense } from "react";
 
 const EditTargetPage = () => {
   return (
     <Suspense>
-      <ArCaseTypeWiseTargets />
+      <EditCaseTypeWiseTargets />
     </Suspense>
   );
 };
