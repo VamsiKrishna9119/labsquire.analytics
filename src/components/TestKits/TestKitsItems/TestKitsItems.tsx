@@ -2,7 +2,7 @@
 import MultipleColumnsTableForTargets from '@/components/core/Table/MultitpleColumn/MultipleColumnTableForTargets';
 import { prepareURLEncodedParams } from '@/components/utils/prepareUrlEncodedParams';
 import { addKitItemAPI,deleteKitItemAPI, getAllKitsItemsAPI, upadateKitItemIdAPI } from '@/services/testKitsAPI';
-import { Button, IconButton } from '@mui/material';
+import { Button, IconButton, Tooltip } from '@mui/material';
 import EditIcon from "@mui/icons-material/Edit";
 import DeleteIcon from "@mui/icons-material/Delete";
 import { DeleteDialog } from '@/components/core/Dialogs/DeleteDialog';
@@ -176,6 +176,8 @@ const deleteKitItem = async () => {
           cell: (info: any) => {
             return (
               <span style={{ display: "flex" }}>
+
+                  <Tooltip title="Edit">
                 <IconButton
                   onClick={()=>{
                     handleClick(info)
@@ -183,7 +185,9 @@ const deleteKitItem = async () => {
                 >
                   <EditIcon/>
                 </IconButton>
-
+                </Tooltip>
+                
+                <Tooltip title="Delete">
                 <IconButton
                   onClick={() => {
                     setDeleteItemID(info.row?.original?.lab_kit_items_id)
@@ -192,6 +196,7 @@ const deleteKitItem = async () => {
                 >
                   <DeleteIcon/>
                 </IconButton>
+                </Tooltip>
               </span>
             );
           },
@@ -224,6 +229,7 @@ const deleteKitItem = async () => {
           columns={[...kitsitemscolumns,...actionTestItemsColumns]}
           getData={getAllKitsItems}
           searchParams={searchParams}
+          
         />
           <DeleteDialog
           open={open}
@@ -241,7 +247,6 @@ const deleteKitItem = async () => {
            name={name}
            setName={setName}
            errors={errors}
-           setErrors={setErrors}
           />
           <AddKitItemDialog
             uploading={uploading}
@@ -249,7 +254,6 @@ const deleteKitItem = async () => {
             addKitItemDialogOpen={addKitItemDialogOpen}
             name={name}
             errors={errors}
-            setErrors={setErrors}
             setName={setName}
             setAddKitItemDialogOpen={setAddKitItemDialogOpen}
             handleAddKitItemsClose={handleAddKitItemsClose}

@@ -6,7 +6,7 @@ import {
 } from "@/services/testKitsAPI";
 import EditIcon from "@mui/icons-material/Edit";
 import DeleteIcon from "@mui/icons-material/Delete";
-import { IconButton } from "@mui/material";
+import { IconButton, Tooltip } from "@mui/material";
 import { addSerial } from "@/lib/Pipes/addSerial";
 import { useEffect, useState } from "react";
 import MultipleColumnsTableForTargets from "../core/Table/MultitpleColumn/MultipleColumnTableForTargets";
@@ -211,6 +211,7 @@ export const TestKits = () => {
       cell: (info: any) => {
         return (
           <span style={{ display: "flex" }}>
+             <Tooltip title="Edit">
             <IconButton
               onClick={() => {
                 router.push(
@@ -220,6 +221,9 @@ export const TestKits = () => {
             >
               <EditIcon />
             </IconButton>
+            </Tooltip>
+
+            <Tooltip title="Delete">
             <IconButton
               onClick={() => {
                 setDeleteOrderID(info.row?.original?.labKitOrders);
@@ -228,6 +232,7 @@ export const TestKits = () => {
             >
               <DeleteIcon />
             </IconButton>
+            </Tooltip>
           </span>
         );
       },

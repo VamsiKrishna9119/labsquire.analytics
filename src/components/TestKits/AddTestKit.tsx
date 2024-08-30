@@ -25,11 +25,13 @@ import {
   numberAllowedTextField,
 } from "@/lib/constants/regexFormats";
 import { useParams, usePathname, useRouter } from "next/navigation";
-import { DatePicker } from "rsuite";
+import { DatePicker, DateRangePicker } from "rsuite";
 import "rsuite/dist/rsuite.css";
 import { toast, Toaster } from "sonner";
 import ErrorMessages from "../core/ErrorMessage/ErrorMessages";
 import LoadingComponent from "../core/LoadingComponent";
+import { isBefore } from "rsuite/esm/internals/utils/date";
+
 
 export const AddOrder = () => {
   const[loading,setLoading]=useState<boolean>(false)
@@ -49,6 +51,12 @@ export const AddOrder = () => {
   const handleClick = () => {
     router.back();
   };
+
+  const today = new Date();
+
+const shouldDisableDate = (date: Date) => {
+  return date < today;
+};
 
   const getSalesRepIDs = async () => {
     try {
@@ -299,8 +307,9 @@ export const AddOrder = () => {
             )}
           />
           {singleOrderData?.salesRepId ? "": <p style={{ color: 'red',}}> {errors?.salesRepId}</p>}
-
           <DatePicker
+            defaultValue={new Date()}
+            shouldDisableDate={date => isBefore(date, new Date())}
             className="defaultTextField"
             placeholder="Requested Date"
             value={singleOrderData?.requestedDate ? new Date(singleOrderData.requestedDate) : null}
@@ -313,8 +322,7 @@ export const AddOrder = () => {
               })
             }
             format="dd/MM/yyyy"
-            editable={false}
-          />
+            /> 
        {singleOrderData?.requestedDate ? "": <p style={{ color: 'red',}}> {errors?.requestedDate}</p>}
 
           <Autocomplete
