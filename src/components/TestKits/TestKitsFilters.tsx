@@ -36,7 +36,7 @@ export const TestKitsFilter = ({
             </li>
             <li className="eachFilterLists">
               <Button 
-             className="defaultBtn"
+             className="defaultBtn itemBtn"
                 onClick={() => {
                   router.push(`/test-kits/add-order`);
                 }}
@@ -46,7 +46,7 @@ export const TestKitsFilter = ({
             </li>
             <li className="eachFilterLists">
               <Button
-              className="defaultBtn itemBtn"
+              className="defaultBtn "
                 onClick={() => {
                   router.push(`/test-kit-items`);
                 }}

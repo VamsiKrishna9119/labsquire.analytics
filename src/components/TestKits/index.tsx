@@ -215,6 +215,7 @@ export const TestKits = () => {
              <Tooltip title="Edit">
             <IconButton
                   sx={{
+                    paddingLeft:"0",
                     ":hover": {
                       backgroundColor: "transparent",
                     },

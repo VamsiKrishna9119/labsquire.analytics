@@ -7,6 +7,7 @@ import EditIcon from "@mui/icons-material/Edit";
 import DeleteIcon from "@mui/icons-material/Delete";
 import { DeleteDialog } from '@/components/core/Dialogs/DeleteDialog';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { ArrowBack } from "@mui/icons-material";
 import React, { useEffect, useState } from 'react'
 import { kitsitemscolumns } from './kitsitemscolumns';
 import Image from "next/image";
@@ -181,6 +182,7 @@ const deleteKitItem = async () => {
                   <Tooltip title="Edit">
                 <IconButton
                    sx={{
+                    paddingLeft:"0",
                     ":hover": {
                       backgroundColor: "transparent",
                     },
@@ -232,13 +234,21 @@ const deleteKitItem = async () => {
       }, []);
       
   return (
-    <div className='tableFiltersContainer'>
-      <Button
+    <div className='tableFiltersContainer testKitItemsTable'>
+      <div style={{display:"flex",alignItems:"center",paddingBottom:"10px",}}>
+      {/* <Button
         onClick={handleBack}
             >
          Back
-      </Button>
+      </Button> */}
+      <div
+           onClick={handleBack}
+            className="w-[30px] h-[30px] border border-[#BF1B39] flex items-center justify-center mr-5 rounded cursor-pointer hover:bg-#bf1b39"
+          >
+            <ArrowBack className="w-[20px] text-[#bf1b39]" />
+          </div>
       <Button
+     className="defaultBtn itemBtn"
           onClick={() => {
           setName("")
           handleClickAdd()
@@ -246,8 +256,10 @@ const deleteKitItem = async () => {
             >
       Add Test Kit Item
       </Button>
-
-      <MultipleColumnsTableForTargets
+      </div>
+    
+<div className="s-no">
+<MultipleColumnsTableForTargets
           data={testKitsItemsData}
           loading={loading}
           columns={[...kitsitemscolumns,...actionTestItemsColumns]}
@@ -255,6 +267,8 @@ const deleteKitItem = async () => {
           searchParams={searchParams}
           
         />
+</div>
+  
           <DeleteDialog
           open={open}
           label={"Are you Sure? You want to delete Item?"}

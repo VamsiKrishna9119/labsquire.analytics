@@ -33,7 +33,7 @@ const AddKitItemDialog=({
         open={addKitItemDialogOpen}        
       >
         <DialogTitle className="popupHeader">
-         <div style={{display:"flex"}}>
+      
           <h3 className="heading">ADD KIT ITEMS</h3>
           <IconButton
             aria-label="close"
@@ -49,14 +49,15 @@ const AddKitItemDialog=({
               alt="image"
               width={24}
               height={24}
-              src="/actions/close-icon.svg"
+              src="close-icon.svg"
             />
           </IconButton>
-          </div>
+       
         </DialogTitle>
         <DialogContent className="popupBody">
 
            <TextField
+           className="defaultTextField"
             placeholder="Enter Kit Item Name"
             onChange={handleInputChange}
             value={name ||''}
@@ -67,7 +68,7 @@ const AddKitItemDialog=({
               },
             }}
           />
-         {name ? "":<p style={{ color: 'red',}}> {errors?.name}</p>}
+         {name ? "":<p style={{ color: 'red',fontSize:"12px",}}> {errors?.name}</p>}
         </DialogContent>
         <DialogActions className="popupFooter">
           <Button className="defaultBtn" autoFocus onClick={() => {
