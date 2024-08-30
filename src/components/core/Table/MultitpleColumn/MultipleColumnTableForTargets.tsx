@@ -14,6 +14,7 @@ import { caseTypesData } from "@/lib/constants";
 import { usePathname } from "next/navigation";
 import { TablePaginationComponent } from "./TablePagination";
 
+
 interface pageProps {
   columns: any[];
   data: any[];

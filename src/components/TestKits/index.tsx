@@ -8,6 +8,7 @@ import EditIcon from "@mui/icons-material/Edit";
 import DeleteIcon from "@mui/icons-material/Delete";
 import { IconButton, Tooltip } from "@mui/material";
 import { addSerial } from "@/lib/Pipes/addSerial";
+import Image from "next/image";
 import { useEffect, useState } from "react";
 import MultipleColumnsTableForTargets from "../core/Table/MultitpleColumn/MultipleColumnTableForTargets";
 import { remainingColumns, testKitCoulumns } from "./testkitcolumns";
@@ -160,9 +161,9 @@ export const TestKits = () => {
       enableSorting: false,
       header: () => <span>Kit Status</span>,
       footer: (props: any) => props.column.id,
-      width: "60px",
-      minWidth: "60px",
-      maxWidth: "60px",
+      width: "100px",
+      minWidth: "100px",
+      maxWidth: "100px",
       cell: (info: any) => {
         return (
           <div>
@@ -213,24 +214,46 @@ export const TestKits = () => {
           <span style={{ display: "flex" }}>
              <Tooltip title="Edit">
             <IconButton
+                  sx={{
+                    ":hover": {
+                      backgroundColor: "transparent",
+                    },
+                  }}
               onClick={() => {
                 router.push(
                   `/test-kits/update-order/${info.row?.original?.labKitOrders}`
                 );
               }}
             >
-              <EditIcon />
+              {/* <EditIcon /> */}
+              <Image
+            alt="image"
+            width={18}
+            height={18}
+        src="/action-edit-icon.svg"
+          />
             </IconButton>
             </Tooltip>
 
             <Tooltip title="Delete">
             <IconButton
+                  sx={{
+                    ":hover": {
+                      backgroundColor: "transparent",
+                    },
+                  }}
               onClick={() => {
                 setDeleteOrderID(info.row?.original?.labKitOrders);
                 handleClickOpen();
               }}
             >
-              <DeleteIcon />
+              {/* <DeleteIcon /> */}
+              <Image
+            alt="image"
+            width={18}
+            height={18}
+        src="/delete-icon.svg"
+          />
             </IconButton>
             </Tooltip>
           </span>
@@ -285,7 +308,7 @@ export const TestKits = () => {
   }, [orderID]);
 
   return (
-    <div id="salesRepSalaries">
+    <div id="testKits">
       <TestKitsFilter
         setOrderID={setOrderID}
         getAllTestKits={getAllTestKits}
@@ -309,11 +332,12 @@ export const TestKits = () => {
           totalSumValues={[]}
         />
         <div
-          style={{
-            display: "flex",
-            justifyContent: "flex-end",
-            width: "100%",
-          }}
+        className="listingPagination"
+          // style={{
+          //   display: "flex",
+          //   justifyContent: "flex-end",
+          //   width: "100%",
+          // }}
         >
           <TablePaginationComponent
             captureRowPerItems={captureRowPerItems}

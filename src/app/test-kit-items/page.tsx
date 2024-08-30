@@ -5,7 +5,7 @@ import { Suspense } from "react";
 const TestKitItemsPage = () => {
     return (
       <Suspense>
-        <div>
+        <div style={{maxWidth:"1000px",margin:"auto",}}>
           <TestKitItems/>
         </div>
       </Suspense>

@@ -9,6 +9,7 @@ import { DeleteDialog } from '@/components/core/Dialogs/DeleteDialog';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import React, { useEffect, useState } from 'react'
 import { kitsitemscolumns } from './kitsitemscolumns';
+import Image from "next/image";
 import { toast, Toaster } from 'sonner';
 import UpdateKitItemsDialoge from './UpdateKitItemsDialog';
 import AddKitItemDialog from './AddKitItemsDialog';
@@ -179,22 +180,45 @@ const deleteKitItem = async () => {
 
                   <Tooltip title="Edit">
                 <IconButton
+                   sx={{
+                    ":hover": {
+                      backgroundColor: "transparent",
+                    },
+                  }}
                   onClick={()=>{
                     handleClick(info)
                   }}
                 >
-                  <EditIcon/>
+                  {/* <EditIcon/> */}
+                  <Image
+            alt="image"
+            width={18}
+            height={18}
+        src="/action-edit-icon.svg"
+          />
                 </IconButton>
                 </Tooltip>
                 
                 <Tooltip title="Delete">
                 <IconButton
+                   sx={{
+                   
+                    ":hover": {
+                      backgroundColor: "transparent",
+                    },
+                  }}
                   onClick={() => {
                     setDeleteItemID(info.row?.original?.lab_kit_items_id)
                     handleClickOpen()
                   }}
                 >
-                  <DeleteIcon/>
+                  {/* <DeleteIcon/> */}
+                  <Image
+            alt="image"
+            width={18}
+            height={18}
+                 src="/delete-icon.svg"
+          />
                 </IconButton>
                 </Tooltip>
               </span>
@@ -208,7 +232,7 @@ const deleteKitItem = async () => {
       }, []);
       
   return (
-    <div>
+    <div className='tableFiltersContainer'>
       <Button
         onClick={handleBack}
             >

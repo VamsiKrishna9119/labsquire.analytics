@@ -1,5 +1,7 @@
 import { Button, Grid, TextField } from "@mui/material";
 import { useRouter } from "next/navigation";
+import ExportButton from "../core/ExportButton/ExportButton";
+
 
 export const TestKitsFilter = ({
   setOrderID,
@@ -23,8 +25,9 @@ export const TestKitsFilter = ({
           <ul className="filterLists">
             <li className="eachFilterLists">
               <TextField
+                className="formItemInput"
                 id="outlined-basic"
-                label="OrderID"
+                placeholder="OrderID"
                 variant="outlined"
                 onChange={handelOrderIDChange}
                 type="search"
@@ -32,7 +35,8 @@ export const TestKitsFilter = ({
               />
             </li>
             <li className="eachFilterLists">
-              <Button
+              <Button 
+             className="defaultBtn"
                 onClick={() => {
                   router.push(`/test-kits/add-order`);
                 }}
@@ -42,6 +46,7 @@ export const TestKitsFilter = ({
             </li>
             <li className="eachFilterLists">
               <Button
+              className="defaultBtn itemBtn"
                 onClick={() => {
                   router.push(`/test-kit-items`);
                 }}
@@ -50,13 +55,20 @@ export const TestKitsFilter = ({
               </Button>
             </li>
             <li className="eachFilterLists">
-              <Button
+              {/* <Button
+               className="exportButton"
                 onClick={() => {
                   getAllTestOrdersExport();
                 }}
               >
                 Export{" "}
-              </Button>
+              </Button> */}
+              <ExportButton
+                  onClick={() => {
+                    getAllTestOrdersExport();
+                  }}
+             
+              />
             </li>
           </ul>
         </Grid>

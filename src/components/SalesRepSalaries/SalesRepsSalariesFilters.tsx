@@ -68,6 +68,7 @@ const SalesRepsSalariesFilters = ({
             <Grid container alignItems="center">
                 <Grid item xs={3}>
                     <h4>Sales Representatives Salaries</h4>
+                    
                 </Grid>
                 <Grid item xs={9}>
                     <ul className="filterLists">

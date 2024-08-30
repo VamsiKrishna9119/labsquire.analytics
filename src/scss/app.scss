@@ -133,6 +133,20 @@ table {
       &:not(:last-child) {
         margin-right: 1em;
       }
+      .defaultBtn{
+        border-radius: 6px !important;
+        border: 1px solid #bf1b39 !important;
+        background: #bf1b39 !important;
+        color: #fff !important;
+        height: 32px !important;
+        font-size: 14px !important;
+        padding: 0 10px !important;
+        &.itemBtn{
+          background-color: #28b4a6!important;
+          border: 1px solid #28b4a6!important;
+          color: #fff;
+        }
+      }
     }
   }
 
@@ -525,6 +539,7 @@ table {
     // z-index: 999;
   }
 }
+// salesRepsSalaries
 
 #salesRepSalaries {
   .table {
@@ -735,6 +750,134 @@ table {
 #salesRepSalaries .tableContainer .tbody .table-row .cell:first-child {
   z-index: 1 !important;
 }
+
+// testKits
+
+#testKits {
+  .table {
+    padding: 0;
+  }
+
+  .s-no {
+    table {
+      thead th:first-child,
+      tbody td:first-child,
+      tfoot td:first-child {
+        width: 50px !important;
+        max-width: 50px !important;
+      }
+
+      // tfoot td:first-child {
+      //   font-size: 10px;
+      // }
+    }
+    .listingPagination{
+      .MuiPaper-root {
+        align-items: center;
+        padding: 5px 10px !important;
+        width: 100%;
+        min-width: 100%;
+        background: #eef2f5;
+        border: .578032px solid transparent;
+        border-radius: 7.31213px;
+        box-shadow: none;
+        gap: 1rem;
+      }
+    }
+  }
+  .tableContainer {
+    overflow: auto;
+    // padding: 0 !important;
+    height: calc(100vh - 230px);
+    overflow: auto;
+    scroll-behavior: smooth;
+    // background-color: #fff;
+    td {
+      input {
+        max-width: 100%;
+      }
+    }
+  }
+
+  .tableContainer .thead .table-row .cell:first-child {
+    border-left: 0.633951px solid #e0e0e0 !important;
+    position: sticky !important;
+    left: 0 !important;
+    background: #f0edff !important;
+    z-index: 9;
+  }
+
+  .tableContainer .tbody .table-row .cell:first-child {
+    border-left: 0.633951px solid #e0e0e0 !important;
+    position: sticky !important;
+    left: 0 !important;
+    background: #fff !important;
+    z-index: 999;
+  }
+
+  .tableContainer .thead .table-row .cell:nth-child(2) {
+    border-left: 0.633951px solid #e0e0e0 !important;
+    position: sticky !important;
+    left: 60px !important;
+    background: #f0edff !important;
+    z-index: 9999;
+  }
+
+
+  .tableContainer .tbody .table-row .cell:nth-child(2) {
+    border-right: 0.633951px solid #e0e0e0 !important;
+    position: sticky !important;
+    left: 60px !important;
+    background: #fff !important;
+    z-index: 999;
+  }
+
+  .tableContainer .thead .table-row .cell:last-child {
+    border-left: 0.633951px solid #e0e0e0 !important;
+    position: sticky !important;
+    right: 0px !important;
+    background: #f0edff !important;
+    // z-index: 9999;
+  }
+
+  // .tableContainer .thead .table-row .cell:nth-last-child(2){
+  //   border-left: 0.633951px solid #e0e0e0 !important;
+  //   position: sticky !important;
+  //   right: 115px !important;
+  //   background: #f0edff !important;
+  //   // z-index: 9999;
+  // }
+
+  .tableContainer .tbody .table-row .cell:last-child {
+    border-left: 0.633951px solid #e0e0e0 !important;
+    position: sticky !important;
+    right: 0px !important;
+    background: #fff !important;
+    // z-index: 999;
+  }
+  // .tableContainer .tbody .table-row .cell:nth-last-child(2) {
+  //   border-left: 0.633951px solid #e0e0e0 !important;
+  //   position: sticky !important;
+  //   right: 115px !important;
+  //   background: #fff !important;
+  //   // z-index: 999;
+  // }
+
+  .tableContainer .tfootRow {
+    display: none;
+  }
+}
+#testKits {
+  border-radius: 15px;
+  overflow: hidden;
+}
+#testKits .tableContainer .tbody .table-row .cell:nth-child(2),
+#testKits .tableContainer .tbody .table-row .cell:first-child {
+  z-index: 1 !important;
+}
+
+// casedata
+
 #caseTypesData {
   .table {
     padding: 0;

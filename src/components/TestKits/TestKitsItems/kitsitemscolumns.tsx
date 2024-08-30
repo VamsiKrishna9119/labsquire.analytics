@@ -17,9 +17,9 @@ export const kitsitemscolumns=[
         enableSorting: false,
         header: () => <span>KitItemsName</span>,
         footer: (props: any) => props.column.id,
-        width: "60px",
-        minWidth: "60px",
-        maxWidth: "60px",
+        width: "300px",
+        minWidth: "300px",
+        maxWidth: "300px",
         cell: (info: any) => {
           return <span>{info.getValue()}</span>;
         },
