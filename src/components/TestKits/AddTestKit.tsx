@@ -7,7 +7,9 @@ import {
   Typography,
   Box,
   Autocomplete,
+  Grid,
 } from "@mui/material";
+import { ArrowBack } from "@mui/icons-material";
 import {
   addTestKitOrderAPI,
   getAllFacilityIDsAPI,
@@ -32,21 +34,21 @@ import ErrorMessages from "../core/ErrorMessage/ErrorMessages";
 import LoadingComponent from "../core/LoadingComponent";
 import { isBefore } from "rsuite/esm/internals/utils/date";
 
-
 export const AddOrder = () => {
-  const[loading,setLoading]=useState<boolean>(false)
+  const [loading, setLoading] = useState<boolean>(false);
   const [selectedstatus, setSelectedStatus] = useState<any>("");
   const [salesRepId, setSalesRepID] = useState<any>([]);
   const [facilityId, setFacilityId] = useState<any>([]);
   const [kitOrderData, setKitOderDate] = useState<any | null>({});
-  const [errors,setErrors]= useState<any>({})
+  const [errors, setErrors] = useState<any>({});
   const [KitItemId, setKitItemId] = useState<any>([]);
   const [labItem, setLabItem] = useState<any>();
-  const [singleOrderData, setSingleOrderData] = useState<any>({status:"REQUESTED"});
+  const [singleOrderData, setSingleOrderData] = useState<any>({
+    status: "REQUESTED",
+  });
   const { order_id } = useParams();
   const pathname = usePathname();
   const router = useRouter();
-
 
   const handleClick = () => {
     router.back();
@@ -54,9 +56,9 @@ export const AddOrder = () => {
 
   const today = new Date();
 
-const shouldDisableDate = (date: Date) => {
-  return date < today;
-};
+  const shouldDisableDate = (date: Date) => {
+    return date < today;
+  };
 
   const getSalesRepIDs = async () => {
     try {
@@ -64,32 +66,30 @@ const shouldDisableDate = (date: Date) => {
       if (response?.status == 200 || response?.status == 201) {
         setSalesRepID(response?.data);
       }
-    } catch (err: any) {
+    } catch (err) {
       console.log(err);
     }
   };
 
   const addTestKitOrder = async () => {
-    setLoading(true)
+    setLoading(true);
     try {
       let body = {
-        ...singleOrderData
+        ...singleOrderData,
       };
       const response = await addTestKitOrderAPI(body);
       if (response?.status == 200 || response?.status == 201) {
         setSalesRepID(response?.data);
         toast.success(response?.message || "Add test kit order Successfuly");
-        router.push("/test-kits");  
-      }
-      else if (response?.status == 422) {
+        router.push("/test-kits");
+      } else if (response?.status == 422) {
         const validationerrors = response?.error_data;
-         setErrors(validationerrors);
+        setErrors(validationerrors);
       }
     } catch (err: any) {
       console.log(err);
-    }
-    finally{
-      setLoading(false)
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -111,50 +111,48 @@ const shouldDisableDate = (date: Date) => {
     try {
       const response = await getSingleKitOrderAPI(order_id);
       if (response?.status == 200 || response?.status == 201) {
-       setSingleOrderData(response?.data)
+        setSingleOrderData(response?.data);
       }
-    } catch (err: any) {
+    } catch (err) {
       console.log(err);
     }
   };
 
   const updateSingleOrder = async () => {
-    setLoading(true)
+    setLoading(true);
     try {
       const body = {
-        id:singleOrderData?.id,
-        orderId:singleOrderData?.orderId,
-        labId:singleOrderData?.labId,
-        facilityId:singleOrderData?.facilityId,
-        salesRepId:singleOrderData?.salesRepId,
-        requestedDate:singleOrderData?.requestedDate,
-        approvedDate:singleOrderData?.approvedDate,
+        id: singleOrderData?.id,
+        orderId: singleOrderData?.orderId,
+        labId: singleOrderData?.labId,
+        facilityId: singleOrderData?.facilityId,
+        salesRepId: singleOrderData?.salesRepId,
+        requestedDate: singleOrderData?.requestedDate,
+        approvedDate: singleOrderData?.approvedDate,
         approvedBy: singleOrderData?.approvedBy,
-        deliveredDate:singleOrderData?.deliveredDate,
-        deliveredBy:singleOrderData?.deliveredBy,
-        deliveryTrackNumber:singleOrderData?.deliveryTrackNumber,
-        kitItemId:singleOrderData?. kitItemId,
-        kitItemQty:singleOrderData?.kitItemQty,
-        status:singleOrderData?.value,
+        deliveredDate: singleOrderData?.deliveredDate,
+        deliveredBy: singleOrderData?.deliveredBy,
+        deliveryTrackNumber: singleOrderData?.deliveryTrackNumber,
+        kitItemId: singleOrderData?.kitItemId,
+        kitItemQty: singleOrderData?.kitItemQty,
+        status: singleOrderData?.value,
       };
-      const response = await UpdateSingleOrderAPI(order_id,body);
+      const response = await UpdateSingleOrderAPI(order_id, body);
       if (response?.status == 200 || response?.status == 201) {
-        router.back()
-        toast.success(response?.message || "Update Successfully")
+        router.back();
+        toast.success(response?.message || "Update Successfully");
         const defaultLab = testKitsLabConstants?.find(
           (item: any) => item?.id == response?.data?.labId
         )?.title;
         setLabItem(defaultLab);
-      }
-      else if (response?.status == 422) {
+      } else if (response?.status == 422) {
         const validationerrors = response?.error_data;
-         setErrors(validationerrors);
+        setErrors(validationerrors);
       }
     } catch (err: any) {
       console.log(err);
-    }
-    finally{
-      setLoading(false)
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -166,30 +164,30 @@ const shouldDisableDate = (date: Date) => {
       }
     } catch (err: any) {
       console.log(err);
-    } 
+    }
   };
 
   const onFieldsChange = (event?: any) => {
-      const { name, value } = event?.target;
-      if (value && checkAllowedValidText(value)) {
-        setSingleOrderData((prev: any) => ({
-          ...prev,
-          [name]: value,
-        }));
-      } else {
-        let temp = { ...singleOrderData };
-        delete temp[name];
-        setSingleOrderData(temp);
-      }
-   };
-   
-  const handleLabChange = (event: any, newValue: any) => {
-      setSingleOrderData((prevData: any) => ({
-        ...prevData,
-        labId: newValue?.id,
+    const { name, value } = event?.target;
+    if (value && checkAllowedValidText(value)) {
+      setSingleOrderData((prev: any) => ({
+        ...prev,
+        [name]: value,
       }));
+    } else {
+      let temp = { ...singleOrderData };
+      delete temp[name];
+      setSingleOrderData(temp);
+    }
   };
-  
+
+  const handleLabChange = (event: any, newValue: any) => {
+    setSingleOrderData((prevData: any) => ({
+      ...prevData,
+      labId: newValue?.id,
+    }));
+  };
+
   const handleFacilityChange = (event: any, newValue: any) => {
     setSingleOrderData((prevData: any) => ({
       ...prevData,
@@ -200,10 +198,10 @@ const shouldDisableDate = (date: Date) => {
   const handleSaledRepChange = (event: any, newValue: any) => {
     setSingleOrderData((prevData: any) => ({
       ...prevData,
-      salesRepId : newValue?.id,
+      salesRepId: newValue?.id,
     }));
   };
-  
+
   const handleKitItemChange = (event: any, newValue: any) => {
     setSingleOrderData((prevData: any) => ({
       ...prevData,
@@ -212,7 +210,7 @@ const shouldDisableDate = (date: Date) => {
   };
 
   const handleStatus = (event: any, newValue: any) => {
-    setErrors([])
+    setErrors([]);
     setSingleOrderData((prevData: any) => ({
       ...prevData,
       status: newValue?.value,
@@ -235,205 +233,315 @@ const shouldDisableDate = (date: Date) => {
     (item: any) => item?.facility_id === singleOrderData?.facilityId
   );
   const selectedSalesRep = salesRepId?.find(
-    (item: any) => item?.id === singleOrderData?.salesRepId   
+    (item: any) => item?.id === singleOrderData?.salesRepId
   );
   const selectedKitItem = KitItemId?.find(
     (item: any) => item?.lab_kit_items_id === singleOrderData?.kitItemId
   );
-  const selectedStatus= testKitsStatusConstants?.find(
+  const selectedStatus = testKitsStatusConstants?.find(
     (item: any) => item?.value === singleOrderData?.status
   );
 
   return (
-    <Container maxWidth="md">
-       <Button variant="contained" color="primary" onClick={handleClick}>
+    <Container maxWidth="lg">
+      <div id="addOrder">
+        <div className="header">
+          {/* <Button variant="contained" color="primary" onClick={handleClick}>
       Back
-    </Button>
-      <Box sx={{ marginTop: 8 }}>  
-        <Typography variant="h4" component="h1" gutterBottom>
-          {pathname?.includes("/test-kits/update-order")
-            ? "Update Order"
-            : "Add New Order"}
-        </Typography>
+    </Button> */}
+          <div
+            onClick={handleClick}
+            className="w-[30px] h-[30px] border border-[#BF1B39] flex items-center justify-center mr-5 rounded cursor-pointer hover:bg-#bf1b39"
+          >
+            <ArrowBack className="w-[20px] text-[#bf1b39]" />
+          </div>
+          <Typography
+            className="heading"
+            variant="h4"
+            component="h1"
+            gutterBottom
+          >
+            {pathname?.includes("/test-kits/update-order")
+              ? "Update Order"
+              : "Add New Order"}
+          </Typography>
+        </div>
 
-        <Box
-          sx={{
-            display: "flex",
-            flexDirection: "column",
-            gap: 2,
-          }}
-        >
-          <Autocomplete
-            disablePortal
-            id="combo-box-demo"
-            options={testKitsLabConstants?.length ? testKitsLabConstants : []}
-            getOptionLabel={(option: any) => option.title}
-            onChange={handleLabChange}
-            sx={{ width: 300 }}
-            value={selectedLab||null}
-            renderInput={(params) => (
-              <TextField {...params} label="Select lab" 
+        <Box>
+       
+              <Grid container spacing={2}>
+              <Grid item xs={4}>
+            <Autocomplete
+                className="defaultAutoComplete"
+              disablePortal
+              id="combo-box-demo"
+              options={testKitsLabConstants?.length ? testKitsLabConstants : []}
+              getOptionLabel={(option: any) => option.title}
+              onChange={handleLabChange}
+              style={{width:"100%",}}
+              value={selectedLab || null}
+              renderInput={(params) => (
+                <TextField {...params} placeholder="Select lab" />
+              )}
+            />
+            {singleOrderData?.labId ? (
+              ""
+            ) : (
+              <p style={{ color: "red", fontSize:"12px", }}> {errors?.labId}</p>
+            )}
+            </Grid>
+  <Grid item xs={4}>
+            <Autocomplete
+            className="defaultAutoComplete"
+              disablePortal
+              id="combo-box-demo"
+              options={facilityId ? facilityId : []}
+              getOptionLabel={(option: any) => option.facility_name}
+              onChange={handleFacilityChange}
+              onFocus={getAllFacilityIDs}
+              value={selectedFacility || null}
+              style={{width:"100%",}}
+              renderInput={(params) => (
+                <TextField {...params} placeholder="Select Facility" />
+              )}
+            />
+            {singleOrderData?.facilityId ? (
+              ""
+            ) : (
+              <p style={{ color: "red", fontSize:"12px", }}> {errors?.facilityId}</p>
+            )}
+             </Grid>
+             <Grid item xs={4}>
+
+        
+            <Autocomplete
+                className="defaultAutoComplete"
+              disablePortal
+              id="combo-box-demo"
+              options={salesRepId?.length ? salesRepId : []}
+              getOptionLabel={(option: any) => option.name}
+              onChange={handleSaledRepChange}
+              onFocus={getSalesRepIDs}
+              value={selectedSalesRep || null}
+              style={{width:"100%",}}
+              renderInput={(params) => (
+                <TextField {...params} placeholder="Select SalesRep" />
+              )}
+            />
+            {singleOrderData?.salesRepId ? (
+              ""
+            ) : (
+              <p style={{ color: "red" , fontSize:"12px",}}> {errors?.salesRepId}</p>
+            )}
+                 </Grid>
+                 <Grid item xs={4}>
+            <DatePicker
+            style={{width:"100%",}}
+              defaultValue={new Date()}
+              shouldDisableDate={(date) => isBefore(date, new Date())}
+              className="defaultTextField"
+              placeholder="Requested Date"
+              value={
+                singleOrderData?.requestedDate
+                  ? new Date(singleOrderData.requestedDate)
+                  : null
+              }
+              onChange={(date: Date | null) =>
+                onFieldsChange({
+                  target: {
+                    name: "requestedDate",
+                    value: date,
+                  },
+                })
+              }
+              format="dd/MM/yyyy"
+            />
+
+            {singleOrderData?.requestedDate ? (
+              ""
+            ) : (
+              <p style={{ color: "red", fontSize:"12px", }}> {errors?.requestedDate}</p>
+            )}
+</Grid>
+<Grid item xs={4}>
+            <Autocomplete
+                className="defaultAutoComplete"
+              disablePortal
+              id="combo-box-demo"
+              options={KitItemId?.length ? KitItemId : []}
+              getOptionLabel={(option: any) => option.lab_kit_items_name}
+              onChange={handleKitItemChange}
+              value={selectedKitItem || null}
+              style={{width:"100%",}}
+              renderInput={(params) => (
+                <TextField {...params} placeholder="Select Kit Item Name" />
+              )}
+            />
+            {singleOrderData?.kitItemId ? (
+              ""
+            ) : (
+              <p style={{ color: "red", fontSize:"12px", }}> {errors?.kitItemId}</p>
+            )}
+            </Grid>
+            <Grid item xs={4}>
+            <TextField
+            className="defaultTextField "
+              placeholder="Kit Item Quantity"
+              name="kitItemQty"
+              value={singleOrderData.kitItemQty || ""}
+              onChange={onFieldsChange}
+              onInput={numberAllowedTextField}
+              fullWidth
+            />
+            {singleOrderData?.kitItemQty ? (
+              ""
+            ) : (
+              <p style={{ color: "red", fontSize:"12px", }}> {errors?.kitItemQty}</p>
+            )}
+            </Grid>
+            <Grid item xs={4}>
+            <Autocomplete
+                className="defaultAutoComplete"
+              disablePortal
+              id="combo-box-demo"
+              options={
+                testKitsStatusConstants?.length ? testKitsStatusConstants : []
+              }
+              getOptionLabel={(option: any) => option.title}
+              disabled={!order_id}
+              onChange={handleStatus}
+              onFocus={getSalesRepIDs}
+              value={selectedStatus || null}
+              style={{width:"100%",}}
+              renderInput={(params) => (
+                <TextField {...params} placeholder="Select Status" />
+              )}
+            />
+            {singleOrderData?.status ? (
+              ""
+            ) : (
+              <p style={{ color: "red", fontSize:"12px", }}> {errors?.status}</p>
+            )}
+            </Grid>
+            <Grid item xs={4}>
+            {pathname?.includes("/test-kits/update-order") ? (
+              // <TextField
+              // className="defaultTextField"
+              //   type="date"
+              //   placeholder="Approved Date"
+              //   name="approvedDate"
+              //   value={singleOrderData.approvedDate}
+              //   onChange={onFieldsChange}
+              //   fullWidth
+              //   InputLabelProps={{
+              //     shrink: true,
+              //   }}
+              // />
+              <DatePicker
+              style={{width:"100%",}}
+                className="defaultTextField"
+                 placeholder="Approved Date"
+                value={singleOrderData.approvedDate}
+                onChange={onFieldsChange}
+                format="dd/MM/yyyy"
               />
+            ) : (
+              ""
             )}
-          />
-        {singleOrderData?.labId? "": <p style={{ color: 'red',}}> {errors?.labId}</p>}
-
-          <Autocomplete
-            disablePortal
-            id="combo-box-demo"
-            options={facilityId ? facilityId : []}
-            getOptionLabel={(option: any) => option.facility_name}
-            onChange={handleFacilityChange}
-            onFocus={getAllFacilityIDs}
-            value={selectedFacility||null}
-            sx={{ width: 300 }}
-            renderInput={(params) => (
-              <TextField {...params} label="Select Facility" 
+            </Grid>
+            <Grid item xs={4}>
+            {pathname?.includes("/test-kits/update-order") ? (
+              <TextField
+              className="defaultTextField"
+                placeholder="Approved By"
+                name="approved_by"
+                value={kitOrderData.approved_by}
+                onChange={onFieldsChange}
+                fullWidth
               />
+            ) : (
+              ""
             )}
-          />
-             {singleOrderData?.facilityId ? "":<p style={{ color: 'red',}}> {errors?.facilityId}</p>}
-          <Autocomplete
-            disablePortal
-            id="combo-box-demo"
-            options={salesRepId?.length ? salesRepId : []}
-            getOptionLabel={(option: any) => option.name}
-            onChange={handleSaledRepChange}
-            onFocus={getSalesRepIDs}
-            value={selectedSalesRep||null}
-            sx={{ width: 300 }}
-            renderInput={(params) => (
-              <TextField {...params} label="Select SalesRep" />
+            </Grid>
+            <Grid item xs={4}>
+            {pathname?.includes("/test-kits/update-order") ? (
+              // <TextField
+              // className="defaultTextField"
+              //   type="date"
+              //   placeholder="Delivered Date"
+              //   name="delivered_date"
+              //   value={kitOrderData.delivered_date}
+              //   onChange={onFieldsChange}
+              //   fullWidth
+              //   InputLabelProps={{
+              //     shrink: true,
+              //   }}
+              // />
+              <DatePicker
+              style={{width:"100%",}}
+                className="defaultTextField"
+                placeholder="Delivered Date"
+                name="delivered_date"
+                value={kitOrderData.delivered_date}
+                onChange={onFieldsChange}
+                format="dd/MM/yyyy"
+              />
+            ) : (
+              ""
             )}
-          />
-          {singleOrderData?.salesRepId ? "": <p style={{ color: 'red',}}> {errors?.salesRepId}</p>}
-          <DatePicker
-            defaultValue={new Date()}
-            shouldDisableDate={date => isBefore(date, new Date())}
-            className="defaultTextField"
-            placeholder="Requested Date"
-            value={singleOrderData?.requestedDate ? new Date(singleOrderData.requestedDate) : null}
-            onChange={(date: Date | null)=> 
-              onFieldsChange({
-                target: {
-                  name: "requestedDate",
-                  value:date,
-                },
-              })
-            }
-            format="dd/MM/yyyy"
-            /> 
-       {singleOrderData?.requestedDate ? "": <p style={{ color: 'red',}}> {errors?.requestedDate}</p>}
-
-          <Autocomplete
-            disablePortal
-            id="combo-box-demo"
-            options={KitItemId?.length ? KitItemId : []}
-            getOptionLabel={(option: any) => option.lab_kit_items_name}
-            onChange={handleKitItemChange}
-            value={selectedKitItem || null}
-            sx={{ width: 300 }}
-            renderInput={(params) => (
-              <TextField {...params} label="Select Kit Item Name" />
+            </Grid>
+            <Grid item xs={4}>
+            {pathname?.includes("/test-kits/update-order") ? (
+              <TextField
+              className="defaultTextField"
+                placeholder="Delivered By"
+                name="delivered_by"
+                value={singleOrderData.delivered_by}
+                onChange={onFieldsChange}
+                fullWidth
+              />
+            ) : (
+              ""
             )}
-          />
-         {singleOrderData?.kitItemId ? "":<p style={{ color: 'red',}}> {errors?.kitItemId}</p>}
-          <TextField
-            label="Kit Item Quantity"
-            name="kitItemQty"
-            value={singleOrderData.kitItemQty||''}       
-            onChange={onFieldsChange}  
-            onInput={numberAllowedTextField}
-            fullWidth
-          />
-       {singleOrderData?.kitItemQty ? "":<p style={{ color: 'red',}}> {errors?.kitItemQty}</p>}
-          <Autocomplete
-            disablePortal
-            id="combo-box-demo"
-            options={ testKitsStatusConstants?.length ? testKitsStatusConstants : []}
-            getOptionLabel={(option: any) => option.title}
-            disabled={!order_id}
-            onChange={handleStatus}
-            onFocus={getSalesRepIDs}
-            value={selectedStatus||null}
-            sx={{ width: 300 }}
-            renderInput={(params) => (
-              <TextField {...params} label="Select Status"
-               />
+            </Grid>
+            <Grid item xs={4}>
+            {pathname?.includes("/test-kits/update-order") ? (
+              <TextField
+              className="defaultTextField"
+                placeholder="Delivery Track Number"
+                name="deliveryTrackNumber"
+                value={singleOrderData.deliveryTrackNumber || ""}
+                onChange={onFieldsChange}
+                fullWidth
+              />
+            ) : (
+              ""
             )}
-          />
-           {singleOrderData?.status ? "":<p style={{ color: 'red',}}> {errors?.status}</p>}
-          {pathname?.includes("/test-kits/update-order") ? (
-            <TextField
-              type="date"
-              label="Approved Date"
-              name="approvedDate"
-              value={singleOrderData.approvedDate}
-              onChange={onFieldsChange}
-              fullWidth 
-              InputLabelProps={{
-                shrink: true,
+            </Grid>
+            
+          </Grid>
+          <div className="btnBlock">
+          <Button
+          className="submitBtn"
+              variant="contained"
+              color="primary"
+              onClick={() => {
+                pathname?.includes("/test-kits/update-order")
+                  ? updateSingleOrder()
+                  : addTestKitOrder();
               }}
-            />
-          ) : (
-            ""
-          )}
-          {pathname?.includes("/test-kits/update-order") ? (
-            <TextField
-              label="Approved By"
-              name="approved_by"
-              value={kitOrderData.approved_by}
-              onChange={onFieldsChange}
-              fullWidth
-            />
-          ) : (
-            ""
-          )}
-          {pathname?.includes("/test-kits/update-order") ? (
-            <TextField
-              type="date"
-              label="Delivered Date"
-              name="delivered_date"
-              value={kitOrderData.delivered_date}
-              onChange={onFieldsChange}
-              fullWidth
-              InputLabelProps={{
-                shrink: true,
-              }}
-            />
-          ) : (
-            ""
-          )}
-          {pathname?.includes("/test-kits/update-order") ? (
-            <TextField
-              label="Delivered By"
-              name="delivered_by"
-              value={singleOrderData.delivered_by}
-              onChange={onFieldsChange}
-              fullWidth
-            />
-          ) : (
-            ""
-          )}
-          {pathname?.includes("/test-kits/update-order") ? (
-            <TextField
-              label="Delivery Track Number"
-              name="deliveryTrackNumber"
-              value={singleOrderData.deliveryTrackNumber||''}
-              onChange={onFieldsChange}
-              fullWidth                   
-            />
-          ) : (
-            ""
-          )}
-          <Button variant="contained" color="primary" onClick={()=>{pathname?.includes("/test-kits/update-order") ? updateSingleOrder():addTestKitOrder()}}>
-            Submit
-          </Button>
-          <LoadingComponent loading={loading} />
+            >
+              Submit
+            </Button>
+          </div>
+       
+            <LoadingComponent loading={loading} />
+        
+      
         </Box>
-      </Box>
-      <ErrorMessages keyname="key" errorMessages={errors}/>
-      <Toaster closeButton richColors position="top-right" />
+        <ErrorMessages keyname="key" errorMessages={errors} />
+        <Toaster closeButton richColors position="top-right" />
+      </div>
     </Container>
   );
 };

@@ -133,7 +133,7 @@ table {
       &:not(:last-child) {
         margin-right: 1em;
       }
-      .defaultBtn{
+      .defaultBtn {
         border-radius: 6px !important;
         border: 1px solid #bf1b39 !important;
         background: #bf1b39 !important;
@@ -141,9 +141,9 @@ table {
         height: 32px !important;
         font-size: 14px !important;
         padding: 0 10px !important;
-        &.itemBtn{
-          background-color: #28b4a6!important;
-          border: 1px solid #28b4a6!important;
+        &.itemBtn {
+          background-color: #28b4a6 !important;
+          border: 1px solid #28b4a6 !important;
           color: #fff;
         }
       }
@@ -674,7 +674,7 @@ table {
   //   background: #fff !important;
   //   // z-index: 999;
   // }
-  .tableContainer .tbody .table-row .highlight-cell{
+  .tableContainer .tbody .table-row .highlight-cell {
     border-left: 0.633951px solid #e0e0e0 !important;
     // position: sticky !important;
     // right: 230px !important;
@@ -771,14 +771,14 @@ table {
       //   font-size: 10px;
       // }
     }
-    .listingPagination{
+    .listingPagination {
       .MuiPaper-root {
         align-items: center;
         padding: 5px 10px !important;
         width: 100%;
         min-width: 100%;
         background: #eef2f5;
-        border: .578032px solid transparent;
+        border: 0.578032px solid transparent;
         border-radius: 7.31213px;
         box-shadow: none;
         gap: 1rem;
@@ -792,6 +792,25 @@ table {
     overflow: auto;
     scroll-behavior: smooth;
     // background-color: #fff;
+    &::-webkit-scrollbar {
+      width: 8px;
+      height: 7px;
+      border-radius: 20px;
+    }
+
+    &::-webkit-scrollbar-track {
+      background: #ddd;
+    }
+
+    &::-webkit-scrollbar-thumb {
+      background: #888;
+      border-radius: 10px;
+      transition: background 0.3s;
+    }
+
+    &::-webkit-scrollbar-thumb:hover {
+      background: #555;
+    }
     td {
       input {
         max-width: 100%;
@@ -822,7 +841,6 @@ table {
     background: #f0edff !important;
     z-index: 9999;
   }
-
 
   .tableContainer .tbody .table-row .cell:nth-child(2) {
     border-right: 0.633951px solid #e0e0e0 !important;
@@ -874,6 +892,139 @@ table {
 #testKits .tableContainer .tbody .table-row .cell:nth-child(2),
 #testKits .tableContainer .tbody .table-row .cell:first-child {
   z-index: 1 !important;
+}
+
+// addorder
+
+#addOrder {
+  background-color: #fff;
+  box-shadow: rgba(0, 0, 0, 0.16) 0px 1px 4px;
+  padding: 20px;
+  border-radius: 15px;
+  .header {
+    display: flex;
+    align-items: center;
+    padding-bottom: 1.5rem;
+
+    .heading {
+      margin: 0;
+      font-weight: 500;
+      color: #184f68;
+      font-size: 1.3rem;
+    }
+  }
+  .btnBlock {
+    display: flex;
+    justify-content: end;
+    margin-top: 1.5rem;
+    .submitBtn {
+      border-radius: 6px !important;
+      border: 1px solid #1b2459 !important;
+      background: #1b2459 !important;
+      color: #fff !important;
+      height: 32px !important;
+      font-size: 14px !important;
+      text-transform: capitalize !important;
+      padding: 0 10px !important;
+      box-shadow: none!important;
+      &:hover {
+        box-shadow: none!important;
+      }
+    }
+  }
+
+  .defaultTextField {
+    height: 34px;
+    background: #ffffff;
+    border-radius: 10px;
+
+    .MuiInputBase-root {
+      background: #ffffff;
+      color: #000;
+      font-weight: 400;
+      font-size: 13.5px;
+      box-sizing: border-box;
+      border-radius: 3.56227px;
+      height: 34px;
+      border: 1px solid #dcdfe6;
+      .MuiAutocomplete-tag {
+        height: 20px;
+        margin: auto 0;
+        background-color: #f0f2f5;
+        color: #909399;
+        font-weight: 400;
+      }
+      fieldset {
+        border: 0 !important;
+      }
+    }
+    input {
+      display: inline-flex;
+      flex-grow: 1;
+      align-items: center;
+      justify-content: center;
+      padding: 1px 10px;
+      background-image: none;
+      cursor: text;
+      transform: translate3d(0, 0, 0);
+
+      &::placeholder {
+        font-size: 13px;
+        font-weight: normal;
+        color: #949494;
+        opacity: 0.5;
+      }
+    }
+    &.withIcon {
+      .MuiInputBase-root {
+        padding: 0;
+      }
+    }
+    // .rs-picker-popup {
+    //   top: 100px !important;
+    //   right: 200px !important;
+    // }
+  }
+  .defaultAutoComplete {
+    .MuiInputBase-root {
+      height: 34px;
+      font-size: 14px;
+      padding-right: 15px !important;
+      padding: 0 5px;
+      background-color: #ffffff;
+      border-radius: 4px;
+      overflow: hidden;
+      border: 1px solid #dcdfe6;
+    }
+    .MuiAutocomplete-endAdornment {
+      height: 34px;
+      width: 30px;
+      right: 0 !important;
+      button {
+        display: flex;
+        align-items: center;
+        height: 100%;
+        width: 100%;
+        border-radius: 0;
+        background: #ffffff;
+      }
+      .MuiSvgIcon-root {
+        font-size: 1.2rem !important;
+      }
+    }
+    fieldset {
+      border-color: transparent !important;
+    }
+  }
+  .MuiAutocomplete-option {
+    font-size: 14px;
+    background-color: #fff;
+    color: #606266;
+    &:hover {
+      background-color: #0a5da6 !important;
+      color: #f8f7fa !important;
+    }
+  }
 }
 
 // casedata
