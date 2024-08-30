@@ -1,8 +1,8 @@
 "use client"
 import MultipleColumnsTableForTargets from '@/components/core/Table/MultitpleColumn/MultipleColumnTableForTargets';
 import { prepareURLEncodedParams } from '@/components/utils/prepareUrlEncodedParams';
-import { deleteKitItemAPI, getAllKitsItemsAPI, upadateKitItemIdAPI } from '@/services/testKitsAPI';
-import { IconButton } from '@mui/material';
+import { addKitItemAPI,deleteKitItemAPI, getAllKitsItemsAPI, upadateKitItemIdAPI } from '@/services/testKitsAPI';
+import { Button, IconButton } from '@mui/material';
 import EditIcon from "@mui/icons-material/Edit";
 import DeleteIcon from "@mui/icons-material/Delete";
 import { DeleteDialog } from '@/components/core/Dialogs/DeleteDialog';
@@ -11,45 +11,65 @@ import React, { useEffect, useState } from 'react'
 import { kitsitemscolumns } from './kitsitemscolumns';
 import { toast, Toaster } from 'sonner';
 import UpdateKitItemsDialoge from './UpdateKitItemsDialog';
+import AddKitItemDialog from './AddKitItemsDialog';
+import LoadingComponent from '@/components/core/LoadingComponent';
 
 const TestKitItems = () => {
-    const [loading, setLoading] = useState<boolean>(false);
-    const [testKitsItemsData, setTestKitsItemsData] = useState([]);
-    const [deleteItemID, setDeleteItemID] = useState("");
-    const [updateItemID,setUpdateItemID]= useState<any>({})
-    const params = useSearchParams();
-    const pathname = usePathname();
-    const router = useRouter()
-    const [kitItemsDialogOpen, setKitItemsDialogOpen] = useState<boolean>(false);
-    const [name,setName]=useState("")
-    const [uploading, setUploading] = useState<boolean>(false);
-    const [open, setOpen] = useState(false);
-    const [searchParams, setSearchParams] = useState(
+const [loading, setLoading] = useState<boolean>(false);
+const [testKitsItemsData, setTestKitsItemsData] = useState([]);
+const[errors,setErrors]=useState({})
+const [deleteItemID, setDeleteItemID] = useState("");
+const [updateItemID,setUpdateItemID]= useState<any>({})
+const params = useSearchParams();
+const pathname = usePathname();
+const router = useRouter()
+const [kitItemsDialogOpen, setKitItemsDialogOpen] = useState<boolean>(false);
+const [addKitItemDialogOpen,setAddKitItemDialogOpen]= useState<boolean>(false)
+const [name,setName]=useState("")
+const [uploading, setUploading] = useState<boolean>(false);
+const [open, setOpen] = useState(false);
+const [searchParams, setSearchParams] = useState(
         Object.fromEntries(new URLSearchParams(Array.from(params.entries())))
       );
  
-      const handleClickOpen = () => {
+const handleClickOpen = () => {
         setOpen(true);
       };
     
-      const handleClose = () => {
+const handleClose = () => {
         setOpen(false);
       };
-      const handleKitItemsOpen = () => {
+const handleKitItemsOpen = () => {
         setKitItemsDialogOpen(true)
       };
       
-      const handleKitItemsClose = () => {
+const handleKitItemsClose = () => {
         setKitItemsDialogOpen(false)
       };
 
-      const handleClick = (info: any) => {
+const handleClick = (info: any) => {
         setUpdateItemID(info.row?.original);
         setName(info.row?.original?.lab_kit_items_name);
         handleKitItemsOpen();
       };
 
-    const getAllKitsItems = async ({
+const handleAddKitItemsOpen = () => {
+        setAddKitItemDialogOpen(true)
+      };
+      
+const handleAddKitItemsClose = () => {
+        setAddKitItemDialogOpen(false)
+      };
+
+const handleClickAdd=()=>{
+        handleAddKitItemsOpen();
+      };
+
+const handleBack = () => {
+         router.back()
+      };
+
+const getAllKitsItems = async ({
         search_string = params.get("search_string") as string,
       }: Partial<testKitTypeProps>) => {
         setLoading(true);
@@ -74,8 +94,8 @@ const TestKitItems = () => {
         }
       };
 
-    const deleteKitItem = async () => {
-         setLoading(true);
+const deleteKitItem = async () => {
+         setUploading(true);
           try {
           const response = await deleteKitItemAPI(deleteItemID);
           if (response?.status == 200 || response?.status == 201) {
@@ -89,11 +109,36 @@ const TestKitItems = () => {
         } catch (err: any) {
           console.log(err);
         } finally {
-          setLoading(false);
+          setUploading(false);
         }
       };
 
-    const updateKitItemId= async()=>{
+  const addKitItems = async () => {
+       setUploading(true)
+        try {
+          let body = {
+              name:name,
+          };
+          const response = await addKitItemAPI(body);
+          if (response?.status == 200 || response?.status == 201) {
+            (response?.data);  
+            toast.success(response?.message || "Add kit item Successfuly");
+             getAllKitsItems({})
+            handleAddKitItemsClose()
+          }
+           else if (response?.status == 422) {
+             const validationerrors = response?.error_data;
+              setErrors(validationerrors);
+           }
+        } catch (err: any) {
+          console.log(err);
+
+        } finally {
+        setUploading(false);
+      }
+      };
+    
+  const updateKitItemId= async()=>{
         setUploading(true)
        try{
           const body = {
@@ -104,9 +149,12 @@ const TestKitItems = () => {
          toast.success(response?.message || "Status changed Successfully")
           getAllKitsItems({})
           handleKitItemsClose()
-         }else {
-          throw response
-         }
+         }  
+         else if (response?.status == 422) {
+          console.log(response,"asas")
+          const validationerrors = response?.error_data;
+           setErrors(validationerrors);
+        }
          } catch (err: any) {
            console.error(err);
          }
@@ -114,7 +162,7 @@ const TestKitItems = () => {
           setUploading(false)
          }
       } 
-     
+
     const actionTestItemsColumns = [
         {
           accessorFn: (row: any) => row?.actions,
@@ -149,13 +197,27 @@ const TestKitItems = () => {
           },
         },
       ];
-    
+      
       useEffect(() => {
         getAllKitsItems({});
       }, []);
       
   return (
     <div>
+      <Button
+        onClick={handleBack}
+            >
+         Back
+      </Button>
+      <Button
+          onClick={() => {
+          setName("")
+          handleClickAdd()
+               }}
+            >
+      Add Test Kit Item
+      </Button>
+
       <MultipleColumnsTableForTargets
           data={testKitsItemsData}
           loading={loading}
@@ -168,6 +230,7 @@ const TestKitItems = () => {
           label={"Are you Sure? You want to delete Item?"}
           handleClose={handleClose}
           OnOKClick={deleteKitItem}
+          uploading={uploading}
         />
           <UpdateKitItemsDialoge
            uploading={uploading}
@@ -177,8 +240,21 @@ const TestKitItems = () => {
            handleKitItemsClose={handleKitItemsClose}
            name={name}
            setName={setName}
+           errors={errors}
+          />
+          <AddKitItemDialog
+            uploading={uploading}
+            addKitItems={addKitItems}
+            addKitItemDialogOpen={addKitItemDialogOpen}
+            name={name}
+            errors={errors}
+            setName={setName}
+            setAddKitItemDialogOpen={setAddKitItemDialogOpen}
+            handleAddKitItemsClose={handleAddKitItemsClose}
           />    
+
          <Toaster closeButton richColors  position='top-right'/> 
+         <LoadingComponent loading={loading} />
     </div>
   )
 }

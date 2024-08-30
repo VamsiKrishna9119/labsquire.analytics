@@ -4,24 +4,26 @@ import {
   getAllTestKitsAPI,
   getAllTestOrdersExportAPI,
 } from "@/services/testKitsAPI";
+import EditIcon from "@mui/icons-material/Edit";
+import DeleteIcon from "@mui/icons-material/Delete";
+import { IconButton } from "@mui/material";
+import { addSerial } from "@/lib/Pipes/addSerial";
 import { useEffect, useState } from "react";
 import MultipleColumnsTableForTargets from "../core/Table/MultitpleColumn/MultipleColumnTableForTargets";
 import { remainingColumns, testKitCoulumns } from "./testkitcolumns";
-import { IconButton } from "@mui/material";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { prepareURLEncodedParams } from "../utils/prepareUrlEncodedParams";
 import { TestKitsFilter } from "./TestKitsFilters";
 import { UpdateStatusColumn } from "./UpdateStatusColumn";
-import AddIcon from "@mui/icons-material/Add";
-import EditIcon from "@mui/icons-material/Edit";
-import DeleteIcon from "@mui/icons-material/Delete";
 import { toast, Toaster } from "sonner";
 import LoadingComponent from "../core/LoadingComponent";
 import { DeleteDialog } from "../core/Dialogs/DeleteDialog";
 
+
 export const TestKits = () => {
   const [testKitsData, setTestKitsData] = useState([]);
   const [exportData, setExportData] = useState([]);
+  const[uploading,setUploading]=useState<boolean>(false)
   const [paginationDetails, setPaginationDetails] = useState({});
   const [loading, setLoading] = useState<boolean>(false);
   const [totalSumValues, setTotalSumValues] = useState([]);
@@ -38,15 +40,15 @@ export const TestKits = () => {
 
   const exportheaders = [
     "Sl.No",
-    "Labkit Order Id",
-    "Facility Name",
-    "Lab Name",
-    "Sales Rep Name",
-    "Kit Item Name",
-    "Labkit Status",
-    "Labkit Approved Date",
-    "Labkit Kit Item Qty",
-    "Labkit Requested Date",
+    "Orderid",
+    "Facilityname",
+    "Labname",
+    "Salesrepname",
+    "Kititemname",
+    "Status",
+    "Approveddate",
+    "Kititemqty",
+    "Requesteddate",
   ];
 
   const handleClickOpen = () => {
@@ -74,7 +76,7 @@ export const TestKits = () => {
         if (j < exportheaders.length - 1) line += ",";
       }
       str += line + "\r\n";
-    }
+     }
     return str;
   };
 
@@ -122,7 +124,8 @@ export const TestKits = () => {
       if (response.status !== 200) {
       } else {
         const { data, ...rest } = response;
-        setTestKitsData(response.data);
+        const modifieData = addSerial(response.data,  queryParams.page, response.data?.length);
+        setTestKitsData(modifieData);
         setPaginationDetails(rest);
       }
     } catch (err: any) {
@@ -171,8 +174,9 @@ export const TestKits = () => {
       },
     },
   ];
+
   const deleteKitOrder = async () => {
-    setLoading(true);
+    setUploading(true);
     try {
       const response = await deleteKitOrderAPI(deleteOrderID);
       if (response?.status == 200 || response?.status == 201) {
@@ -186,7 +190,7 @@ export const TestKits = () => {
     } catch (err: any) {
       console.log(err);
     } finally {
-      setLoading(false);
+      setUploading(false);
     }
   };
 
@@ -286,6 +290,7 @@ export const TestKits = () => {
           label={"Are you Sure? You want to delete Order?"}
           handleClose={handleClose}
           OnOKClick={deleteKitOrder}
+          uploading={uploading}
         />
       </div>
       <LoadingComponent loading={loading} />

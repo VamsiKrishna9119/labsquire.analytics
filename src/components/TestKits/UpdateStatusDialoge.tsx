@@ -1,9 +1,7 @@
 
 import { Button, CircularProgress, Dialog, DialogActions, DialogContent, DialogTitle, IconButton, TextField } from "@mui/material";
 import Image from "next/image";
-import { useState } from "react";
 import { DatePicker } from "rsuite";
-
 
 const UpdateStatusDialoge=({
     statusDialogOpen,
@@ -13,11 +11,7 @@ const UpdateStatusDialoge=({
     updateIdByStatus,
     uploading
 }:any)=>{
-    const [selectedDate, setSelectedDate] = useState<Date | null>(null);
-    const handleDateChange = (date: Date | null) => {
-        setSelectedDate(date);
-      };
-
+  
     return(
         <Dialog
         className="defaultPopup"

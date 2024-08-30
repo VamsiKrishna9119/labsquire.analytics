@@ -8,8 +8,13 @@ const UpdateKitItemsDialoge=({
     updateKitItemId,
     name,
     setName,
-    uploading
+    uploading,
+    errors
 }:any)=>{
+
+  const handleChange = (event:any) => {
+    setName(event.target.value);
+  };
     return(
         <Dialog
         className="defaultPopup"
@@ -18,7 +23,6 @@ const UpdateKitItemsDialoge=({
         aria-describedby="alert-dialog-description"
         open={kitItemsDialogOpen}        
       >
-
         <DialogTitle className="popupHeader">
          <div style={{display:"flex"}}>
           <h3 className="heading">UPDATE KIT ITEMS</h3>
@@ -45,8 +49,8 @@ const UpdateKitItemsDialoge=({
 
            <TextField
             placeholder="Enter Notes"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
+            onChange={handleChange}
+            value={name ||''}
             minRows={3}
             sx={{
               "&.MuiTextField-root": {
@@ -54,6 +58,7 @@ const UpdateKitItemsDialoge=({
               },
             }}
           />
+       {errors?.name ? <p style={{ color: 'red',}}> {errors?.name}</p>:""}
         </DialogContent>
         <DialogActions className="popupFooter">
           <Button className="defaultBtn" autoFocus onClick={handleKitItemsClose}>
@@ -71,7 +76,7 @@ const UpdateKitItemsDialoge=({
           >
             {uploading
               ? uploading && (
-                  <CircularProgress size={"1.5rem"} sx={{ color: "#fff" }} />
+                  <CircularProgress size={"1.5rem"} sx={{ color: "#000000" }} />
                 )
               : "Update"}
           </Button>

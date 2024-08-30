@@ -38,7 +38,7 @@ export const addTestKitOrderAPI = async (body: any) => {
   try {
     const { data, success } = await $fetch.post(`/lab-kit-orders`, body);
     if (!success) {
-      return handleAPIErrorResponse;
+      return handleAPIErrorResponse(data)
     }
     return data;
   } catch (err: any) {
@@ -100,7 +100,7 @@ export const UpdateSingleOrderAPI = async (order_id: any,body:any) => {
   try {
     const { data, success } = await $fetch.patch(`/lab-kit-orders/${order_id}`,body);
     if (!success) {
-      return handleAPIErrorResponse;
+      return handleAPIErrorResponse(data)
     }
     return data;
   } catch (err: any) {
@@ -152,6 +152,18 @@ export const deleteKitItemAPI = async (deleteItemID: string) => {
     );
     if (!success) {
       return handleAPIErrorResponse;
+    }
+    return data;
+  } catch (err: any) {
+    console.log(err);
+  }
+};
+
+export const addKitItemAPI = async (body: any) => {
+  try {
+    const { data, success } = await $fetch.post(`/lab-kit-items`, body);
+    if (!success) {
+      return handleAPIErrorResponse(data)
     }
     return data;
   } catch (err: any) {

@@ -5,8 +5,9 @@ import DialogActions from "@mui/material/DialogActions";
 import DialogContent from "@mui/material/DialogContent";
 import DialogContentText from "@mui/material/DialogContentText";
 import DialogTitle from "@mui/material/DialogTitle";
+import { CircularProgress } from "@mui/material";
 
-export const DeleteDialog = ({ open, handleClose, OnOKClick ,label}: any) => {
+export const DeleteDialog = ({ open, handleClose, OnOKClick ,label,uploading}: any) => {
   return (
     <React.Fragment>
       <Dialog
@@ -24,7 +25,7 @@ export const DeleteDialog = ({ open, handleClose, OnOKClick ,label}: any) => {
         <DialogActions>
           <Button onClick={handleClose}>Cancel</Button>
           <Button onClick={OnOKClick} autoFocus>
-            OK
+          {uploading ? <CircularProgress size={24} /> : "OK"} 
           </Button>
         </DialogActions>
       </Dialog>

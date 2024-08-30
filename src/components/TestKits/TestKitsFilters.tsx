@@ -17,7 +17,7 @@ export const TestKitsFilter = ({
     <div>
       <TextField
         id="outlined-basic"
-        label="Outlined"
+        label="OrderID"
         variant="outlined"
         onChange={handelOrderIDChange}
         type="search"

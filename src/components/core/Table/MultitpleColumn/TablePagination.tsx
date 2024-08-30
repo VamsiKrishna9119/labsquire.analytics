@@ -1,7 +1,5 @@
 import { Card, MenuItem, Select, TextField, Typography } from "@mui/material";
 import Pagination from "@mui/material/Pagination";
-import Stack from "@mui/material/Stack";
-import { AnyARecord } from "dns";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 
@@ -131,7 +129,7 @@ export const TablePaginationComponent = ({
             height: "25px !important",
             minWidth: "25px !important",
             fontFamily: "'Poppins', sans-serif",
-            fontWeight: "400",
+            fontWeight: "600",
             color: "#303133",
           },
           "& .MuiButtonBase-root:hover": {
@@ -140,6 +138,7 @@ export const TablePaginationComponent = ({
             fontFamily: "'Poppins', sans-serif !important",
             fontWeight: "500 !important",
             fontSize: "14px !important",
+            borderRadius:"50%",
           },
           "& .Mui-selected": {
             background: "#fff !important",
@@ -147,6 +146,7 @@ export const TablePaginationComponent = ({
             fontFamily: "'Poppins', sans-serif",
             fontWeight: "500",
             fontSize: "14px",
+            borderRadius:"50%"
           },
           "& .Mui-selected:hover": {
             // background: "#e8f3fb !important",
@@ -171,7 +171,7 @@ export const TablePaginationComponent = ({
           sx={{
             fontFamily: "'Poppins', sans-serif",
             fontSize: "14px",
-            fontWeight: "400",
+            fontWeight: "500",
             color: "#606266",
           }}
         >
@@ -187,8 +187,9 @@ export const TablePaginationComponent = ({
           sx={{
             "& .MuiInputBase-input": {
               padding: "2px",
-              width: "45px",
-              height: "25px",
+              width: "40px",
+              fontSize:"12px",
+              height: "20px",
               textAlign: "center",
             },
           }}
