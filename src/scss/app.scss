@@ -530,7 +530,9 @@ table {
   .table {
     padding: 0;
   }
-
+  table tbody tr td span {
+    font-weight: 400 !important;
+  }
   .s-no {
     table {
       thead th:first-child,
