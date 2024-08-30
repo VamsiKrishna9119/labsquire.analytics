@@ -10,14 +10,10 @@ export const EditTargetTableColumns = ({
   monthData,
   setId,
   id,
-  updateTargets,
   setFocusedField,
   focusedField,
-  setMonthsArray,
   yearOptions,
   updateTargetAmount,
-  setEditedMonthItem,
-  editedMonthItem,
 }: any) => {
   const calculateTotals = (data: any) => {
     let total_h = 0;

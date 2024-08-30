@@ -1,21 +1,13 @@
-import CloseIcon from "@mui/icons-material/Close";
-import SaveIcon from "@mui/icons-material/Save";
-import { IconButton, InputAdornment, TextField, Tooltip } from "@mui/material";
+import { InputAdornment, TextField } from "@mui/material";
 
 export const ArDashboardColumns = ({
-  handleClickOpen,
-  handleClose,
   open,
   setMonthData,
   monthData,
-  setId,
   id,
-  updateTargets,
   setFocusedField,
   focusedField,
-  setMonthsArray,
   yearOptions,
-  updateTargetAmount,
 }: any) => {
   const handleChange = (e: any) => {
     const { name, value } = e.target;
@@ -116,7 +108,6 @@ export const ArDashboardColumns = ({
                   }}
                   onFocus={() => handleFocus(`${month}_s`)}
                   autoFocus={isFirstEditableField(`${month}_s`)}
-                  // disabled={`${month}_s` == "total_s"}
                   name={`${month}_s`}
                   value={monthData[`${month}_s`] || 0}
                   onChange={handleChange}

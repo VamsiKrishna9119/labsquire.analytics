@@ -5,13 +5,10 @@ import { caseTypesData } from "@/lib/constants";
 import {
   checkNumbersOrnot,
   formatDateToMonthName,
-  getUniqueMonths,
   getUniqueMonthsForArDashboard,
 } from "@/lib/helpers/apiHelpers";
-import {
-  getSalesRepTargetsAPI,
-  updateTargetsAPI,
-} from "@/services/salesTargetsAPIs";
+import { getInsuranceListAPI } from "@/services/arDashboardAPIs";
+import { updateTargetsAPI } from "@/services/salesTargetsAPIs";
 import CloseIcon from "@mui/icons-material/Close";
 import SaveIcon from "@mui/icons-material/Save";
 import { IconButton, TextField, Tooltip } from "@mui/material";
@@ -25,11 +22,10 @@ import {
   startOfMonth,
 } from "rsuite/esm/internals/utils/date";
 import { Toaster, toast } from "sonner";
+import SalesRepsTargetsFilters from "../SalesCaseTypesTargets/SalesRepsTargetsFilters";
 import LoadingComponent from "../core/LoadingComponent";
 import MultipleColumnsTableForTargets from "../core/Table/MultitpleColumn/MultipleColumnTableForTargets";
 import { prepareURLEncodedParams } from "../utils/prepareUrlEncodedParams";
-import SalesRepsTargetsFilters from "../SalesCaseTypesTargets/SalesRepsTargetsFilters";
-import { getInsuranceListAPI } from "@/services/arDashboardAPIs";
 const ArCaseTypeWiseTargets = () => {
   const dispatch = useDispatch();
   const router = useRouter();
@@ -317,13 +313,8 @@ const ArCaseTypeWiseTargets = () => {
       maxWidth: "220px",
       minWidth: "220px",
       cell: (info: any) => {
-        console.log(info, "info");
-
         return (
-          <span
-            style={{ cursor: "pointer" }}
-            onClick={() => goToSingleRepPage(info.row.original.sales_rep_id)}
-          >
+          <span style={{ cursor: "pointer" }}>
             {info?.row?.original?.insurance_payer_name}
           </span>
         );
@@ -358,44 +349,6 @@ const ArCaseTypeWiseTargets = () => {
         cell: (info: any) => (
           <div>
             <span>{0}</span>
-            {/* {checkEditOrNot(item, info.row.original.sales_rep_id) ? (
-              <TextField
-                autoFocus={focusedIndex === caseIndex}
-                key={caseIndex}
-                sx={{
-                  "& .MuiInputBase-root": {
-                    padding: "2.5px !Important",
-                    fontSize: "clamp(12px, 0.72vw, 14px) !important",
-                    height: 30,
-                  },
-                }}
-                value={
-                  casetype.value == "covid_flu"
-                    ? editbleValue["covidFlu"]
-                    : editbleValue[casetype.value]
-                }
-                onChange={(e) => {
-                  if (casetype.value == "covid_flu") {
-                    setEditbleValue((prev: any) => ({
-                      ...prev,
-                      ["covidFlu"]: +e.target.value,
-                    }));
-                  } else {
-                    setEditbleValue((prev: any) => ({
-                      ...prev,
-                      [casetype.value]: +e.target.value,
-                    }));
-                  }
-
-                  setFocusedIndex(caseIndex);
-                }}
-                onInput={checkNumbersOrnot}
-              />
-            ) : (
-              info.row.original.monthwiseData[item][
-                casetype.value
-              ]?.toLocaleString()
-            )} */}
           </div>
         ),
       })),
@@ -545,52 +498,6 @@ const ArCaseTypeWiseTargets = () => {
   }));
 
   const addAddtionalColoumns = [...columnDef, ...additionalColumns];
-
-  //go to single sales rep page
-  const goToSingleRepPage = (repId: string) => {
-    let queryString = "";
-    let thisMonth =
-      dayjs(startOfMonth(new Date())).format("YYYY-MM-DD") ==
-      dayjs().format("YYYY-MM-DD")
-        ? [
-            startOfMonth(addMonths(new Date(), -1)),
-            endOfMonth(addMonths(new Date(), -1)),
-          ]
-        : [startOfMonth(new Date()), new Date()];
-    let defaultfromDate = new Date(
-      Date.UTC(
-        thisMonth[0].getFullYear(),
-        thisMonth[0].getMonth(),
-        thisMonth[0].getDate()
-      )
-    )
-      .toISOString()
-      .substring(0, 10);
-    let defaulttoDate = new Date(
-      Date.UTC(
-        thisMonth[1].getFullYear(),
-        thisMonth[1].getMonth(),
-        thisMonth[1].getDate()
-      )
-    )
-      .toISOString()
-      .substring(0, 10);
-    const queryParams: any = {
-      from_date: defaultfromDate,
-      to_date: defaulttoDate,
-    };
-    if (params.get("from_date")) {
-      queryParams["from_date"] = params.get("from_date") || defaultfromDate;
-    }
-    if (params.get("to_date")) {
-      queryParams["to_date"] = params.get("to_date") || defaulttoDate;
-    }
-    if (Object.keys(queryParams)?.length) {
-      queryString = prepareURLEncodedParams("", queryParams);
-    }
-
-    router.push(`/sales-representatives/${repId}${queryString}`);
-  };
 
   const onUpdateData = ({
     search = searchParams?.search,

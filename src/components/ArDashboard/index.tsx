@@ -1,16 +1,15 @@
-import { getInsuranceListAPI } from "@/services/arDashboardAPIs";
-import { prepareURLEncodedParams } from "../utils/prepareUrlEncodedParams";
 import { addSerial } from "@/lib/Pipes/addSerial";
 import {
   getUniqueCaseTypes,
   getUniqueMonthsForArDashboard,
 } from "@/lib/helpers/apiHelpers";
+import { getInsuranceListAPI } from "@/services/arDashboardAPIs";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import BillingAndRevenueCoreTable from "../core/Table/BillingAndRevenueCoreTable";
-import { AllInsuranceListColumns } from "./AllInsuranceListColumns";
-import { caseTypesData } from "@/lib/constants";
 import LoadingComponent from "../core/LoadingComponent";
+import BillingAndRevenueCoreTable from "../core/Table/BillingAndRevenueCoreTable";
+import { prepareURLEncodedParams } from "../utils/prepareUrlEncodedParams";
+import { AllInsuranceListColumns } from "./AllInsuranceListColumns";
 
 export const AllInsuranceList = () => {
   const [loading, setLoading] = useState(true);
@@ -24,21 +23,11 @@ export const AllInsuranceList = () => {
   const router = useRouter();
   const params = useSearchParams();
   const queryPreparations = async ({
-    month,
     searchValue = searchParams?.search,
     orderBy = searchParams?.order_by,
     orderType = searchParams?.order_type,
   }: any) => {
-    // const currentMonthYear = dayjs().format("MM-YYYY");
-    let queryParams: any = {
-      // month: currentMonthYear,
-      // general_sales_reps_exclude_count: false,
-      // from_date: "2024-06",
-      // to_date: "2024-06",
-    };
-    // if (month) {
-    //   queryParams["month"] = month;
-    // }
+    let queryParams: any = {};
     if (searchValue) {
       queryParams["search"] = searchValue;
     }
@@ -89,9 +78,6 @@ export const AllInsuranceList = () => {
       month: searchParams?.month,
       searchValue: searchParams?.search,
     });
-    // if (searchParams?.month) {
-    //   setDefaultYearValue({ month: searchParams.month });
-    // }
   }, []);
 
   return (
@@ -104,7 +90,6 @@ export const AllInsuranceList = () => {
         loading={loading}
         headerMonths={headerMonths}
         tabValue={searchParams?.tab}
-        // rowTotalSum={rowTotalSum}
       />
       <LoadingComponent loading={loading} />
     </div>

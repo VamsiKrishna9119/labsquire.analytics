@@ -40,16 +40,10 @@ export const EditCaseTypeWiseTargets = () => {
     orderBy = searchParams?.order_by,
     orderType = searchParams?.order_type,
   }: any) => {
-    // const currentMonthYear = dayjs().format("MM-YYYY");
     let queryParams: any = {
-      // month: currentMonthYear,
-      // general_sales_reps_exclude_count: false,
       from_date: "2024-06",
       to_date: "2024-06",
     };
-    // if (month) {
-    //   queryParams["month"] = month;
-    // }
     if (searchValue) {
       queryParams["search"] = searchValue;
     }
@@ -209,10 +203,8 @@ export const EditCaseTypeWiseTargets = () => {
 
   const getCaseTypeBasedTargets = (rowData: any, caseType: string) => {
     let rowDetails: any = [...rowData];
-    // If the API call fails, show the error message to the user
     let targetValue = rowDetails?.[0]?.case_type_wise?.find(
       (item: any) => item.mapping_key == caseType
-      // If the API call fails due to some internal error, close the dialog box
     );
     return targetValue?.expected_amount / targetValue?.claim_count || 0;
   };

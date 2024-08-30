@@ -1,5 +1,3 @@
-import { caseTypesData } from "@/lib/constants";
-import { formatMonthYear } from "@/lib/helpers/apiHelpers";
 import formatMoney from "@/lib/Pipes/moneyFormat";
 
 export const CaseTypeColumns = () => {
@@ -53,18 +51,9 @@ const MonthWiseCaseTypesBilledStatsAdditionalColumns = ({
     minWidth: "220px",
     sortDescFirst: false,
     enableSorting: false,
-    sortingFn: (rowA: any, rowB: any, columnId: any) => {
-      const rowDataA = rowA.original[columnId] || [0, 0];
-      const rowDataB = rowB.original[columnId] || [0, 0];
-
-      const valueA = rowDataA[0] || 0;
-      const valueB = rowDataB[0] || 0;
-
-      return valueA - valueB;
-    },
     columns: [
       {
-        accessorFn: (row: any) => (row[item] || [0, 0])[0] || 0,
+        accessorFn: (row: any) => row[item],
         header: () => <span style={{ whiteSpace: "nowrap" }}>Claim Count</span>,
         id: `${item}_cases`,
         width: "300px",
@@ -80,7 +69,7 @@ const MonthWiseCaseTypesBilledStatsAdditionalColumns = ({
         },
       },
       {
-        accessorFn: (row: any) => (row[item] || [0, 0])[1] || 0,
+        accessorFn: (row: any) => row[item],
         header: () => (
           <span style={{ whiteSpace: "nowrap" }}>Cleared Amount</span>
         ),
@@ -100,7 +89,7 @@ const MonthWiseCaseTypesBilledStatsAdditionalColumns = ({
         },
       },
       {
-        accessorFn: (row: any) => (row[item] || [0, 0])[1] || 0,
+        accessorFn: (row: any) => row[item],
         header: () => (
           <span style={{ whiteSpace: "nowrap" }}>Target Amount</span>
         ),

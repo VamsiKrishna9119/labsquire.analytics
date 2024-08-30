@@ -13,10 +13,9 @@ import {
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { toast, Toaster } from "sonner";
-import { ArDashboardFilters } from "./ArDashboardFilters";
 import MultipleColumnsTableForTargets from "../core/Table/MultitpleColumn/MultipleColumnTableForTargets";
+import { ArDashboardFilters } from "./ArDashboardFilters";
 import { EditTargetTableColumns } from "./EditTargetTableColumns";
-import { InsertEmoticon } from "@mui/icons-material";
 
 export const EditTargets = () => {
   const [loading, setLoading] = useState(false);
@@ -137,9 +136,6 @@ export const EditTargets = () => {
 
         const result = [
           { value: "Total", dolorSymbol: false },
-          // { value: null, dolorSymbol: false },
-          // { value: billedAmount, dolorSymbol: true },
-          // { value: expectedAmount, dolorSymbol: true },
           { value: clearedAmount, dolorSymbol: true },
           { value: pendingAmount, dolorSymbol: true },
         ];
@@ -232,9 +228,6 @@ export const EditTargets = () => {
 
     const result: any = [
       { value: "Total", dolorSymbol: false },
-      // { value: null, dolorSymbol: false },
-      // { value: billedAmount, dolorSymbol: true },
-      // { value: expectedAmount, dolorSymbol: true },
       { value: clearedAmount, dolorSymbol: true },
       { value: pendingAmount, dolorSymbol: true },
     ];
@@ -300,14 +293,6 @@ export const EditTargets = () => {
         setDateFilterDefaultValue={setDateFilterDefaultValue}
         getArDahboardList={getArDahboardList}
       />
-      {/* <MultipleColumnsTableForSalesRep
-        loading={loading}
-        data={arDashboarData}
-        columns={[...arDashboardColumns, ...actionColumn]}
-        totalSumValues={totalSumValues}
-        searchParams={searchParams}
-        getData={onUpdateData}
-      /> */}
       <MultipleColumnsTableForTargets
         data={arDashboarData}
         columns={EditTargetTableColumns({
