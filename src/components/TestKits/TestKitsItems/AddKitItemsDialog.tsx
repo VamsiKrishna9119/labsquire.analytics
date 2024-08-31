@@ -33,7 +33,7 @@ const AddKitItemDialog=({
         open={addKitItemDialogOpen}        
       >
         <DialogTitle className="popupHeader">
-         <div style={{display:"flex"}}>
+         <div style={{display:"flex", flexDirection:'row'}}>
           <h3 className="heading">ADD KIT ITEMS</h3>
           <IconButton
             aria-label="close"
@@ -45,13 +45,16 @@ const AddKitItemDialog=({
               },
             }}
           >
+            <div style={{marginLeft: "60px"}}>
             <Image
               alt="image"
               width={24}
               height={24}
-              src="/actions/close-icon.svg"
+              src="/close-image.svg"
             />
+            </div>
           </IconButton>
+          
           </div>
         </DialogTitle>
         <DialogContent className="popupBody">
