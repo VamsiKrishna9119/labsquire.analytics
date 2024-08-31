@@ -160,7 +160,7 @@ const SalesRepsSalaries = () => {
   }>) => {
     let queryParams: any = {};
     if (search) {
-      queryParams["search"] = search;
+      queryParams["search"] = encodeURIComponent(search);
     }
     if (order_by) {
       queryParams["order_by"] = order_by;
