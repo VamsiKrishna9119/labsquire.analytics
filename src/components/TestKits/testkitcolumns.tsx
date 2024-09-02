@@ -37,7 +37,8 @@ export const testKitCoulumns = [
     minWidth: "250px",
     maxWidth: "250px",
     cell: (info: any) => {
-      return <span>{info.getValue()}</span>;
+      const value = info.getValue();
+      return <span>{value != null ? value : '--'}</span>;
     },
   },
   {
@@ -49,7 +50,8 @@ export const testKitCoulumns = [
     minWidth: "120px",
     maxWidth: "120px",
     cell: (info: any) => {
-      return <span>{info.getValue()}</span>;
+      const value = info.getValue();
+      return <span>{value != null ? value : '--'}</span>;
     },
   },
   {
@@ -61,7 +63,8 @@ export const testKitCoulumns = [
     minWidth: "180px",
     maxWidth: "180px",
     cell: (info: any) => {
-      return <span>{info.getValue()}</span>;
+      const value = info.getValue();
+      return <span>{value != null ? value : '--'}</span>;
     },
   },
   {
@@ -73,12 +76,26 @@ export const testKitCoulumns = [
     minWidth: "250px",
     maxWidth: "250px",
     cell: (info: any) => {
-      return <span>{info.getValue()}</span>;
+      const value = info.getValue();
+      return <span>{value != null ? value : '--'}</span>;
     },
   },
 ];
 
 export const remainingColumns=[
+  {
+    accessorFn: (row: any) => row.kitItemQty,
+    id: "kitItemQty",
+    header: () => <span>Kit Quantitiy</span>,
+    footer: (props: any) => props.column.id,
+    width: "100px",
+    minWidth: "100px",
+    maxWidth: "100px",
+    cell: (info: any) => {
+    const value = info.getValue();
+    return <span>{value != null ? value : '--'}</span>;
+    },
+  },
   {
     accessorFn: (row: any) => row.approvedDate,
     id: "approvedDate",
@@ -90,24 +107,11 @@ export const remainingColumns=[
     cell: (info: any) => {
       return (
         <span>
-          {info.getValue() ? dayjs(info.getValue()).format("MM-DD-YYYY") : null}
+          {info.getValue() ? dayjs(info.getValue()).format("MM-DD-YYYY") : "--"}
         </span>
       );
     },
   },
-  {
-    accessorFn: (row: any) => row.kitItemQty,
-    id: "kitItemQty",
-    header: () => <span>Kit Quantitiy</span>,
-    footer: (props: any) => props.column.id,
-    width: "100px",
-    minWidth: "100px",
-    maxWidth: "100px",
-    cell: (info: any) => {
-      return <span>{info.getValue()}</span>;
-    },
-  },
-
   {
     accessorFn: (row: any) => row.requestedDate,
     id: "requestedDate",

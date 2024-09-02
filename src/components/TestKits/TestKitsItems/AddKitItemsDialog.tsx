@@ -45,12 +45,14 @@ const AddKitItemDialog=({
               },
             }}
           >
+            <div style={{marginLeft: "60px"}}>
             <Image
               alt="image"
               width={24}
               height={24}
-              src="close-icon.svg"
+              src="/close-image.svg"
             />
+            </div>
           </IconButton>
        
         </DialogTitle>
