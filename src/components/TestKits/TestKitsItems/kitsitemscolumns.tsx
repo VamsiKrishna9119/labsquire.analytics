@@ -4,9 +4,9 @@ export const kitsitemscolumns=[
         id: "lab_kit_items_id",
         header: () => <span>Kit Items ID</span>,
         footer: (props: any) => props.column.id,
-        width: "60px",
-        minWidth: "60px",
-        maxWidth: "60px",
+        width: "90px",
+        minWidth: "90px",
+        maxWidth: "90px",
         cell: (info: any) => {
           return <span>{info.getValue()}</span>;
         },
