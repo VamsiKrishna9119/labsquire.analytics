@@ -270,7 +270,7 @@ const SalesRepSalariesColumnTable: FC<pageProps> = ({
             })
           ) : !loading ? (
             <tr>
-              <td colSpan={10}>
+              <td colSpan={26}>
                 <div
                   style={{
                     display: "flex",
