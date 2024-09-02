@@ -25,6 +25,7 @@ import {
 import {
   checkAllowedValidText,
   numberAllowedTextField,
+  numberAllowedTextFieldValue,
 } from "@/lib/constants/regexFormats";
 import { useParams, usePathname, useRouter } from "next/navigation";
 import { DatePicker, DateRangePicker } from "rsuite";
@@ -32,7 +33,7 @@ import "rsuite/dist/rsuite.css";
 import { toast, Toaster } from "sonner";
 import ErrorMessages from "../core/ErrorMessage/ErrorMessages";
 import LoadingComponent from "../core/LoadingComponent";
-import { isBefore } from "rsuite/esm/internals/utils/date";
+import { isBefore, startOfDay } from "rsuite/esm/internals/utils/date";
 
 export const AddOrder = () => {
   const [loading, setLoading] = useState<boolean>(false);
@@ -180,6 +181,17 @@ export const AddOrder = () => {
     }
   };
 
+//   const onFieldsChange = (event: any) => {
+//     const { name, value } = event.target;
+//     const orderValue = name === "kitItemQty"
+//         ? value.replace(/\D/g, '').slice(0, 10)
+//         : value.replace(/^\s+/, '');
+//         setSingleOrderData({
+//         ...singleOrderData,
+//         [name]: orderValue,
+//     });
+// };
+
   const handleLabChange = (event: any, newValue: any) => {
     setSingleOrderData((prevData: any) => ({
       ...prevData,
@@ -240,6 +252,8 @@ export const AddOrder = () => {
   const selectedStatus = testKitsStatusConstants?.find(
     (item: any) => item?.value === singleOrderData?.status
   );
+  console.log(singleOrderData);
+  
 
   return (
     <Container maxWidth="lg">
@@ -267,261 +281,296 @@ export const AddOrder = () => {
         </div>
 
         <Box>
-      
-              <Grid container spacing={2}>
-              <Grid item xs={4}>
-            <Autocomplete
+          <Grid container spacing={2}>
+            <Grid item xs={4}>
+              <label>Select Lab<span style={{color:'red'}}>*</span></label>
+              <Autocomplete
                 className="defaultAutoComplete"
-              disablePortal
-              id="combo-box-demo"
-              options={testKitsLabConstants?.length ? testKitsLabConstants : []}
-              getOptionLabel={(option: any) => option.title}
-              onChange={handleLabChange}
-              style={{width:"100%",}}
-              value={selectedLab || null}
-              renderInput={(params) => (
-                <TextField {...params} placeholder="Select lab" />
+                disablePortal
+                id="combo-box-demo"
+                options={
+                  testKitsLabConstants?.length ? testKitsLabConstants : []
+                }
+                getOptionLabel={(option: any) => option.title}
+                onChange={handleLabChange}
+                style={{ width: "100%" }}
+                value={selectedLab || null}
+                renderInput={(params) => (
+                  <TextField {...params} placeholder="Select lab" />
+                )}
+              />
+              {singleOrderData?.labId ? (
+                ""
+              ) : (
+                <p style={{ color: "red", fontSize: "12px" }}>
+                  {" "}
+                  {errors?.labId}
+                </p>
               )}
-            />
-            {singleOrderData?.labId ? (
-              ""
-            ) : (
-              <p style={{ color: "red", fontSize:"12px", }}> {errors?.labId}</p>
-            )}
-            </Grid>
-  <Grid item xs={4}>
-            <Autocomplete
-            className="defaultAutoComplete"
-              disablePortal
-              id="combo-box-demo"
-              options={facilityId ? facilityId : []}
-              getOptionLabel={(option: any) => option.facility_name}
-              onChange={handleFacilityChange}
-              onFocus={getAllFacilityIDs}
-              value={selectedFacility || null}
-              style={{width:"100%",}}
-              renderInput={(params) => (
-                <TextField {...params} placeholder="Select Facility" />
-              )}
-            />
-            {singleOrderData?.facilityId ? (
-              ""
-            ) : (
-              <p style={{ color: "red", fontSize:"12px", }}> {errors?.facilityId}</p>
-            )}
-             </Grid>
-             <Grid item xs={4}>
-
-        
-            <Autocomplete
-              className="defaultAutoComplete"
-              disablePortal
-              id="combo-box-demo"
-              options={salesRepId?.length ? salesRepId : []}
-              getOptionLabel={(option: any) => option.name}
-              onChange={handleSaledRepChange}
-              onFocus={getSalesRepIDs}
-              value={selectedSalesRep || null}
-              style={{width:"100%",}}
-              renderInput={(params) => (
-                <TextField {...params} placeholder="Select SalesRep" />
-              )}
-            />
-            {singleOrderData?.salesRepId ? (
-              ""
-            ) : (
-              <p style={{ color: "red" , fontSize:"12px",}}> {errors?.salesRepId}</p>
-            )}
-                 </Grid>
-                 <Grid item xs={4}>
-            <DatePicker
-            style={{width:"100%",}}
-              defaultValue={new Date()}
-              shouldDisableDate={(date) => isBefore(date, new Date())}
-              className="defaultTextField"
-              placeholder="Requested Date"
-              value={
-                singleOrderData?.requestedDate
-                  ? new Date(singleOrderData.requestedDate)
-                  : null
-              }
-              onChange={(date: Date | null) =>
-                onFieldsChange({
-                  target: {
-                    name: "requestedDate",
-                    value: date,
-                  },
-                })
-              }
-              format="dd/MM/yyyy"
-            />
-
-            {singleOrderData?.requestedDate ? (
-              ""
-            ) : (
-              <p style={{ color: "red", fontSize:"12px", }}> {errors?.requestedDate}</p>
-            )}
-</Grid>
-<Grid item xs={4}>
-            <Autocomplete
-                className="defaultAutoComplete"
-              disablePortal
-              id="combo-box-demo"
-              options={KitItemId?.length ? KitItemId : []}
-              getOptionLabel={(option: any) => option.lab_kit_items_name}
-              onChange={handleKitItemChange}
-              value={selectedKitItem || null}
-              style={{width:"100%",}}
-              renderInput={(params) => (
-                <TextField {...params} placeholder="Select Kit Item Name" />
-              )}
-            />
-            {singleOrderData?.kitItemId ? (
-              ""
-            ) : (
-              <p style={{ color: "red", fontSize:"12px", }}> {errors?.kitItemId}</p>
-            )}
             </Grid>
             <Grid item xs={4}>
-            <TextField
-            className="defaultTextField "
-              placeholder="Kit Item Quantity"
-              name="kitItemQty"
-              value={singleOrderData.kitItemQty || ""}
-              onChange={onFieldsChange}
-              onInput={numberAllowedTextField}
-              fullWidth
-            />
-            {singleOrderData?.kitItemQty ? (
-              ""
-            ) : (
-              <p style={{ color: "red", fontSize:"12px", }}> {errors?.kitItemQty}</p>
-            )}
-            </Grid>
-            <Grid item xs={4}>
-            <Autocomplete
+            <label>Select Facility<span style={{color:'red'}}>*</span></label>
+              <Autocomplete
                 className="defaultAutoComplete"
-              disablePortal
-              id="combo-box-demo"
-              options={
-                testKitsStatusConstants?.length ? testKitsStatusConstants : []
-              }
-              getOptionLabel={(option: any) => option.title}
-              disabled={!order_id}
-              onChange={handleStatus}
-              onFocus={getSalesRepIDs}
-              value={selectedStatus || null}
-              style={{width:"100%",}}
-              renderInput={(params) => (
-                <TextField {...params} placeholder="Select Status" />
+                disablePortal
+                id="combo-box-demo"
+                options={facilityId ? facilityId : []}
+                getOptionLabel={(option: any) => option.facility_name}
+                onChange={handleFacilityChange}
+                onFocus={getAllFacilityIDs}
+                value={selectedFacility || null}
+                style={{ width: "100%" }}
+                renderInput={(params) => (
+                  <TextField {...params} placeholder="Select Facility" />
+                )}
+              />
+              {singleOrderData?.facilityId ? (
+                ""
+              ) : (
+                <p style={{ color: "red", fontSize: "12px" }}>
+                  {" "}
+                  {errors?.facilityId}
+                </p>
               )}
-            />
-            {singleOrderData?.status ? (
-              ""
-            ) : (
-              <p style={{ color: "red", fontSize:"12px", }}> {errors?.status}</p>
-            )}
             </Grid>
             <Grid item xs={4}>
-            {pathname?.includes("/test-kits/update-order") ? (
-              // <TextField
-              // className="defaultTextField"
-              //   type="date"
-              //   placeholder="Approved Date"
-              //   name="approvedDate"
-              //   value={singleOrderData.approvedDate}
-              //   onChange={onFieldsChange}
-              //   fullWidth
-              //   InputLabelProps={{
-              //     shrink: true,
-              //   }}
-              // />
+            <label>Select SalesRep<span style={{color:'red'}}>*</span></label>
+              <Autocomplete
+                className="defaultAutoComplete"
+                disablePortal
+                id="combo-box-demo"
+                options={salesRepId?.length ? salesRepId : []}
+                getOptionLabel={(option: any) => option.name}
+                onChange={handleSaledRepChange}
+                onFocus={getSalesRepIDs}
+                value={selectedSalesRep || null}
+                style={{ width: "100%" }}
+                renderInput={(params) => (
+                  <TextField {...params} placeholder="Select SalesRep" />
+                )}
+              />
+              {singleOrderData?.salesRepId ? (
+                ""
+              ) : (
+                <p style={{ color: "red", fontSize: "12px" }}>
+                  {" "}
+                  {errors?.salesRepId}
+                </p>
+              )}
+            </Grid>
+            <Grid item xs={4}>
+            <label>Select Requested Date<span style={{color:'red'}}>*</span></label>
               <DatePicker
-              style={{width:"100%",}}
+                style={{ width: "100%" }}
+                defaultValue={new Date()}
+                shouldDisableDate={(date) => isBefore(startOfDay(date), startOfDay(new Date()))}
                 className="defaultTextField"
-                 placeholder="Approved Date"
-                value={singleOrderData.approvedDate}
-                onChange={onFieldsChange}
+                placeholder="Select Requested Date"
+                value={
+                  singleOrderData?.requestedDate
+                    ? new Date(singleOrderData.requestedDate)
+                    : null
+                }
+                onChange={(date: Date | null) =>
+                  onFieldsChange({
+                    target: {
+                      name: "requestedDate",
+                      value: date,
+                    },
+                  })
+                }
                 format="dd/MM/yyyy"
               />
-            ) : (
-              ""
-            )}
+
+              {singleOrderData?.requestedDate ? (
+                ""
+              ) : (
+                <p style={{ color: "red", fontSize: "12px" }}>
+                  {" "}
+                  {errors?.requestedDate}
+                </p>
+              )}
             </Grid>
             <Grid item xs={4}>
-            {pathname?.includes("/test-kits/update-order") ? (
+            <label>Select Kit Item Name<span style={{color:'red'}}>*</span></label>
+              <Autocomplete
+                className="defaultAutoComplete"
+                disablePortal
+                id="combo-box-demo"
+                options={KitItemId?.length ? KitItemId : []}
+                getOptionLabel={(option: any) => option.lab_kit_items_name}
+                onChange={handleKitItemChange}
+                value={selectedKitItem || null}
+                style={{ width: "100%" }}
+                renderInput={(params) => (
+                  <TextField {...params} placeholder="Select Kit Item Name" />
+                )}
+              />
+              {singleOrderData?.kitItemId ? (
+                ""
+              ) : (
+                <p style={{ color: "red", fontSize: "12px" }}>
+                  {" "}
+                  {errors?.kitItemId}
+                </p>
+              )}
+            </Grid>
+            <Grid item xs={4}>
+            <label>Kit Item Quantity<span style={{color:'red'}}>*</span></label>
               <TextField
-              className="defaultTextField"
-                placeholder="Approved By"
-                name="approved_by"
-                value={kitOrderData.approved_by}
+                className="defaultTextField "
+                placeholder="Enter Kit Item Quantity"
+                name="kitItemQty"
+                value={singleOrderData.kitItemQty || ""}
                 onChange={onFieldsChange}
+                onInput={numberAllowedTextField}
                 fullWidth
               />
-            ) : (
-              ""
-            )}
+              {singleOrderData?.kitItemQty ? (
+                ""
+              ) : (
+                <p style={{ color: "red", fontSize: "12px" }}>
+                  {" "}
+                  {errors?.kitItemQty}
+                </p>
+              )}
             </Grid>
             <Grid item xs={4}>
-            {pathname?.includes("/test-kits/update-order") ? (
-              // <TextField
-              // className="defaultTextField"
-              //   type="date"
-              //   placeholder="Delivered Date"
-              //   name="delivered_date"
-              //   value={kitOrderData.delivered_date}
-              //   onChange={onFieldsChange}
-              //   fullWidth
-              //   InputLabelProps={{
-              //     shrink: true,
-              //   }}
-              // />
-              <DatePicker
-              style={{width:"100%",}}
-                className="defaultTextField"
-                placeholder="Delivered Date"
-                name="delivered_date"
-                value={kitOrderData.delivered_date}
-                onChange={onFieldsChange}
-                format="dd/MM/yyyy"
+            <label>Select Status<span style={{color:'red'}}>*</span></label>
+              <Autocomplete
+                className="defaultAutoComplete"
+                disablePortal
+                id="combo-box-demo"
+                options={
+                  testKitsStatusConstants?.length ? testKitsStatusConstants : []
+                }
+                getOptionLabel={(option: any) => option.title}
+                disabled={!order_id}
+                onChange={handleStatus}
+                onFocus={getSalesRepIDs}
+                value={selectedStatus || null}
+                style={{ width: "100%" }}
+                renderInput={(params) => (
+                  <TextField {...params} placeholder="Select Status" />
+                )}
               />
-            ) : (
-              ""
-            )}
+              {singleOrderData?.status ? (
+                ""
+              ) : (
+                <p style={{ color: "red", fontSize: "12px" }}>
+                  {" "}
+                  {errors?.status}
+                </p>
+              )}
+            </Grid>
+            {singleOrderData?.status === "APPROVED" || singleOrderData?.status === "DELIVERED" ? (
+              <>
+            <Grid item xs={4}>
+              {pathname?.includes("/test-kits/update-order") ? (
+                <>
+                <label>Approved Date</label>
+                <DatePicker
+                  style={{ width: "100%" }}
+                  className="defaultTextField"
+                  placeholder="Approved Date"
+                  shouldDisableDate={(date) => isBefore(startOfDay(date), startOfDay(new Date()))}
+                  value={singleOrderData.approvedDate}
+                  onChange={onFieldsChange}
+                  format="dd/MM/yyyy"
+                />
+                </>
+              ) : (
+                ""
+              )}
             </Grid>
             <Grid item xs={4}>
-            {pathname?.includes("/test-kits/update-order") ? (
-              <TextField
-              className="defaultTextField"
-                placeholder="Delivered By"
-                name="delivered_by"
-                value={singleOrderData.delivered_by}
-                onChange={onFieldsChange}
-                fullWidth
-              />
+              {pathname?.includes("/test-kits/update-order") ? (
+                <>
+                <label>Approved By</label>
+                <TextField
+                  className="defaultTextField"
+                  placeholder="Enter Approved By"
+                  name="approved_by"
+                  value={kitOrderData.approved_by}
+                  onChange={onFieldsChange}
+                  onInput={numberAllowedTextFieldValue}
+                  fullWidth
+                />
+                </>
+              ) : (
+                ""
+              )}
+            </Grid>
+            </>
             ) : (
               ""
             )}
+           
+             {singleOrderData?.status === "DELIVERED" ? (
+              <>
+            <Grid item xs={4}>
+              {pathname?.includes("/test-kits/update-order") ? (
+                <>
+                <label>Delivered Date</label>
+                <DatePicker
+                  style={{ width: "100%" }}
+                  className="defaultTextField"
+                  placeholder="Delivered Date"
+                  name="delivered_date"
+                  shouldDisableDate={(date) => isBefore(startOfDay(date), startOfDay(new Date()))}
+                  value={kitOrderData.delivered_date}
+                  onChange={onFieldsChange}
+                  format="dd/MM/yyyy"
+                />
+                </>
+              ) : (
+                ""
+              )}
             </Grid>
             <Grid item xs={4}>
-            {pathname?.includes("/test-kits/update-order") ? (
-              <TextField
-              className="defaultTextField"
-                placeholder="Delivery Track Number"
-                name="deliveryTrackNumber"
-                value={singleOrderData.deliveryTrackNumber || ""}
-                onChange={onFieldsChange}
-                fullWidth
-              />
+              {pathname?.includes("/test-kits/update-order") ? (
+                <>
+                <label>Delivered By</label>
+                <TextField
+                  className="defaultTextField"
+                  placeholder="Enter Delivered By"
+                  name="delivered_by"
+                  value={singleOrderData.delivered_by}
+                  onChange={onFieldsChange}
+                  onInput={numberAllowedTextFieldValue}
+                  fullWidth
+                />
+                </>
+              ) : (
+                ""
+              )}
+            </Grid>
+            <Grid item xs={4}>
+              {pathname?.includes("/test-kits/update-order") ? (
+                 <>
+                <label>Delivery Track Number</label>
+                <TextField
+                  className="defaultTextField"
+                  placeholder="Enter Delivery Track Number"
+                  name="deliveryTrackNumber"
+                  value={singleOrderData.deliveryTrackNumber || ""}
+                  onChange={onFieldsChange}
+                  onInput={numberAllowedTextFieldValue}
+                  fullWidth
+                />
+                </>
+              ) : (
+                ""
+              )}
+            </Grid>
+            </>
             ) : (
               ""
             )}
-            </Grid>
-            
           </Grid>
           <div className="btnBlock">
-          <Button
-          className="submitBtn"
+            <Button
+              className="submitBtn"
               variant="contained"
               color="primary"
               onClick={() => {
@@ -533,10 +582,8 @@ export const AddOrder = () => {
               Submit
             </Button>
           </div>
-       
-            <LoadingComponent loading={loading} />
-        
-      
+
+          <LoadingComponent loading={loading} />
         </Box>
         <ErrorMessages keyname="key" errorMessages={errors} />
         <Toaster closeButton richColors position="top-right" />
