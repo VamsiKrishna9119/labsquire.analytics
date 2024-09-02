@@ -225,7 +225,6 @@ export const TestKits = () => {
                 );
               }}
             >
-              {/* <EditIcon /> */}
               <Image
             alt="image"
             width={18}
@@ -247,7 +246,6 @@ export const TestKits = () => {
                 handleClickOpen();
               }}
             >
-              {/* <DeleteIcon /> */}
               <Image
             alt="image"
             width={18}
@@ -350,7 +348,7 @@ export const TestKits = () => {
       <Toaster closeButton richColors position="top-right" />
       <DeleteDialog
         open={open}
-        label={"Are you Sure? You want to delete Order?"}
+        label={"Are you sure? you want to delete order?"}
         handleClose={handleClose}
         OnOKClick={deleteKitOrder}
         uploading={uploading}

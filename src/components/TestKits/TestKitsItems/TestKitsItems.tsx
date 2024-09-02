@@ -3,8 +3,6 @@ import MultipleColumnsTableForTargets from '@/components/core/Table/MultitpleCol
 import { prepareURLEncodedParams } from '@/components/utils/prepareUrlEncodedParams';
 import { addKitItemAPI,deleteKitItemAPI, getAllKitsItemsAPI, upadateKitItemIdAPI } from '@/services/testKitsAPI';
 import { Button, IconButton, Tooltip } from '@mui/material';
-import EditIcon from "@mui/icons-material/Edit";
-import DeleteIcon from "@mui/icons-material/Delete";
 import { DeleteDialog } from '@/components/core/Dialogs/DeleteDialog';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import React, { useEffect, useState } from 'react'
@@ -152,7 +150,6 @@ const deleteKitItem = async () => {
           handleKitItemsClose()
          }  
          else if (response?.status == 422) {
-          console.log(response,"asas")
           const validationerrors = response?.error_data;
            setErrors(validationerrors);
         }
@@ -253,11 +250,10 @@ const deleteKitItem = async () => {
           columns={[...kitsitemscolumns,...actionTestItemsColumns]}
           getData={getAllKitsItems}
           searchParams={searchParams}
-          
         />
           <DeleteDialog
           open={open}
-          label={"Are you Sure? You want to delete Item?"}
+          label={"Are you sure? you want to delete item?"}
           handleClose={handleClose}
           OnOKClick={deleteKitItem}
           uploading={uploading}
@@ -270,6 +266,7 @@ const deleteKitItem = async () => {
            handleKitItemsClose={handleKitItemsClose}
            name={name}
            setName={setName}
+           setErrors={setErrors}
            errors={errors}
           />
           <AddKitItemDialog
@@ -278,6 +275,7 @@ const deleteKitItem = async () => {
             addKitItemDialogOpen={addKitItemDialogOpen}
             name={name}
             errors={errors}
+            setErrors={setErrors}
             setName={setName}
             setAddKitItemDialogOpen={setAddKitItemDialogOpen}
             handleAddKitItemsClose={handleAddKitItemsClose}

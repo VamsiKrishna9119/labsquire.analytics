@@ -36,7 +36,6 @@ import { isBefore } from "rsuite/esm/internals/utils/date";
 
 export const AddOrder = () => {
   const [loading, setLoading] = useState<boolean>(false);
-  const [selectedstatus, setSelectedStatus] = useState<any>("");
   const [salesRepId, setSalesRepID] = useState<any>([]);
   const [facilityId, setFacilityId] = useState<any>([]);
   const [kitOrderData, setKitOderDate] = useState<any | null>({});
@@ -268,7 +267,7 @@ export const AddOrder = () => {
         </div>
 
         <Box>
-       
+      
               <Grid container spacing={2}>
               <Grid item xs={4}>
             <Autocomplete
@@ -315,7 +314,7 @@ export const AddOrder = () => {
 
         
             <Autocomplete
-                className="defaultAutoComplete"
+              className="defaultAutoComplete"
               disablePortal
               id="combo-box-demo"
               options={salesRepId?.length ? salesRepId : []}
