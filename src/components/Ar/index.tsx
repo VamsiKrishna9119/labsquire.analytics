@@ -1,4 +1,3 @@
-import { monthWiseDashboardAPI } from "@/services/ArDashboard/monthWiseDasboardAPI";
 import { useEffect, useState } from "react";
 import MultipleColumnsTableForSalesRep from "../core/Table/MultitpleColumn/MultipleColumnsTableForSalesRep";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -10,6 +9,7 @@ import ArCoreTable from "../core/Table/SingleColumn/ArCoreTable";
 import { prepareURLEncodedParams } from "@/lib/prepareUrlEncodedParams";
 import LoadingComponent from "../core/LoadingComponent";
 import { sortAndGetData } from "@/lib/Pipes/sortAndGetData";
+import { monthwiseDashboardAPI } from "@/services/ArDashboard/monthwiseDasboardAPI";
 
 interface QueryParamsProps {
   from_date: string;
@@ -69,7 +69,7 @@ export const ArDashboard = () => {
     router.push(`${pathname}${queryString}`);
     setLoading(true);
     try {
-      const response = await monthWiseDashboardAPI(queryParams);
+      const response = await monthwiseDashboardAPI(queryParams);
       if (response.status == 200 || response.status == 201) {
         let data = addSerial(response?.data, 1, response?.data?.length);
         data = sortAndGetData(
@@ -114,8 +114,6 @@ export const ArDashboard = () => {
     <div>
       <h1>AR Dashboard</h1>
       <MonthwiseDashboardFilters
-        // totalSumValues={totalCaseTypesSum}
-        // completeData={allCaseTypes}
         monthWiseDashboard={monthWiseDashboard}
         queryPreparations={queryPreparations}
         dateFilterDefaultValue={dateFilterDefaultValue}
@@ -125,7 +123,6 @@ export const ArDashboard = () => {
         data={data}
         columns={monthWiseDashboardColumns}
         loading={loading}
-        // totalSumValues={totalCaseTypesSum}
         searchParams={searchParams}
         getData={monthWiseDashboard}
       />
