@@ -1,11 +1,11 @@
 "use client";
-import { AllInsuranceList } from "@/components/ArDashboard";
+import { ArDashboard } from "@/components/Ar";
 import { Suspense } from "react";
 
 const ViewArDashboard = () => {
   return (
     <Suspense>
-      <AllInsuranceList />
+      <ArDashboard />
     </Suspense>
   );
 };

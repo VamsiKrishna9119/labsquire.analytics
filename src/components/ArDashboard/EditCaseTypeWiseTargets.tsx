@@ -17,6 +17,7 @@ import { caseTypesData } from "@/lib/constants";
 import CloseIcon from "@mui/icons-material/Close";
 import SaveIcon from "@mui/icons-material/Save";
 import { toast } from "sonner";
+import { getTotalSumOfColmnsWithMonths } from "@/lib/helpers/sumsForTableColumns";
 
 export const EditCaseTypeWiseTargets = () => {
   const [loading, setLoading] = useState(true);
@@ -66,12 +67,34 @@ export const EditCaseTypeWiseTargets = () => {
     let queryString = prepareURLEncodedParams("", queryParams);
     router.push(`${pathname}${queryString}`);
     try {
-      const response = await getInsuranceListAPI(queryParams);
+      const response: any = await getInsuranceListAPI(queryParams);
       if (response.status == 200 || response.status == 201) {
         let groupData = addSerial(response.data, 1, response?.data?.length);
         let uniqueMonths = getUniqueMonthsForArDashboard(response?.data);
         setHeaderMonths(uniqueMonths);
         setData(groupData);
+
+        let monthWise = response?.data?.map((item: any) => item?.month_wise);
+
+        let caseTypeWise = monthWise?.map(
+          (item: any) => item[0]?.case_type_wise
+        );
+
+        let caseTypeWiseSum = caseTypeWise?.map((item: any) => item[0]);
+
+        let caseUniqueTypesTargets = Array.from(new Set(caseTypeWiseSum));
+
+        let totalTarget = caseTypeWiseSum.reduce((a: any, b: any) => a + b, 0);
+
+        console.log(totalTarget, "totalTarget");
+        console.log(caseUniqueTypesTargets, "caseUniqueTypesTargets");
+
+        let total = getTotalSumOfColmnsWithMonths(
+          response?.data,
+          "targeted_amount",
+          "received_amount"
+        );
+        setTotalSumValues(total);
       }
     } catch (err) {
       console.log(err);

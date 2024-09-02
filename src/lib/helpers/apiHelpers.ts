@@ -118,6 +118,7 @@ export const getUniqueMonthsForAutoCompleted = (data: any) => {
   let uniqueMonths = Array.from(new Set(descendingOrder));
   return uniqueMonths;
 };
+
 export const getAcesdingOrderMonthsForGraphs = (monthArray: any) => {
   const monthArrayKeys = Object?.keys(monthArray);
   monthArrayKeys.sort((a, b) => {
@@ -451,4 +452,13 @@ export const getUniqueCaseTypes = (data: any) => {
   let uniqueCaseTypes = Array.from(new Set(caseTypeArray));
   console.log(uniqueCaseTypes, "caseTypeArray");
   return uniqueCaseTypes;
+};
+
+export const getArUniqueMonthsForAutoCompleted = (data: any) => {
+  let monthArray = data?.map((item: any) => item.month_year.replace(/\s/g, ""));
+
+  let descendingOrder: any = getDescendingOrder(monthArray);
+  // Get unique sorted months
+  let uniqueMonths = Array.from(new Set(descendingOrder));
+  return uniqueMonths;
 };

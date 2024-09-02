@@ -17,5 +17,9 @@ export const AnalyticsNavBarOptions = [
   { title: "Sales Targets", link: "sales-targets" },
   { title: "Sales Reps Salaries", link: "sales-salaries" },
   { title: "Test Kits", link: "test-kits" },
+  // { title: "AR Dashboard", link: "ar-dashboard" },
+];
+
+export const ArNavBArOptions = [
   { title: "AR Dashboard", link: "ar-dashboard" },
 ];
