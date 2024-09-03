@@ -8,7 +8,7 @@ import ArCoreTable from "../core/Table/SingleColumn/ArCoreTable";
 import { prepareURLEncodedParams } from "@/lib/prepareUrlEncodedParams";
 import LoadingComponent from "../core/LoadingComponent";
 import { sortAndGetData } from "@/lib/Pipes/sortAndGetData";
-import { monthwiseDashboardAPI } from "@/services/ArDashboard/monthwiseDasboardAPI";
+import { monthwiseDashboardAPI } from "@/services/ArDashboard/monthWiseDasboardAPI";
 
 export const ArDashboard = () => {
   const params = useSearchParams();
