@@ -74,6 +74,11 @@ export const AddOrder = () => {
   const addTestKitOrder = async () => {
     setLoading(true);
     try {
+      const filteredKitItems = KitItemId.map((item: any) => ({
+        id: item.lab_kit_items_id,
+        quantity: Number(item.quantity) || 0,
+      }));
+      console.log(filteredKitItems, "filteredKitItems");
       let body = {
         ...singleOrderData,
       };
@@ -181,16 +186,16 @@ export const AddOrder = () => {
     }
   };
 
-//   const onFieldsChange = (event: any) => {
-//     const { name, value } = event.target;
-//     const orderValue = name === "kitItemQty"
-//         ? value.replace(/\D/g, '').slice(0, 10)
-//         : value.replace(/^\s+/, '');
-//         setSingleOrderData({
-//         ...singleOrderData,
-//         [name]: orderValue,
-//     });
-// };
+  //   const onFieldsChange = (event: any) => {
+  //     const { name, value } = event.target;
+  //     const orderValue = name === "kitItemQty"
+  //         ? value.replace(/\D/g, '').slice(0, 10)
+  //         : value.replace(/^\s+/, '');
+  //         setSingleOrderData({
+  //         ...singleOrderData,
+  //         [name]: orderValue,
+  //     });
+  // };
 
   const handleLabChange = (event: any, newValue: any) => {
     setSingleOrderData((prevData: any) => ({
@@ -228,6 +233,20 @@ export const AddOrder = () => {
     }));
   };
 
+  const midIndex = Math.ceil(KitItemId.length / 2);
+  const firstHalf = KitItemId.slice(0, midIndex);
+  const secondHalf = KitItemId.slice(midIndex);
+
+  const handleInputChange = (index: number, value: string) => {
+    const newValue = value.replace(/[^0-9]/g, ""); // Ensure only numeric characters
+
+    setKitItemId((prevItems: any) =>
+      prevItems.map((item: any, i: number) =>
+        i === index ? { ...item, quantity: newValue } : item
+      )
+    );
+  };
+
   useEffect(() => {
     getSalesRepIDs();
     getTestKitItems();
@@ -252,8 +271,7 @@ export const AddOrder = () => {
   const selectedStatus = testKitsStatusConstants?.find(
     (item: any) => item?.value === singleOrderData?.status
   );
-  console.log(singleOrderData);
-  
+  console.log(KitItemId, "KitItemId");
 
   return (
     <Container maxWidth="lg">
@@ -283,7 +301,9 @@ export const AddOrder = () => {
         <Box>
           <Grid container spacing={2}>
             <Grid item xs={4}>
-              <label>Select Lab<span style={{color:'red'}}>*</span></label>
+              <label>
+                Select Lab<span style={{ color: "red" }}>*</span>
+              </label>
               <Autocomplete
                 className="defaultAutoComplete"
                 disablePortal
@@ -309,7 +329,9 @@ export const AddOrder = () => {
               )}
             </Grid>
             <Grid item xs={4}>
-            <label>Select Facility<span style={{color:'red'}}>*</span></label>
+              <label>
+                Select Facility<span style={{ color: "red" }}>*</span>
+              </label>
               <Autocomplete
                 className="defaultAutoComplete"
                 disablePortal
@@ -334,7 +356,9 @@ export const AddOrder = () => {
               )}
             </Grid>
             <Grid item xs={4}>
-            <label>Select SalesRep<span style={{color:'red'}}>*</span></label>
+              <label>
+                Select SalesRep<span style={{ color: "red" }}>*</span>
+              </label>
               <Autocomplete
                 className="defaultAutoComplete"
                 disablePortal
@@ -359,11 +383,15 @@ export const AddOrder = () => {
               )}
             </Grid>
             <Grid item xs={4}>
-            <label>Select Requested Date<span style={{color:'red'}}>*</span></label>
+              <label>
+                Select Requested Date<span style={{ color: "red" }}>*</span>
+              </label>
               <DatePicker
                 style={{ width: "100%" }}
                 defaultValue={new Date()}
-                shouldDisableDate={(date) => isBefore(startOfDay(date), startOfDay(new Date()))}
+                shouldDisableDate={(date) =>
+                  isBefore(startOfDay(date), startOfDay(new Date()))
+                }
                 className="defaultTextField"
                 placeholder="Select Requested Date"
                 value={
@@ -392,7 +420,9 @@ export const AddOrder = () => {
               )}
             </Grid>
             <Grid item xs={4}>
-            <label>Select Kit Item Name<span style={{color:'red'}}>*</span></label>
+              <label>
+                Select Kit Item Name<span style={{ color: "red" }}>*</span>
+              </label>
               <Autocomplete
                 className="defaultAutoComplete"
                 disablePortal
@@ -416,7 +446,9 @@ export const AddOrder = () => {
               )}
             </Grid>
             <Grid item xs={4}>
-            <label>Kit Item Quantity<span style={{color:'red'}}>*</span></label>
+              <label>
+                Kit Item Quantity<span style={{ color: "red" }}>*</span>
+              </label>
               <TextField
                 className="defaultTextField "
                 placeholder="Enter Kit Item Quantity"
@@ -436,7 +468,9 @@ export const AddOrder = () => {
               )}
             </Grid>
             <Grid item xs={4}>
-            <label>Select Status<span style={{color:'red'}}>*</span></label>
+              <label>
+                Select Status<span style={{ color: "red" }}>*</span>
+              </label>
               <Autocomplete
                 className="defaultAutoComplete"
                 disablePortal
@@ -463,110 +497,204 @@ export const AddOrder = () => {
                 </p>
               )}
             </Grid>
-            {singleOrderData?.status === "APPROVED" || singleOrderData?.status === "DELIVERED" ? (
+            {singleOrderData?.status === "APPROVED" ||
+            singleOrderData?.status === "DELIVERED" ? (
               <>
-            <Grid item xs={4}>
-              {pathname?.includes("/test-kits/update-order") ? (
-                <>
-                <label>Approved Date</label>
-                <DatePicker
-                  style={{ width: "100%" }}
-                  className="defaultTextField"
-                  placeholder="Approved Date"
-                  shouldDisableDate={(date) => isBefore(startOfDay(date), startOfDay(new Date()))}
-                  value={singleOrderData.approvedDate}
-                  onChange={onFieldsChange}
-                  format="dd/MM/yyyy"
-                />
-                </>
-              ) : (
-                ""
-              )}
-            </Grid>
-            <Grid item xs={4}>
-              {pathname?.includes("/test-kits/update-order") ? (
-                <>
-                <label>Approved By</label>
-                <TextField
-                  className="defaultTextField"
-                  placeholder="Enter Approved By"
-                  name="approved_by"
-                  value={kitOrderData.approved_by}
-                  onChange={onFieldsChange}
-                  onInput={numberAllowedTextFieldValue}
-                  fullWidth
-                />
-                </>
-              ) : (
-                ""
-              )}
-            </Grid>
-            </>
+                <Grid item xs={4}>
+                  {pathname?.includes("/test-kits/update-order") ? (
+                    <>
+                      <label>Approved Date</label>
+                      <DatePicker
+                        style={{ width: "100%" }}
+                        className="defaultTextField"
+                        placeholder="Approved Date"
+                        shouldDisableDate={(date) =>
+                          isBefore(startOfDay(date), startOfDay(new Date()))
+                        }
+                        value={singleOrderData.approvedDate}
+                        onChange={onFieldsChange}
+                        format="dd/MM/yyyy"
+                      />
+                    </>
+                  ) : (
+                    ""
+                  )}
+                </Grid>
+                <Grid item xs={4}>
+                  {pathname?.includes("/test-kits/update-order") ? (
+                    <>
+                      <label>Approved By</label>
+                      <TextField
+                        className="defaultTextField"
+                        placeholder="Enter Approved By"
+                        name="approved_by"
+                        value={kitOrderData.approved_by}
+                        onChange={onFieldsChange}
+                        onInput={numberAllowedTextFieldValue}
+                        fullWidth
+                      />
+                    </>
+                  ) : (
+                    ""
+                  )}
+                </Grid>
+              </>
             ) : (
               ""
             )}
-           
-             {singleOrderData?.status === "DELIVERED" ? (
+
+            {singleOrderData?.status === "DELIVERED" ? (
               <>
-            <Grid item xs={4}>
-              {pathname?.includes("/test-kits/update-order") ? (
-                <>
-                <label>Delivered Date</label>
-                <DatePicker
-                  style={{ width: "100%" }}
-                  className="defaultTextField"
-                  placeholder="Delivered Date"
-                  name="delivered_date"
-                  shouldDisableDate={(date) => isBefore(startOfDay(date), startOfDay(new Date()))}
-                  value={kitOrderData.delivered_date}
-                  onChange={onFieldsChange}
-                  format="dd/MM/yyyy"
-                />
-                </>
-              ) : (
-                ""
-              )}
-            </Grid>
-            <Grid item xs={4}>
-              {pathname?.includes("/test-kits/update-order") ? (
-                <>
-                <label>Delivered By</label>
-                <TextField
-                  className="defaultTextField"
-                  placeholder="Enter Delivered By"
-                  name="delivered_by"
-                  value={singleOrderData.delivered_by}
-                  onChange={onFieldsChange}
-                  onInput={numberAllowedTextFieldValue}
-                  fullWidth
-                />
-                </>
-              ) : (
-                ""
-              )}
-            </Grid>
-            <Grid item xs={4}>
-              {pathname?.includes("/test-kits/update-order") ? (
-                 <>
-                <label>Delivery Track Number</label>
-                <TextField
-                  className="defaultTextField"
-                  placeholder="Enter Delivery Track Number"
-                  name="deliveryTrackNumber"
-                  value={singleOrderData.deliveryTrackNumber || ""}
-                  onChange={onFieldsChange}
-                  onInput={numberAllowedTextFieldValue}
-                  fullWidth
-                />
-                </>
-              ) : (
-                ""
-              )}
-            </Grid>
-            </>
+                <Grid item xs={4}>
+                  {pathname?.includes("/test-kits/update-order") ? (
+                    <>
+                      <label>Delivered Date</label>
+                      <DatePicker
+                        style={{ width: "100%" }}
+                        className="defaultTextField"
+                        placeholder="Delivered Date"
+                        name="delivered_date"
+                        shouldDisableDate={(date) =>
+                          isBefore(startOfDay(date), startOfDay(new Date()))
+                        }
+                        value={kitOrderData.delivered_date}
+                        onChange={onFieldsChange}
+                        format="dd/MM/yyyy"
+                      />
+                    </>
+                  ) : (
+                    ""
+                  )}
+                </Grid>
+                <Grid item xs={4}>
+                  {pathname?.includes("/test-kits/update-order") ? (
+                    <>
+                      <label>Delivered By</label>
+                      <TextField
+                        className="defaultTextField"
+                        placeholder="Enter Delivered By"
+                        name="delivered_by"
+                        value={singleOrderData.delivered_by}
+                        onChange={onFieldsChange}
+                        onInput={numberAllowedTextFieldValue}
+                        fullWidth
+                      />
+                    </>
+                  ) : (
+                    ""
+                  )}
+                </Grid>
+                <Grid item xs={4}>
+                  {pathname?.includes("/test-kits/update-order") ? (
+                    <>
+                      <label>Delivery Track Number</label>
+                      <TextField
+                        className="defaultTextField"
+                        placeholder="Enter Delivery Track Number"
+                        name="deliveryTrackNumber"
+                        value={singleOrderData.deliveryTrackNumber || ""}
+                        onChange={onFieldsChange}
+                        onInput={numberAllowedTextFieldValue}
+                        fullWidth
+                      />
+                    </>
+                  ) : (
+                    ""
+                  )}
+                </Grid>
+              </>
             ) : (
               ""
             )}
+            <Grid container spacing={2}>
+              <Grid item xs={6}>
+                <table style={{ width: "100%", borderCollapse: "collapse" }}>
+                  <thead>
+                    <tr style={{ backgroundColor: "orange", color: "white" }}>
+                      <th style={{ border: "1px solid black", padding: "8px" }}>
+                        ITEM
+                      </th>
+                      <th style={{ border: "1px solid black", padding: "8px" }}>
+                        QTYNEEDED
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {firstHalf.map((item: any, index: any) => (
+                      <tr key={index}>
+                        <td
+                          style={{ border: "1px solid black", padding: "8px" }}
+                        >
+                          {item.lab_kit_items_name}
+                        </td>
+                        <td
+                          style={{ border: "1px solid black", padding: "8px" }}
+                        >
+                          <TextField
+                            variant="outlined"
+                            fullWidth
+                            placeholder="Enter Quantity"
+                            value={item.quantity}
+                            onChange={(e) =>
+                              handleInputChange(index, e.target.value)
+                            }
+                            inputProps={{
+                              inputMode: "numeric",
+                              pattern: "[0-9]*",
+                            }}
+                          />
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </Grid>
+              <Grid item xs={6}>
+                <table style={{ width: "100%", borderCollapse: "collapse" }}>
+                  <thead>
+                    <tr style={{ backgroundColor: "orange", color: "white" }}>
+                      <th style={{ border: "1px solid black", padding: "8px" }}>
+                        ITEM
+                      </th>
+                      <th style={{ border: "1px solid black", padding: "8px" }}>
+                        QTYNEEDED
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {secondHalf.map((item: any, index: any) => (
+                      <tr key={index}>
+                        <td
+                          style={{ border: "1px solid black", padding: "8px" }}
+                        >
+                          {item.lab_kit_items_name}
+                        </td>
+                        <td
+                          style={{ border: "1px solid black", padding: "8px" }}
+                        >
+                          <TextField
+                            variant="outlined"
+                            fullWidth
+                            placeholder="Enter Quantity"
+                            value={item.quantity}
+                            onChange={(e) =>
+                              handleInputChange(
+                                index + midIndex,
+                                e.target.value
+                              )
+                            } 
+                            inputProps={{
+                              inputMode: "numeric",
+                              pattern: "[0-9]*",
+                            }}
+                          />
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </Grid>
+            </Grid>
           </Grid>
           <div className="btnBlock">
             <Button
