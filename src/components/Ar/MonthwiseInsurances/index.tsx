@@ -1,22 +1,17 @@
-import { useEffect, useState } from "react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import LoadingComponent from "@/components/core/LoadingComponent";
 import { addSerial } from "@/lib/Pipes/addSerial";
+import { sortAndGetData } from "@/lib/Pipes/sortAndGetData";
 import {
   changeDateToUTC,
-  getUniqueMonthsForArDashboard,
   getUniqueMonthsForArInsurances,
 } from "@/lib/helpers/apiHelpers";
 import { prepareURLEncodedParams } from "@/lib/prepareUrlEncodedParams";
-import { sortAndGetData } from "@/lib/Pipes/sortAndGetData";
-import { monthwiseDashboardAPI } from "@/services/ArDashboard/monthwiseDasboardAPI";
-import LoadingComponent from "@/components/core/LoadingComponent";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useState } from "react";
 // import { monthwiseCaseTypesColumns } from "./monthwiseCaseTypesColumns";
-import ArCoreTable from "@/components/core/Table/SingleColumn/ArCoreTable";
-import { monthwiseCaseTypesAPI } from "@/services/ArDashboard/monthwiseCaseTypesAPI";
-import { monthwiseInsurancesColumns } from "./monthwiseInsurancesColumns";
-import { monthwiseInsurancesAPI } from "@/services/ArDashboard/monthwiseInsurancesAPI";
 import MultipleColumnsTableForAr from "@/components/core/Table/MultitpleColumn/MultipleTableColumnForAr";
-import { MonthwiseDashboardFilters } from "../MonthwiseDashboarFilters";
+import { monthwiseInsurancesAPI } from "@/services/ArDashboard/monthwiseInsurancesAPI";
+import { monthwiseInsurancesColumns } from "./monthwiseInsurancesColumns";
 
 interface QueryParamsProps {
   from_date: string;
