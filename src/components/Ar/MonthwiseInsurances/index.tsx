@@ -1,7 +1,11 @@
 import { useEffect, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { addSerial } from "@/lib/Pipes/addSerial";
-import { changeDateToUTC } from "@/lib/helpers/apiHelpers";
+import {
+  changeDateToUTC,
+  getUniqueMonthsForArDashboard,
+  getUniqueMonthsForArInsurances,
+} from "@/lib/helpers/apiHelpers";
 import { prepareURLEncodedParams } from "@/lib/prepareUrlEncodedParams";
 import { sortAndGetData } from "@/lib/Pipes/sortAndGetData";
 import { monthwiseDashboardAPI } from "@/services/ArDashboard/monthwiseDasboardAPI";
@@ -9,8 +13,10 @@ import LoadingComponent from "@/components/core/LoadingComponent";
 // import { monthwiseCaseTypesColumns } from "./monthwiseCaseTypesColumns";
 import ArCoreTable from "@/components/core/Table/SingleColumn/ArCoreTable";
 import { monthwiseCaseTypesAPI } from "@/services/ArDashboard/monthwiseCaseTypesAPI";
-import { monthWiseInsurancesColumns } from "./monthwiseInsurancesColumns";
+import { monthwiseInsurancesColumns } from "./monthwiseInsurancesColumns";
 import { monthwiseInsurancesAPI } from "@/services/ArDashboard/monthwiseInsurancesAPI";
+import MultipleColumnsTableForAr from "@/components/core/Table/MultitpleColumn/MultipleTableColumnForAr";
+import { MonthwiseDashboardFilters } from "../MonthwiseDashboarFilters";
 
 interface QueryParamsProps {
   from_date: string;
@@ -30,6 +36,7 @@ export const MonthWiseInsurances = () => {
     Object.fromEntries(new URLSearchParams(Array.from(params.entries())))
   );
   const [dateFilterDefaultValue, setDateFilterDefaultValue] = useState<any>();
+  const [headerMonths, setHeaderMonths] = useState([]);
 
   const queryPreparations = async ({
     fromDate,
@@ -57,7 +64,7 @@ export const MonthWiseInsurances = () => {
     }
 
     try {
-      await monthWiseCaseTypes(queryParams);
+      await monthWiseInsurances(queryParams);
     } catch (err: any) {
       console.error(err);
     } finally {
@@ -65,7 +72,7 @@ export const MonthWiseInsurances = () => {
     }
   };
 
-  const monthWiseCaseTypes = async (queryParams: any) => {
+  const monthWiseInsurances = async (queryParams: any) => {
     let queryString = prepareURLEncodedParams("", queryParams);
     router.push(`${pathname}${queryString}`);
     setLoading(true);
@@ -73,6 +80,10 @@ export const MonthWiseInsurances = () => {
       const response = await monthwiseInsurancesAPI(queryParams);
       if (response.status == 200 || response.status == 201) {
         let data = addSerial(response?.data, 1, response?.data?.length);
+        let uniqueHeaderMonths: any = getUniqueMonthsForArInsurances(
+          response?.data
+        );
+        setHeaderMonths(uniqueHeaderMonths);
         let sortedData = sortAndGetData(
           data,
           queryParams.order_by,
@@ -115,17 +126,17 @@ export const MonthWiseInsurances = () => {
     <div>
       <h1>AR Dashboard</h1>
       {/* <MonthwiseDashboardFilters
-        monthWiseDashboard={monthWiseDashboard}
+        monthWiseDashboard={monthWiseInsurances}
         queryPreparations={queryPreparations}
         dateFilterDefaultValue={dateFilterDefaultValue}
         setDateFilterDefaultValue={setDateFilterDefaultValue}
       /> */}
-      <ArCoreTable
+      <MultipleColumnsTableForAr
         data={data}
-        columns={monthWiseInsurancesColumns}
+        columns={monthwiseInsurancesColumns({ headerMonths })}
         loading={loading}
         searchParams={searchParams}
-        getData={monthWiseCaseTypes}
+        getData={monthWiseInsurances}
       />
       <LoadingComponent loading={loading} />
     </div>

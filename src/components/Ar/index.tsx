@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import MultipleColumnsTableForSalesRep from "../core/Table/MultitpleColumn/MultipleColumnsTableForSalesRep";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { monthWiseDashboardColumns } from "./monthWiseDashboardColumns";
 import { addSerial } from "@/lib/Pipes/addSerial";
@@ -11,24 +10,18 @@ import LoadingComponent from "../core/LoadingComponent";
 import { sortAndGetData } from "@/lib/Pipes/sortAndGetData";
 import { monthwiseDashboardAPI } from "@/services/ArDashboard/monthwiseDasboardAPI";
 
-interface QueryParamsProps {
-  from_date: string;
-  to_date: string;
-  search: string;
-  order_by: string;
-  order_type: string;
-}
-
 export const ArDashboard = () => {
   const params = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
   const [data, setData] = useState<string[]>([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState<boolean>(false);
   const [searchParams, setSearchParams] = useState(
     Object.fromEntries(new URLSearchParams(Array.from(params.entries())))
   );
-  const [dateFilterDefaultValue, setDateFilterDefaultValue] = useState<any>();
+  const [dateFilterDefaultValue, setDateFilterDefaultValue] = useState<Date[]>(
+    []
+  );
 
   const queryPreparations = async ({
     fromDate,
@@ -36,7 +29,7 @@ export const ArDashboard = () => {
     searchValue = searchParams?.search,
     orderBy = searchParams?.order_by,
     orderType = searchParams?.order_type,
-  }: any) => {
+  }: QueryPreparationProps) => {
     let queryParams: Partial<QueryParamsProps> = {};
 
     if (fromDate) {
@@ -100,8 +93,6 @@ export const ArDashboard = () => {
       searchValue: searchParams?.search,
       orderBy: searchParams?.order_by,
       orderType: searchParams?.order_type,
-      general_sales_reps_exclude_count:
-        searchParams?.general_sales_reps_exclude_count,
     });
     if (searchParams?.from_date) {
       setDateFilterDefaultValue(

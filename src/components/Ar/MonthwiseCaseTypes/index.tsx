@@ -1,33 +1,47 @@
-import { useEffect, useState } from "react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import LoadingComponent from "@/components/core/LoadingComponent";
+import MultipleColumnsTableForAr from "@/components/core/Table/MultitpleColumn/MultipleTableColumnForAr";
 import { addSerial } from "@/lib/Pipes/addSerial";
 import { changeDateToUTC } from "@/lib/helpers/apiHelpers";
 import { prepareURLEncodedParams } from "@/lib/prepareUrlEncodedParams";
-import { sortAndGetData } from "@/lib/Pipes/sortAndGetData";
-import { monthwiseDashboardAPI } from "@/services/ArDashboard/monthwiseDasboardAPI";
-import LoadingComponent from "@/components/core/LoadingComponent";
-import { monthwiseCaseTypesColumns } from "./monthwiseCaseTypesColumns";
-import ArCoreTable from "@/components/core/Table/SingleColumn/ArCoreTable";
 import { monthwiseCaseTypesAPI } from "@/services/ArDashboard/monthwiseCaseTypesAPI";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useState } from "react";
+import { MonthwiseCaseTypeFilter } from "./MonthwiseCaseTypeFilters";
+import { monthwiseCaseTypesColumns } from "./monthwiseCaseTypesColumns";
 
-interface QueryParamsProps {
-  from_date: string;
-  to_date: string;
-  search: string;
-  order_by: string;
-  order_type: string;
+interface CaseTypeWise {
+  case_type_id: number;
+  case_type_name: string;
+  payments_count: number;
+  payments_amount: number;
+  billed_count: number;
+  billed_amount: number;
+  target_amount: number;
+  pending_amount: number;
+  month?: string; // Optional in the initial data but required in the transformed data
 }
+
+// Interface for each month's data
+interface MonthData {
+  month: string;
+  case_type_wise: CaseTypeWise[];
+}
+
+type TransformedData = CaseTypeWise[];
 
 export const MonthWiseCaseTypeDetails = () => {
   const params = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
-  const [data, setData] = useState<string[]>([]);
+  const [data, setData] = useState<MonthData[]>([]);
   const [loading, setLoading] = useState(false);
   const [searchParams, setSearchParams] = useState(
     Object.fromEntries(new URLSearchParams(Array.from(params.entries())))
   );
-  const [dateFilterDefaultValue, setDateFilterDefaultValue] = useState<any>();
+  const [dateFilterDefaultValue, setDateFilterDefaultValue] = useState<Date[]>(
+    []
+  );
+  const [headerMonths, setHeaderMonths] = useState<any>([]);
 
   const queryPreparations = async ({
     fromDate,
@@ -35,7 +49,7 @@ export const MonthWiseCaseTypeDetails = () => {
     searchValue = searchParams?.search,
     orderBy = searchParams?.order_by,
     orderType = searchParams?.order_type,
-  }: any) => {
+  }: QueryPreparationProps) => {
     let queryParams: Partial<QueryParamsProps> = {};
 
     if (fromDate) {
@@ -63,6 +77,50 @@ export const MonthWiseCaseTypeDetails = () => {
     }
   };
 
+  const getGroupWiseCaseTypesData = (data: any) => {
+    let caseTypeWiseArray: any = [];
+
+    data.forEach((data: any) => {
+      const { month, case_type_wise } = data;
+      case_type_wise.forEach((caseType: any) => {
+        caseType.month = month;
+        caseTypeWiseArray.push(caseType);
+      });
+    });
+
+    const groupedData: any = {};
+    caseTypeWiseArray?.forEach((item: any) => {
+      const {
+        case_type_id,
+        case_type_name,
+        month,
+        billed_amount,
+        billed_count,
+        payments_amount,
+        payments_count,
+        pending_amount,
+        target_amount,
+      } = item;
+      if (!groupedData[case_type_id]) {
+        groupedData[case_type_id] = { case_type_id, case_type_name };
+      }
+      const formattedMonth = month.replace(/\s/g, "");
+      groupedData[case_type_id][formattedMonth] = [
+        billed_count,
+        billed_amount,
+        payments_count,
+        payments_amount,
+        pending_amount,
+        target_amount,
+      ];
+    });
+
+    const sortedData = Object.values(groupedData).sort((a: any, b: any) => {
+      return a.case_type_name.localeCompare(b.case_type_name);
+    });
+    return sortedData;
+  };
+
   const monthWiseCaseTypes = async (queryParams: any) => {
     let queryString = prepareURLEncodedParams("", queryParams);
     router.push(`${pathname}${queryString}`);
@@ -70,13 +128,14 @@ export const MonthWiseCaseTypeDetails = () => {
     try {
       const response = await monthwiseCaseTypesAPI(queryParams);
       if (response.status == 200 || response.status == 201) {
-        let data = addSerial(response?.data, 1, response?.data?.length);
-        let sortedData = sortAndGetData(
-          data,
-          queryParams.order_by,
-          queryParams.order_type
-        );
-        const modifieData = addSerial(sortedData, 1, data?.length);
+        setHeaderMonths(response?.data?.map((item: any) => item?.month));
+        let groupData = getGroupWiseCaseTypesData(response?.data);
+        // let sortedData = sortAndGetData(
+        //   data,
+        //   queryParams.order_by,
+        //   queryParams.order_type
+        // );
+        const modifieData = addSerial(groupData, 1, data?.length);
         setData(modifieData);
       }
     } catch (err: any) {
@@ -99,8 +158,6 @@ export const MonthWiseCaseTypeDetails = () => {
       searchValue: searchParams?.search,
       orderBy: searchParams?.order_by,
       orderType: searchParams?.order_type,
-      general_sales_reps_exclude_count:
-        searchParams?.general_sales_reps_exclude_count,
     });
     if (searchParams?.from_date) {
       setDateFilterDefaultValue(
@@ -112,15 +169,15 @@ export const MonthWiseCaseTypeDetails = () => {
   return (
     <div>
       <h1>AR Dashboard</h1>
-      {/* <MonthwiseDashboardFilters
-        monthWiseDashboard={monthWiseDashboard}
+      <MonthwiseCaseTypeFilter
+        monthWiseDashboard={monthWiseCaseTypes}
         queryPreparations={queryPreparations}
         dateFilterDefaultValue={dateFilterDefaultValue}
         setDateFilterDefaultValue={setDateFilterDefaultValue}
-      /> */}
-      <ArCoreTable
+      />
+      <MultipleColumnsTableForAr
         data={data}
-        columns={monthwiseCaseTypesColumns}
+        columns={monthwiseCaseTypesColumns({ headerMonths })}
         loading={loading}
         searchParams={searchParams}
         getData={monthWiseCaseTypes}

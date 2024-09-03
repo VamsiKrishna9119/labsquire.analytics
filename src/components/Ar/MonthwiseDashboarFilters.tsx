@@ -1,32 +1,24 @@
 import { changeDateToUTC } from "@/lib/helpers/apiHelpers";
-import { exportToExcelCaseTypesTable } from "@/lib/helpers/exportsHelpers";
-import SearchIcon from "@mui/icons-material/Search";
-import { TextField } from "@mui/material";
 import Grid from "@mui/material/Grid";
-import InputAdornment from "@mui/material/InputAdornment";
-import { useRouter, useSearchParams } from "next/navigation";
-import { ChangeEvent, useEffect, useState } from "react";
-import ExportButton from "../core/ExportButton/ExportButton";
-import GlobalDateRangeFilter from "../core/GlobalDateRangeFilter";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useState } from "react";
 import ArGlobalDateRangeFilter from "../core/ArGlobalYearFilter";
 export const MonthwiseDashboardFilters = ({
-  monthWiseDashboard,
   queryPreparations,
   dateFilterDefaultValue,
   setDateFilterDefaultValue,
-  totalSumValues,
-  completeData,
 }: any) => {
   const params = useSearchParams();
   const [status, setStatus] = useState("all");
   const [search, setSearch] = useState("");
   const router: any = useRouter();
+  const pathname = usePathname();
   useEffect(() => {
     setSearch(params.get("search") ? (params.get("search") as string) : "");
     setStatus(params.get("status") ? (params.get("status") as string) : "all");
   }, [params]);
 
-  const onChangeData = (fromDate: any, toDate: any) => {
+  const onChangeData = (fromDate: Date, toDate: Date) => {
     if (fromDate) {
       queryPreparations({ fromDate, toDate });
       setDateFilterDefaultValue(changeDateToUTC(fromDate, toDate));
@@ -39,7 +31,13 @@ export const MonthwiseDashboardFilters = ({
     <div className="tableFiltersContainer">
       <Grid container alignItems="center">
         <Grid item xs={3}>
-          <h4>Ar Monthwise Dashboard</h4>
+          <h4>
+            {pathname?.includes("/ar-dashboard")
+              ? "Ar Monthwise Dashboard"
+              : pathname?.includes("/ar-insurance")
+              ? "Ar Monthwise Insurances"
+              : ""}
+          </h4>
         </Grid>
         <Grid item xs={9}>
           <ul className="filterLists">
