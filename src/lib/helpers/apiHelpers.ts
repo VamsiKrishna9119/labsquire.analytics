@@ -119,6 +119,7 @@ export const getUniqueMonthsForAutoCompleted = (data: any) => {
   let uniqueMonths = Array.from(new Set(descendingOrder));
   return uniqueMonths;
 };
+
 export const getAcesdingOrderMonthsForGraphs = (monthArray: any) => {
   const monthArrayKeys = Object?.keys(monthArray);
   monthArrayKeys.sort((a, b) => {
@@ -441,4 +442,44 @@ export const capitalizeAndRemoveUnderscore = (text: any) => {
   return text
     ?.replace(/_/g, " ")
     ?.replace(/\b\w/g, (char: string) => char.toUpperCase());
+};
+
+export const getUniqueMonthsForArDashboard = (data: any) => {
+  let monthArray = data?.map((item: any) => item["month_wise"][0]["month"]);
+
+  let descendingOrder: any = getAcendingOrder(monthArray);
+  // Get unique sorted months
+  let uniqueMonths = Array.from(new Set(descendingOrder));
+  return uniqueMonths;
+};
+export const getUniqueMonthsForArInsurances = (data: any) => {
+  let monthArray = data?.map((item: any) => item.month_year);
+
+  let descendingOrder: any = getAcendingOrder(monthArray);
+  // Get unique sorted months
+  let uniqueMonths = Array.from(new Set(descendingOrder));
+  return uniqueMonths;
+};
+
+export const getUniqueCaseTypes = (data: any) => {
+  let caseTypeArray = data?.map(
+    (item: any) => item.month_wise[0].case_type_wise[0].case_type_name
+  );
+  let uniqueCaseTypes = Array.from(new Set(caseTypeArray));
+  return uniqueCaseTypes;
+};
+export const getUniqueCaseTypesForArDashboard = (data: any) => {
+  let caseTypeArray = data?.map((item: any) => item);
+  let uniqueCaseTypes = Array.from(new Set(caseTypeArray));
+  console.log(uniqueCaseTypes, "uniqueCaseTypes");
+  return uniqueCaseTypes;
+};
+
+export const getArUniqueMonthsForAutoCompleted = (data: any) => {
+  let monthArray = data?.map((item: any) => item.month_year.replace(/\s/g, ""));
+
+  let descendingOrder: any = getDescendingOrder(monthArray);
+  // Get unique sorted months
+  let uniqueMonths = Array.from(new Set(descendingOrder));
+  return uniqueMonths;
 };
