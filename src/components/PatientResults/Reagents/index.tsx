@@ -23,8 +23,11 @@ const Reagents = () => {
     from_date,
     to_date,
     lab_id,
+    hospital_id,
   }: any) => {
     setLoading(true);
+    console.log(hospital_id,"hospital_id");
+    
     try {
       let queryParams: any = {};
       if (test?.length) {
@@ -41,6 +44,9 @@ const Reagents = () => {
       }
       if (to_date) {
         queryParams["to_date"] = to_date;
+      }
+      if (hospital_id) {
+        queryParams["hospital_id"] = hospital_id;
       }
       if (Object.values(queryParams)?.length) {
         const response = await getAllReagentsTestsAPI(queryParams);
@@ -60,8 +66,12 @@ const Reagents = () => {
         if (to_date) {
           newParams["to_date"] = to_date;
         }
+        if (hospital_id) {
+          queryParams["hospital_id"] = hospital_id;
+        }
 
         let queryString = prepareURLEncodedParams("", newParams);
+        console.log(queryString,'queryString');
         router.replace(`${pathname}${queryString}`);
         if (response.status == 200 || response.status == 201) {
           setReagentsData(response?.data);
@@ -69,6 +79,8 @@ const Reagents = () => {
       } else {
         setReagentsData([]);
         let queryString = prepareURLEncodedParams("", queryParams);
+        console.log(queryString,'queryString');
+        
         router.replace(`${pathname}${queryString}`);
       }
     } catch (err) {
@@ -84,7 +96,8 @@ const Reagents = () => {
       params?.get("to_date") ||
       params?.getAll("test[]") ||
       params?.get("lab_id") ||
-      params?.get("category")
+      params?.get("category") ||
+      params?.get("hospital_id")
     ) {
       getReagentsTests({
         from_date: params?.get("from_date") ? params?.get("from_date") : "",
@@ -92,6 +105,7 @@ const Reagents = () => {
         test: params?.getAll("test[]") ? params?.getAll("test[]") : undefined,
         lab_id: params?.get("lab_id") ? params?.get("lab_id") : "",
         category: params?.get("category") ? params?.get("category") : "",
+        hospital_id:params?.get("hospital_id") ? params?.get("hospital_id") : "",
       });
     }
   }, []);

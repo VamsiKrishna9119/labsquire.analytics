@@ -39,7 +39,7 @@ const ReagentsTable = ({
                     {uniqueDates.map((date: any, index: any) => (
                         <th key={index} style={{ minWidth: "100px" }}>{dayjs(date).format("MM-DD-YYYY")}</th>
                     ))}
-                    <th style={{ minWidth: "70px" }}>Trend</th>
+                    {/* <th style={{ minWidth: "70px" }}>Trend</th> */}
                 </tr>
             </thead>
             <tbody>
@@ -54,7 +54,7 @@ const ReagentsTable = ({
                                 </td>
                             );
                         })}
-                        <td
+                        {/* <td
                             style={{ cursor: "pointer" }}
                             onClick={() => {
                                 const dataForGraph = getGraphValuesData(key);
@@ -69,11 +69,11 @@ const ReagentsTable = ({
                                 patientsData={[]}
                                 graphValuesData={getlineGraph(key)}
                             />
-                        </td>
+                        </td> */}
                     </tr>
                 ))}
             </tbody>
-            <LineGraphForPatientResult
+            {/* <LineGraphForPatientResult
                 graphDialogOpen={graphDialogOpen}
                 setGraphDialogOpen={setGraphDialogOpen}
                 graphValuesData={rowResultsdata}
@@ -81,7 +81,7 @@ const ReagentsTable = ({
                 graphColor="blue"
                 tabValue="Reagents Tests"
                 patientsData={[]}
-            />
+            /> */}
         </table>
     );
 }
