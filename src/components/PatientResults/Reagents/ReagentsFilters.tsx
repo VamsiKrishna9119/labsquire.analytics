@@ -5,7 +5,10 @@ import { useEffect, useState } from "react";
 import { startOfMonth } from "date-fns";
 import ReagentsTableForPriient from "./ReagentsTableForPrient";
 import { Button } from "@mui/material";
-import { getAllReagentsFacilitiesAPI, getAllTestsAPI } from "@/services/patientResults/getAllPatientResultsAPIs";
+import {
+  getAllReagentsFacilitiesAPI,
+  getAllTestsAPI,
+} from "@/services/patientResults/getAllPatientResultsAPIs";
 import AutocompleteForSelectTests from "@/components/core/AutocompleteForSelectTests";
 import { useSearchParams } from "next/navigation";
 import SelectLab from "@/components/core/SelectLab";
@@ -25,7 +28,7 @@ const ReagentsFilters = ({
   const [testsData, setTestsData] = useState<any[]>([]);
   const [labId, setLabId] = useState<any>({});
   const [facilitiesData, setFacilitisData] = useState<any[]>([]);
-  const [selectFacility, setSelectFacility] = useState<any>({});
+  const [selectFacility, setSelectFacility] = useState<any>(null);
 
   const downloadAsPdf = async () => {
     const downloadRefElement = (
@@ -96,7 +99,7 @@ const ReagentsFilters = ({
     }
   };
 
-  const getAllReagentsFacilities = async ({lab_id}: any) => {
+  const getAllReagentsFacilities = async ({ lab_id }: any) => {
     try {
       let queryParams: any = {};
       if (lab_id) {
@@ -106,10 +109,10 @@ const ReagentsFilters = ({
       if (response.status == 200 || response.status == 201) {
         setFacilitisData(response?.data);
       }
-    }catch (err) {
+    } catch (err) {
       console.error(err);
     }
-  }
+  };
 
   const onChangeData = (from_date: any, to_date: any) => {
     if (from_date && to_date) {
@@ -117,7 +120,9 @@ const ReagentsFilters = ({
         test: params?.getAll("test[]") ? params?.getAll("test[]") : undefined,
         lab_id: params?.get("lab_id") ? params?.get("lab_id") : "",
         category: params?.get("category") ? params?.get("category") : "",
-        hospital_id:params?.get("hospital_id") ? params?.get("hospital_id") : "",
+        hospital_id: params?.get("hospital_id")
+          ? params?.get("hospital_id")
+          : "",
         from_date: from_date,
         to_date: to_date,
       });
@@ -136,7 +141,9 @@ const ReagentsFilters = ({
         test: params?.getAll("test[]") ? params?.getAll("test[]") : undefined,
         lab_id: params?.get("lab_id") ? params?.get("lab_id") : "",
         category: params?.get("category") ? params?.get("category") : "",
-        hospital_id:params?.get("hospital_id") ? params?.get("hospital_id") : "",
+        hospital_id: params?.get("hospital_id")
+          ? params?.get("hospital_id")
+          : "",
         from_date: formattedFromDate,
         to_date: formattedToDate,
       });
@@ -151,7 +158,9 @@ const ReagentsFilters = ({
         lab_id: params?.get("lab_id") ? params?.get("lab_id") : "",
         from_date: params?.get("from_date") ? params?.get("from_date") : "",
         to_date: params?.get("to_date") ? params?.get("to_date") : "",
-        hospital_id:params?.get("hospital_id") ? params?.get("hospital_id") : "",
+        hospital_id: params?.get("hospital_id")
+          ? params?.get("hospital_id")
+          : "",
       });
       setSelectTests(value);
     } else {
@@ -162,7 +171,9 @@ const ReagentsFilters = ({
         lab_id: params?.get("lab_id") ? params?.get("lab_id") : "",
         from_date: params?.get("from_date") ? params?.get("from_date") : "",
         to_date: params?.get("to_date") ? params?.get("to_date") : "",
-        hospital_id:params?.get("hospital_id") ? params?.get("hospital_id") : "",
+        hospital_id: params?.get("hospital_id")
+          ? params?.get("hospital_id")
+          : "",
       });
     }
   };
@@ -179,9 +190,9 @@ const ReagentsFilters = ({
       });
       setSelectFacility(value);
     } else {
-      setSelectFacility({});
+      setSelectFacility(null);
       getReagentsTests({
-        hospital_id: '',
+        hospital_id: "",
         test: params?.getAll("test[]") ? params?.getAll("test[]") : undefined,
         category: params?.get("category") ? params?.get("category") : "",
         lab_id: params?.get("lab_id") ? params?.get("lab_id") : "",
@@ -199,7 +210,9 @@ const ReagentsFilters = ({
         from_date: params?.get("from_date") ? params?.get("from_date") : "",
         to_date: params?.get("to_date") ? params?.get("to_date") : "",
         category: params?.get("category") ? params?.get("category") : "",
-        hospital_id:params?.get("hospital_id") ? params?.get("hospital_id") : "",
+        hospital_id: params?.get("hospital_id")
+          ? params?.get("hospital_id")
+          : "",
       });
       setLabId(value);
     } else {
@@ -214,29 +227,37 @@ const ReagentsFilters = ({
         from_date: params?.get("from_date") ? params?.get("from_date") : "",
         to_date: params?.get("to_date") ? params?.get("to_date") : "",
         category: params?.get("category") ? params?.get("category") : "",
-        hospital_id:params?.get("hospital_id") ? params?.get("hospital_id") : "",
+        hospital_id: params?.get("hospital_id")
+          ? params?.get("hospital_id")
+          : "",
       });
     }
   };
 
   useEffect(() => {
     if (params?.get("from_date") && params?.get("to_date")) {
-    const formattedFromDate = params?.get("from_date");
-    const formattedToDate = params?.get("to_date");
-    onChangeData(formattedFromDate, formattedToDate);
+      const formattedFromDate = params?.get("from_date");
+      const formattedToDate = params?.get("to_date");
+      onChangeData(formattedFromDate, formattedToDate);
+    } else {
+      const currentYearStart = startOfMonth(new Date());
+      const today = new Date();
+      const formattedFromDate = dayjs(currentYearStart).format("YYYY-MM-DD");
+      const formattedToDate = dayjs(today).format("YYYY-MM-DD");
+      onChangeData(formattedFromDate, formattedToDate);
     }
-  }, [params?.get("from_date"),params?.get("to_date")]);
+  }, [params?.get("from_date"), params?.get("to_date")]);
 
   useEffect(() => {
     getAllTests();
-    if(params.get('lab_id')){
+    if (params.get("lab_id")) {
       getAllReagentsFacilities({
-        lab_id:params.get('lab_id')
-      })
-    }else {
+        lab_id: params.get("lab_id"),
+      });
+    } else {
       getAllReagentsFacilities({});
     }
-  }, [params.get('lab_id')]);
+  }, [params.get("lab_id")]);
 
   return (
     <div
@@ -249,6 +270,13 @@ const ReagentsFilters = ({
         flexWrap: "wrap",
       }}
     >
+      <SelectLab
+        setLabId={setLabId}
+        onUpdateLab={onUpdateLab}
+        placeholder="Select Lab"
+        labId={labId}
+        params={params}
+      />
       <AutocompleteForSelectFacility
         facilitiesData={facilitiesData}
         setSelectFacility={setSelectFacility}
@@ -265,13 +293,7 @@ const ReagentsFilters = ({
         placeholder="Select Category"
         params={params}
       />
-      <SelectLab
-        setLabId={setLabId}
-        onUpdateLab={onUpdateLab}
-        placeholder="Select Lab"
-        labId={labId}
-        params={params}
-      />
+
       <GlobalDateRangeFilter
         onChangeData={onChangeData}
         dateFilterDefaultValue={dateFilterDefaultValue}

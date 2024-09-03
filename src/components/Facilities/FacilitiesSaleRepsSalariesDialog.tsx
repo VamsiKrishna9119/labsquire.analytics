@@ -187,7 +187,11 @@ const FacilitiesSaleRepsSalariesDialog = ({ facilityId }: any) => {
   const addAddtionalColoumns = [...columnDef, ...addtionalcolumns];
 
   return (
-    <div className="eachDataCard s-no-column" style={{ position: "relative" }} id="facilitySalesRepSalaries">
+    <div
+      className="eachDataCard s-no-column"
+      style={{ position: "relative" }}
+      id="facilitySalesRepSalaries"
+    >
       <div className="cardHeader">
         <h3>
           <Image alt="" src="/tableDataIcon.svg" height={20} width={20} />

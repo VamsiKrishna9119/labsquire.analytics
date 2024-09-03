@@ -26,8 +26,7 @@ const Reagents = () => {
     hospital_id,
   }: any) => {
     setLoading(true);
-    console.log(hospital_id,"hospital_id");
-    
+
     try {
       let queryParams: any = {};
       if (test?.length) {
@@ -71,7 +70,6 @@ const Reagents = () => {
         }
 
         let queryString = prepareURLEncodedParams("", queryParams);
-        console.log(queryString,'queryString');
         router.replace(`${pathname}${queryString}`);
         if (response.status == 200 || response.status == 201) {
           setReagentsData(response?.data);
@@ -79,8 +77,6 @@ const Reagents = () => {
       } else {
         setReagentsData([]);
         let queryString = prepareURLEncodedParams("", queryParams);
-        console.log(queryString,'queryString');
-        
         router.replace(`${pathname}${queryString}`);
       }
     } catch (err) {
@@ -105,7 +101,9 @@ const Reagents = () => {
         test: params?.getAll("test[]") ? params?.getAll("test[]") : undefined,
         lab_id: params?.get("lab_id") ? params?.get("lab_id") : "",
         category: params?.get("category") ? params?.get("category") : "",
-        hospital_id:params?.get("hospital_id") ? params?.get("hospital_id") : "",
+        hospital_id: params?.get("hospital_id")
+          ? params?.get("hospital_id")
+          : "",
       });
     }
   }, []);

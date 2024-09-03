@@ -23,9 +23,11 @@ export const createMonthYearArray = (fromDate: string, toDate: string) => {
 
   let current = new Date(start);
   while (current <= end) {
-    const month = current.toLocaleString('default', { month: 'short' });
+    const month = current.toLocaleString("default", { month: "short" });
     const year = current.getFullYear().toString().slice(-2);
-    const valueMonth = current.toLocaleString('default', { month: 'short' }).toLowerCase();
+    const valueMonth = current
+      .toLocaleString("default", { month: "short" })
+      .toLowerCase();
     const valueYear = current.getFullYear();
     result.push({
       title: `${month}'${year}`,
@@ -429,9 +431,11 @@ export const formatTeamWiseSalesRepsData = (data: any) => {
   return formatData;
 };
 
-export const testKitsStatus = (row:any)=>{
-    const obj = testKitsStatusConstants.find((item:any) =>item.value==row?.labKit_status);
-    return obj ? obj?.title:""
+export const testKitsStatus = (row: any) => {
+  const obj = testKitsStatusConstants.find(
+    (item: any) => item.value == row?.labKit_status
+  );
+  return obj ? obj?.title : "";
 };
 export const capitalizeAndRemoveUnderscore = (text: any) => {
   return text
