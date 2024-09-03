@@ -28,7 +28,7 @@ const UpdateKitItemsDialoge=({
         open={kitItemsDialogOpen}        
       >
         <DialogTitle className="popupHeader">
-         <div style={{display:"flex"}}>
+    
           <h3 className="heading">UPDATE KIT ITEMS</h3>
           <IconButton
             aria-label="close"
@@ -49,11 +49,12 @@ const UpdateKitItemsDialoge=({
             />
             </div>
           </IconButton>
-          </div>
+
         </DialogTitle>
         <DialogContent className="popupBody">
 
            <TextField
+           className="defaultTextField"
             placeholder="Enter Notes"
             onChange={handleChange}
             value={name ||''}
@@ -64,7 +65,7 @@ const UpdateKitItemsDialoge=({
               },
             }}
           />
-       {errors?.name ? <p style={{ color: 'red',}}> {errors?.name}</p>:""}
+       {errors?.name ? <p style={{ color: 'red',fontSize:"12px",}}> {errors?.name}</p>:""}
         </DialogContent>
         <DialogActions className="popupFooter">
           <Button className="defaultBtn" autoFocus onClick={() => {

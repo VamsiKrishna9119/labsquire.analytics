@@ -6,6 +6,7 @@ import { Button, IconButton, TextField, Tooltip } from '@mui/material';
 import { DeleteDialog } from '@/components/core/Dialogs/DeleteDialog';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { ArrowBack } from "@mui/icons-material";
 import React, { useEffect, useState } from 'react'
 import { kitsitemscolumns } from './kitsitemscolumns';
 import Image from "next/image";
@@ -188,6 +189,7 @@ const deleteKitItem = async () => {
                   <Tooltip title="Edit">
                 <IconButton
                    sx={{
+                    paddingLeft:"0",
                     ":hover": {
                       backgroundColor: "transparent",
                     },
@@ -272,6 +274,7 @@ const deleteKitItem = async () => {
 </IconButton>
 
       <Button
+     className="defaultBtn itemBtn"
           onClick={() => {
           setName("")
           handleClickAdd()
@@ -296,6 +299,7 @@ const deleteKitItem = async () => {
           getData={getAllKitsItems}
           searchParams={searchParams}
         />
+  
           <DeleteDialog
           open={open}
           label={"Are you sure? you want to delete item?"}
