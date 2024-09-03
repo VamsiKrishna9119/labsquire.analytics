@@ -120,9 +120,11 @@ export const getTestKitsItemsAPI = async () => {
   }
 };
 
-export const getAllKitsItemsAPI = async () => {
+export const getAllKitsItemsAPI = async (
+  queryParams: any
+) => {
   try {
-    const { data, success } = await $fetch.get(`/lab-kit-items`);
+    const { data, success } = await $fetch.get(`/lab-kit-items`,queryParams);
     if (!success) {
       return handleAPIErrorResponse;
     }

@@ -54,12 +54,6 @@ export const AddOrder = () => {
     router.back();
   };
 
-  const today = new Date();
-
-  const shouldDisableDate = (date: Date) => {
-    return date < today;
-  };
-
   const getSalesRepIDs = async () => {
     try {
       const response = await getSalesRepIDsAPI();

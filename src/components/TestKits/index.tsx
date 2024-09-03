@@ -6,6 +6,7 @@ import {
 } from "@/services/testKitsAPI";
 import EditIcon from "@mui/icons-material/Edit";
 import DeleteIcon from "@mui/icons-material/Delete";
+import VisibilityIcon from '@mui/icons-material/Visibility';
 import { IconButton, Tooltip } from "@mui/material";
 import { addSerial } from "@/lib/Pipes/addSerial";
 import Image from "next/image";
@@ -233,6 +234,18 @@ export const TestKits = () => {
           />
             </IconButton>
             </Tooltip>
+
+            <Tooltip title="View">
+            <IconButton
+             onClick={() => {
+              router.push(
+                `/test-kits/view-order/${info.row?.original?.labKitOrders}`
+              );
+            }}
+            >
+           <VisibilityIcon/>
+          </IconButton>
+          </Tooltip>
 
             <Tooltip title="Delete">
             <IconButton
