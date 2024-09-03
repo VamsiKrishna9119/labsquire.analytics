@@ -70,7 +70,7 @@ const Reagents = () => {
           queryParams["hospital_id"] = hospital_id;
         }
 
-        let queryString = prepareURLEncodedParams("", newParams);
+        let queryString = prepareURLEncodedParams("", queryParams);
         console.log(queryString,'queryString');
         router.replace(`${pathname}${queryString}`);
         if (response.status == 200 || response.status == 201) {

@@ -9,19 +9,18 @@ const AutocompleteForSelectFacility = ({
   selectFacility,
   params,
 }: any) => {
-
   const setDefaultFacility = () => {
     const facility = facilitiesData?.find(
-      (item: any) => item?._id == (params?.get("hospital_id"))
+      (item: any) => item?._id == params?.get("hospital_id")
     );
-    setSelectFacility(facility)
+    setSelectFacility(facility);
   };
 
-    useEffect(() => {
-      if(facilitiesData?.length){
+  useEffect(() => {
+    if (facilitiesData?.length) {
       setDefaultFacility();
-      }
-    }, [facilitiesData]);
+    }
+  }, [facilitiesData]);
 
   return (
     <div>
@@ -32,7 +31,7 @@ const AutocompleteForSelectFacility = ({
           onUpdateFacility(newValue);
           setSelectFacility(newValue);
         }}
-        value={selectFacility ? selectFacility :null}
+        value={selectFacility ? selectFacility : null}
         renderInput={(params) => (
           <TextField
             {...params}

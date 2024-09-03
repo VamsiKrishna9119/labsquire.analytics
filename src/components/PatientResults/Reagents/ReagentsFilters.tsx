@@ -179,7 +179,7 @@ const ReagentsFilters = ({
       });
       setSelectFacility(value);
     } else {
-      setSelectFacility(null);
+      setSelectFacility({});
       getReagentsTests({
         hospital_id: '',
         test: params?.getAll("test[]") ? params?.getAll("test[]") : undefined,
@@ -220,12 +220,12 @@ const ReagentsFilters = ({
   };
 
   useEffect(() => {
-    const currentYearStart = startOfMonth(new Date());
-    const today = new Date();
-    const formattedFromDate = dayjs(currentYearStart).format("YYYY-MM-DD");
-    const formattedToDate = dayjs(today).format("YYYY-MM-DD");
+    if (params?.get("from_date") && params?.get("to_date")) {
+    const formattedFromDate = params?.get("from_date");
+    const formattedToDate = params?.get("to_date");
     onChangeData(formattedFromDate, formattedToDate);
-  }, []);
+    }
+  }, [params?.get("from_date"),params?.get("to_date")]);
 
   useEffect(() => {
     getAllTests();

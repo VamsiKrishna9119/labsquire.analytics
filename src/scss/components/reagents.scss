@@ -85,10 +85,10 @@
               z-index: 1;
             }
 
-            // &:last-child {
-            //   position: sticky;
-            //   right: 0;
-            // }
+            &:last-child {
+              position: inherit;
+              right: inherit;
+            }
           }
 
           th {
