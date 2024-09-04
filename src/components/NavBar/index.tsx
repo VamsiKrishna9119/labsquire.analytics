@@ -323,7 +323,7 @@ const NavBar: FC<pageProps> = ({ children }) => {
             >
               4. Reagents Tests
             </MenuItem>
-            <MenuItem
+            {/* <MenuItem
               className={styles.dropDownMenu}
               id="admin-settings-menu-items"
               onClick={() => {
@@ -332,7 +332,7 @@ const NavBar: FC<pageProps> = ({ children }) => {
               }}
             >
               5. Ar Dashboard
-            </MenuItem>
+            </MenuItem> */}
           </Menu>
 
           <Menu
