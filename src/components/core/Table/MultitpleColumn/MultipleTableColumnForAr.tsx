@@ -23,6 +23,7 @@ interface pageProps {
   getData?: any;
   anotherSumValues?: any;
   paginationDetails?: any;
+  totalSum?: any;
   // page?: string | number;
   // limit?: string | number;
 }
@@ -33,6 +34,7 @@ const MultipleColumnsTableForAr: FC<pageProps> = ({
   loading,
   searchParams,
   getData,
+  totalSum,
 }) => {
   const [sorting, setSorting] = useState<SortingState>([]);
   let removeSortingForColumnIds = [
@@ -299,46 +301,55 @@ const MultipleColumnsTableForAr: FC<pageProps> = ({
             </tr>
           )}
         </tbody>
-        {/* {!pathname?.includes("/test-kits") ? (
-          <tfoot
-            className="tfootRow"
-            style={{
-              fontSize: "clamp(12px, 0.62vw, 14px)",
-              border: "1px solid #a5a5a5",
-              textTransform: "uppercase",
-              fontWeight: "600",
-              color: "#1B2459",
-            }}
-          >
-            <tr className="radiusLastChild">
-              <td className="cell">Total</td>
-              <td className="cell"></td>
 
-              {caseTypesData.length && !pathname?.includes("/test-kits")
-                ? caseTypesData?.map((item: any, index: number) => {
-                    return (
-                      <td key={index} className="cell">
-                        {totalSumValues[item?.value]?.toLocaleString()}
-                      </td>
-                    );
-                  })
-                : ""}
-              <td className="cell">
+        <tfoot
+          className="tfootRow"
+          style={{
+            fontSize: "clamp(12px, 0.62vw, 14px)",
+            border: "1px solid #a5a5a5",
+            textTransform: "uppercase",
+            fontWeight: "600",
+            color: "#1B2459",
+          }}
+        >
+          <tr className="radiusLastChild">
+            <td className="cell">Total</td>
+            <td className="cell"></td>
+            {totalSum?.map((item: any, index: number) => {
+              console?.log(item?.["01-2024"], "total sum item");
+              return (
+                <>
+                  {" "}
+                  <td key={index} className="cell">
+                    {item?.["01-2024"]?.[0]?.toLocaleString()}
+                  </td>
+                  <td key={index} className="cell">
+                    {item?.["01-2024"]?.[1]?.toLocaleString()}
+                  </td>
+                  <td key={index} className="cell">
+                    {item?.["01-2024"]?.[2]?.toLocaleString()}
+                  </td>
+                  <td key={index} className="cell">
+                    {item?.["01-2024"]?.[3]?.toLocaleString()}
+                  </td>
+                  <td key={index} className="cell">
+                    {item?.["01-2024"]?.[4]?.toLocaleString()}
+                  </td>
+                  <td key={index} className="cell">
+                    {item?.["01-2024"]?.[5]?.toLocaleString()}
+                  </td>
+                </>
+              );
+            })}
+            {/* <td className="cell">
                 {anotherSumValues?.[0]?.toLocaleString()}
-              </td>
-              <td className="cell">
+              </td> */}
+            {/* <td className="cell">
                 {anotherSumValues?.[1]?.toLocaleString()}
-              </td>
-              <td className="cell"></td>
-            </tr>
-          </tfoot>
-        ) : (
-          <TablePaginationComponent
-            captureRowPerItems={captureRowPerItems}
-            capturePageNum={capturePageNum}
-            paginationDetails={paginationDetails}
-          />
-        )} */}
+              </td> */}
+            <td className="cell"></td>
+          </tr>
+        </tfoot>
       </table>
     </div>
   );

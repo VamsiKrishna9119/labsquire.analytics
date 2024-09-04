@@ -13,7 +13,9 @@ export const monthwiseCaseTypesColumns = ({ headerMonths }: any) => {
     {
       accessorFn: (row: any) => row.case_type_name,
       id: "case_type_name",
-      header: () => <span style={{ whiteSpace: "nowrap" }}></span>,
+      header: () => (
+        <span style={{ whiteSpace: "nowrap" }}>Case Type Name</span>
+      ),
       footer: (props: any) => props.column.id,
       width: "200px",
       maxWidth: "200px",

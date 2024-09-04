@@ -8,7 +8,6 @@ import {
 import { prepareURLEncodedParams } from "@/lib/prepareUrlEncodedParams";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
-// import { monthwiseCaseTypesColumns } from "./monthwiseCaseTypesColumns";
 import MultipleColumnsTableForAr from "@/components/core/Table/MultitpleColumn/MultipleTableColumnForAr";
 import { monthwiseInsurancesAPI } from "@/services/ArDashboard/monthwiseInsurancesAPI";
 import { monthwiseInsurancesColumns } from "./monthwiseInsurancesColumns";
@@ -32,6 +31,8 @@ export const MonthWiseInsurances = () => {
   );
   const [dateFilterDefaultValue, setDateFilterDefaultValue] = useState<any>();
   const [headerMonths, setHeaderMonths] = useState([]);
+  const [dataForTotalSum, setDataForTotalSum] = useState<any[]>([]);
+  const [totaSumlValues, setTotalSumValues] = useState<any[]>([]);
 
   const queryPreparations = async ({
     fromDate,
@@ -67,6 +68,35 @@ export const MonthWiseInsurances = () => {
     }
   };
 
+  const groupInsuranceData = (data: any) => {
+    const grouped: any = {};
+    data.forEach((entry: any) => {
+      const key = entry.insurance_id;
+      const payerName = entry.insurance_payer_name;
+      const monthYear = entry.month_year;
+      if (!grouped[key]) {
+        grouped[key] = {
+          insurance_id: key,
+          insurance_payer_name: payerName,
+        };
+      }
+      if (!grouped[key][monthYear]) {
+        grouped[key][monthYear] = [
+          entry.billed_count,
+          entry.billed_amount,
+          entry.billed_amount,
+          entry.payments_count,
+          entry.payments_amount,
+          entry.target_amount,
+          entry.pending_amount,
+        ];
+      }
+    });
+
+    // Convert the grouped object to an array format
+    return Object.values(grouped);
+  };
+
   const monthWiseInsurances = async (queryParams: any) => {
     let queryString = prepareURLEncodedParams("", queryParams);
     router.push(`${pathname}${queryString}`);
@@ -74,17 +104,20 @@ export const MonthWiseInsurances = () => {
     try {
       const response = await monthwiseInsurancesAPI(queryParams);
       if (response.status == 200 || response.status == 201) {
-        let data = addSerial(response?.data, 1, response?.data?.length);
         let uniqueHeaderMonths: any = getUniqueMonthsForArInsurances(
           response?.data
         );
+        setDataForTotalSum(response?.data);
+
         setHeaderMonths(uniqueHeaderMonths);
         let sortedData = sortAndGetData(
-          data,
+          response?.data,
           queryParams.order_by,
           queryParams.order_type
         );
-        const modifieData = addSerial(sortedData, 1, data?.length);
+
+        let groupData = groupInsuranceData(response?.data);
+        const modifieData = addSerial(groupData, 1, groupData?.length);
         setData(modifieData);
       }
     } catch (err: any) {
@@ -107,8 +140,6 @@ export const MonthWiseInsurances = () => {
       searchValue: searchParams?.search,
       orderBy: searchParams?.order_by,
       orderType: searchParams?.order_type,
-      general_sales_reps_exclude_count:
-        searchParams?.general_sales_reps_exclude_count,
     });
     if (searchParams?.from_date) {
       setDateFilterDefaultValue(

@@ -13,7 +13,9 @@ export const monthwiseInsurancesColumns = ({ headerMonths }: any) => {
     {
       accessorFn: (row: any) => row.insurance_payer_name,
       id: "insurance_payer_name",
-      header: () => <span style={{ whiteSpace: "nowrap" }}></span>,
+      header: () => (
+        <span style={{ whiteSpace: "nowrap" }}>Insurance Payor Name</span>
+      ),
       footer: (props: any) => props.column.id,
       width: "200px",
       maxWidth: "200px",
@@ -37,12 +39,14 @@ export const monthwiseInsurancesColumns = ({ headerMonths }: any) => {
           width: "220px",
           maxWidth: "220px",
           minWidth: "220px",
-          cell: ({ getValue }: any) => {
-            return <span>{formatMoney(getValue())}</span>;
+          cell: (info: any) => {
+            return (
+              <span>{formatMoney(info?.row?.original?.[month]?.[0])}</span>
+            );
           },
         },
         {
-          accessorFn: (row: any) => row.billed_amount,
+          accessorFn: (row: any) => row.months.billed_amount,
           id: "billed_amount",
           header: () => (
             <span style={{ whiteSpace: "nowrap" }}>Billed Amount</span>
@@ -51,8 +55,10 @@ export const monthwiseInsurancesColumns = ({ headerMonths }: any) => {
           width: "200px",
           maxWidth: "200px",
           minWidth: "200px",
-          cell: ({ getValue }: any) => {
-            return <span>{formatMoney(getValue())}</span>;
+          cell: (info: any) => {
+            return (
+              <span>{formatMoney(info?.row?.original?.[month]?.[1])}</span>
+            );
           },
         },
         {
@@ -65,8 +71,10 @@ export const monthwiseInsurancesColumns = ({ headerMonths }: any) => {
           width: "200px",
           maxWidth: "200px",
           minWidth: "200px",
-          cell: ({ getValue }: any) => {
-            return <span>{formatMoney(getValue())}</span>;
+          cell: (info: any) => {
+            return (
+              <span>{formatMoney(info?.row?.original?.[month]?.[2])}</span>
+            );
           },
         },
         {
@@ -79,8 +87,10 @@ export const monthwiseInsurancesColumns = ({ headerMonths }: any) => {
           width: "200px",
           maxWidth: "200px",
           minWidth: "200px",
-          cell: ({ getValue }: any) => {
-            return <span>{formatMoney(getValue())}</span>;
+          cell: (info: any) => {
+            return (
+              <span>{formatMoney(info?.row?.original?.[month]?.[3])}</span>
+            );
           },
         },
         {
@@ -93,8 +103,10 @@ export const monthwiseInsurancesColumns = ({ headerMonths }: any) => {
           width: "200px",
           maxWidth: "200px",
           minWidth: "200px",
-          cell: ({ getValue }: any) => {
-            return <span>{formatMoney(getValue())}</span>;
+          cell: (info: any) => {
+            return (
+              <span>{formatMoney(info?.row?.original?.[month]?.[4])}</span>
+            );
           },
         },
         {
@@ -107,8 +119,10 @@ export const monthwiseInsurancesColumns = ({ headerMonths }: any) => {
           width: "200px",
           maxWidth: "200px",
           minWidth: "200px",
-          cell: ({ getValue }: any) => {
-            return <span>{formatMoney(getValue())}</span>;
+          cell: (info: any) => {
+            return (
+              <span>{formatMoney(info?.row?.original?.[month]?.[5])}</span>
+            );
           },
         },
       ],

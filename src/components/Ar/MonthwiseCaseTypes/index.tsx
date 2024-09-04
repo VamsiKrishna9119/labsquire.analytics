@@ -8,6 +8,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { MonthwiseCaseTypeFilter } from "./MonthwiseCaseTypeFilters";
 import { monthwiseCaseTypesColumns } from "./monthwiseCaseTypesColumns";
+import { unique } from "next/dist/build/utils";
 
 interface CaseTypeWise {
   case_type_id: number;
@@ -42,6 +43,7 @@ export const MonthWiseCaseTypeDetails = () => {
     []
   );
   const [headerMonths, setHeaderMonths] = useState<any>([]);
+  const [totalSum, setTotalSum] = useState<any>([]);
 
   const queryPreparations = async ({
     fromDate,
@@ -128,6 +130,8 @@ export const MonthWiseCaseTypeDetails = () => {
     try {
       const response = await monthwiseCaseTypesAPI(queryParams);
       if (response.status == 200 || response.status == 201) {
+        let uniqueMonths = response?.data?.map((item: any) => item?.month);
+        // await calculateMonthlySums(response?.data, uniqueMonths);
         setHeaderMonths(response?.data?.map((item: any) => item?.month));
         let groupData = getGroupWiseCaseTypesData(response?.data);
         // let sortedData = sortAndGetData(
@@ -136,6 +140,8 @@ export const MonthWiseCaseTypeDetails = () => {
         //   queryParams.order_type
         // );
         const modifieData = addSerial(groupData, 1, data?.length);
+        let result = calculateMonthlySums(modifieData, uniqueMonths);
+        setTotalSum(result);
         setData(modifieData);
       }
     } catch (err: any) {
@@ -143,6 +149,29 @@ export const MonthWiseCaseTypeDetails = () => {
     } finally {
       setLoading(false);
     }
+  };
+
+  const calculateMonthlySums = (data: any, headerMonths: any) => {
+    const result: any = {};
+    headerMonths.forEach((month: any) => {
+      // Find the max array length for the month
+      const maxLength = Math.max(
+        ...data.map((item: any) => item[month]?.length || 0)
+      );
+
+      // Initialize the sum array for each month with zeros
+      result[month] = Array(maxLength).fill(0);
+
+      data.forEach((item: any) => {
+        if (item[month]) {
+          item[month].forEach((value: any, index: any) => {
+            result[month][index] += value;
+          });
+        }
+      });
+    });
+
+    return [result];
   };
 
   useEffect(() => {
@@ -180,6 +209,7 @@ export const MonthWiseCaseTypeDetails = () => {
         columns={monthwiseCaseTypesColumns({ headerMonths })}
         loading={loading}
         searchParams={searchParams}
+        totalSum={totalSum}
         getData={monthWiseCaseTypes}
       />
       <LoadingComponent loading={loading} />
