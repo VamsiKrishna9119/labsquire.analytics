@@ -7,9 +7,12 @@ import { prepareURLEncodedParams } from "@/lib/prepareUrlEncodedParams";
 import {
   getSingleFacilityCaseTypesRevenueAPI,
   getSingleFacilityCaseTypesVolumeAPI,
-  getSingleFacilityDetailsAPI
+  getSingleFacilityDetailsAPI,
 } from "@/services/facilitiesAPIs";
-import { getFacilitiesRevenueStatsDetailsAPI, getFacilitiesVolumeStatsDetailsAPI } from "@/services/statsAPI";
+import {
+  getFacilitiesRevenueStatsDetailsAPI,
+  getFacilitiesVolumeStatsDetailsAPI,
+} from "@/services/statsAPI";
 import { ArrowBack } from "@mui/icons-material";
 import { Avatar, Grid } from "@mui/material";
 import Image from "next/image";
@@ -310,7 +313,7 @@ const FacilitiesView = () => {
                 revenueStatsDetails={revenueStatsDetails}
                 volumeStatsDetails={volumeStatsDetails}
                 loading={loading}
-                onChange={() => { }}
+                onChange={() => {}}
               />
             </Grid>
             <Grid item xs={8}>
@@ -370,11 +373,15 @@ const FacilitiesView = () => {
                 tabValue={tabValue}
               />
             </Grid>
-            <Grid item xs={12}>
-              <FacilitiesSaleRepsSalariesDialog
-                facilityId={id}
-              />
-            </Grid>
+            {userType == "LAB_ADMIN" ||
+            userType == "SALES_DIRECTOR" ||
+            userType == "LAB_SUPER_ADMIN" ? (
+              <Grid item xs={12}>
+                <FacilitiesSaleRepsSalariesDialog facilityId={id} />
+              </Grid>
+            ) : (
+              ""
+            )}
           </Grid>
         </div>
       </div>

@@ -82,9 +82,9 @@ export const salesRepSalariescolumnDef = ({
       footer: (props: any) => props.column.id,
       width: "200px",
       maxWidth: "200px",
-    
+
       cell: (info: any) => (
-        <span style={{ cursor: "pointer" }}>
+        <span>
           {info.row.original.sales_rep_name}
         </span>
       ),
@@ -144,7 +144,7 @@ export const salesRepSalariescolumnDef = ({
                   }}
                 />
               ) : (
-                <span style={{ cursor: "pointer" }}>
+                <span>
                   {info.row.original[`${month}_h`]} hr
                 </span>
               )}
@@ -201,8 +201,8 @@ export const salesRepSalariescolumnDef = ({
                   }}
                 />
               ) : (
-                <span style={{ cursor: "pointer" }}>
-                  ${info.row.original[`${month}_s`]}
+                <span>
+                  ${info.row.original[`${month}_s`].toLocaleString()}
                 </span>
               )}
             </>
@@ -212,7 +212,7 @@ export const salesRepSalariescolumnDef = ({
     })),
     {
       accessorFn: (row: any) => row,
-      id: "action",
+      id: "actions",
       header: () => <span style={{ whiteSpace: "nowrap" }}>ACTIONS</span>,
       footer: (props: any) => props.column.id,
       width: "90px",

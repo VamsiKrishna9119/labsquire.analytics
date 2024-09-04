@@ -80,6 +80,18 @@ const CaseTypesDetailsMonthTable = ({
     }
   };
 
+  const calculateRowTotal = (rowData: any, uniqueMonths: any) => {
+    let totalVolume = 0;
+    uniqueMonths.forEach((month: any) => {
+      const formattedMonth = month.replace(/\s/g, "");
+      if (rowData[formattedMonth]) {
+        totalVolume += parseFloat(rowData[formattedMonth]);
+      }
+    });
+    rowData["rowTotal"] = totalVolume;
+    return rowData;
+  };
+
   //get details Volume of caseTypes
   const getDetailsOfCaseTypesOfVolume = async (queryParams: any) => {
     setLoading(true);
@@ -110,10 +122,9 @@ const CaseTypesDetailsMonthTable = ({
           if (!groupedData[case_type_id]) {
             groupedData[case_type_id] = { case_type_id, case_type_name };
           }
-
           const formattedMonth = month.replace(/\s/g, "");
-
           groupedData[case_type_id][formattedMonth] = total_cases;
+          calculateRowTotal(groupedData[case_type_id], uniqueMonths);
         });
         // Converting object to array
         const sortedData = Object.values(groupedData).sort((a: any, b: any) => {
@@ -140,9 +151,14 @@ const CaseTypesDetailsMonthTable = ({
           // Add amount to the total_sum for the respective month
           groupedDataSum[formattedMonth][0] += amount; // Adding total cases
         });
-
-        // Convert the object to an array
-        setTotalSumValues(groupedDataSum);
+        let rowVolumeSum = 0;
+        Object.values(groupedData).forEach((obj: any) => {
+          rowVolumeSum += obj.rowTotal;
+        });
+        setTotalSumValues({
+          ...groupedDataSum,
+          rowTotal: rowVolumeSum ? rowVolumeSum : 0,
+        });
       }
     } catch (err) {
       console.error(err);
@@ -244,6 +260,22 @@ const CaseTypesDetailsMonthTable = ({
   }));
 
   const graphColoumn = [
+    {
+      accessorFn: (row: any) => row.rowTotal,
+      id: "rowTotal",
+      enableSorting: true,
+      header: () => <span style={{ whiteSpace: "nowrap" }}>Total</span>,
+      footer: (props: any) => props.column.id,
+      width: "100px",
+
+      cell: (info: any) => {
+        return (
+          <span style={{ cursor: "pointer" }}>
+            {info.row.original.rowTotal?.toLocaleString()}
+          </span>
+        );
+      },
+    },
     {
       accessorFn: (row: any) => row.actions,
       enableSorting: false,

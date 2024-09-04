@@ -21,7 +21,7 @@ const SingleFacilitieCaseTypeDetails = ({
       <div className="cardHeader">
         <h3>
           <Image alt="" src="/tableDataIcon.svg" height={20} width={20} />
-          Month Wise Case Type Data123
+          Month Wise Case Type Data
         </h3>
       </div>
       <div className="cardBody">

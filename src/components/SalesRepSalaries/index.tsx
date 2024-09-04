@@ -14,7 +14,8 @@ import { prepareURLEncodedParams } from "../utils/prepareUrlEncodedParams";
 import { salesRepSalariescolumnDef } from "./SalesRepSalariesColumns";
 import SalesRepsSalariesFilters from "./SalesRepsSalariesFilters";
 import dayjs from "dayjs";
-import { customSortByMonth } from "@/lib/Pipes/sortAndGetData";
+import { customSortByMonth, sortByMonth } from "@/lib/Pipes/sortAndGetData";
+import SalesRepSalariesColumnTable from "../core/SalesRepSalariesColumnTable";
 
 const SalesRepsSalaries = () => {
   const router = useRouter();
@@ -51,8 +52,8 @@ const SalesRepsSalaries = () => {
   const queryPreparations = async ({
     year,
     search = searchParams?.search,
-    orderBy = searchParams?.order_by,
-    orderType = searchParams?.order_type,
+    order_by = searchParams?.order_by,
+    order_type = searchParams?.order_type,
   }: any) => {
     const currentYear = defaultYearValue?.value;
     let queryParams: any = {
@@ -64,11 +65,11 @@ const SalesRepsSalaries = () => {
     if (search) {
       queryParams["search"] = search;
     }
-    if (orderBy) {
-      queryParams["order_by"] = orderBy;
+    if (order_by) {
+      queryParams["order_by"] = order_by;
     }
-    if (orderType) {
-      queryParams["order_type"] = orderType;
+    if (order_type) {
+      queryParams["order_type"] = order_type;
     }
 
     try {
@@ -89,7 +90,7 @@ const SalesRepsSalaries = () => {
       router.push(`${pathname}${queryString}`);
       const response = await getSalesRepSalariesAPI(queryParams);
       if (response.status == 200 || response.status == 201) {
-        let modifieData = addSerial(response?.data, 1, response?.data.length);
+        let modifieData=[...response?.data]
         setCompleteData(response?.data);
         if (queryParams.search) {
           modifieData = modifieData.filter((item: any) =>
@@ -100,14 +101,15 @@ const SalesRepsSalaries = () => {
         }
 
         if (queryParams.order_by) {
-          modifieData = customSortByMonth(
+          modifieData = sortByMonth(
             modifieData,
             queryParams.order_type,
             queryParams.order_by
           );
         }
+        let afterAddingSerial = addSerial(modifieData, 1, modifieData.length);
 
-        setAllSalariesData(modifieData);
+        setAllSalariesData(afterAddingSerial);
       } else {
         throw response;
       }
@@ -134,6 +136,8 @@ const SalesRepsSalaries = () => {
         await queryPreparations({
           year: searchParams?.year,
           search: searchParams?.search,
+          order_by: searchParams?.order_by,
+          order_type: searchParams?.order_type,
         });
       } else {
         toast.error(response.message);
@@ -147,37 +151,33 @@ const SalesRepsSalaries = () => {
 
   const onUpdateData = ({
     search = searchParams?.search,
-    orderBy = searchParams?.order_by,
-    orderType = searchParams?.order_type as "asc" | "desc",
+    order_by = searchParams?.order_by,
+    order_type = searchParams?.order_type as "asc" | "desc",
   }: Partial<{
     search: string;
-    orderBy: string;
-    orderType: "asc" | "desc";
+    order_by: string;
+    order_type: "asc" | "desc";
   }>) => {
     let queryParams: any = {};
     if (search) {
-      queryParams["search"] = search;
+      queryParams["search"] = encodeURIComponent(search);
     }
-    if (orderBy) {
-      queryParams["order_by"] = orderBy;
+    if (order_by) {
+      queryParams["order_by"] = order_by;
     }
-    if (orderType) {
-      queryParams["order_type"] = orderType;
+    if (order_type) {
+      queryParams["order_type"] = order_type;
     }
     if (params.get("year")) {
       queryParams["year"] = params.get("year");
     }
 
     router.push(`${pathname}${prepareURLEncodedParams("", queryParams)}`);
-    let data = [...completeData];
+    let data: any = [...completeData];
 
-    if (orderBy && orderType) {
-      if (orderBy) {
-        data = customSortByMonth(
-          data,
-          queryParams.order_type,
-          queryParams.order_by
-        );
+    if (order_by && order_type) {
+      if (order_by) {
+        data = sortByMonth(data, queryParams.order_type, queryParams.order_by);
       }
       if (search) {
         data = data.filter((item: any) =>
@@ -210,6 +210,8 @@ const SalesRepsSalaries = () => {
     getAllSalesRepSalaries({
       year: searchParams?.year ? searchParams?.year : "2024",
       search: searchParams?.search ? searchParams?.search : "",
+      order_by: searchParams?.order_by ? searchParams?.order_by : "",
+      order_type: searchParams?.order_type ? searchParams?.order_type : "",
     });
   }, [monthsArray]);
 
@@ -226,7 +228,7 @@ const SalesRepsSalaries = () => {
         monthsArray={monthsArray}
       />
       <div className="s-no">
-        <MultipleColumnsTableForTargets
+        <SalesRepSalariesColumnTable
           data={allSalariesData}
           columns={salesRepSalariescolumnDef({
             handleClickOpen,

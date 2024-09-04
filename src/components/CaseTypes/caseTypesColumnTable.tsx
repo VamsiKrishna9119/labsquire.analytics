@@ -389,6 +389,14 @@ const CaseTypesColumnTable: FC<pageProps> = ({
             ) : (
               ""
             )}
+            {totalSumValues?.["rowTotal"] ? (
+              <td className="cell">
+                {totalSumValues?.["rowTotal"]?.toLocaleString() || 0}
+              </td>
+            ) : (
+              ""
+            )}
+
             <td
               className="cell"
               onClick={() => setGraphDialogOpen(true)}

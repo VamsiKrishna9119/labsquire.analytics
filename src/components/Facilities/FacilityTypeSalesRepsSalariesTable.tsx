@@ -239,7 +239,7 @@ const FacilityTypeSalesRepsSalariesTable: FC<pageProps> = ({
                         {headerMonths?.map((item: any, index: number) => {
                             return (
                                 <td key={index} className="cell">
-                                    {totalSumValues[item.value]?.toLocaleString() || 0}
+                                    ${totalSumValues[item.value]?.toLocaleString() || 0}
                                 </td>
                             );
                         })}
