@@ -9,7 +9,11 @@ import {
   getMonthWiseRevenueCaseTypesForSinglePageAPI,
   getMonthWiseVolumeCaseTypesForSinglePageFacilitiesAPI,
 } from "@/services/caseTypesAPIs";
-import { formatMonthYear, getUniqueMonths, rearrangeDataWithCasetypes } from "@/lib/helpers/apiHelpers";
+import {
+  formatMonthYear,
+  getUniqueMonths,
+  rearrangeDataWithCasetypes,
+} from "@/lib/helpers/apiHelpers";
 import AreaGraphForFacilities from "@/components/core/AreaGraph/AreaGraphForFacilities";
 import GraphDialogForFacilities from "@/components/core/GraphDilogForFacilities";
 import ExportButton from "@/components/core/ExportButton/ExportButton";
@@ -58,6 +62,18 @@ const CaseTypeDetailsForFacilities = ({
     }
   };
 
+  const calculateRowTotal = (rowData: any, uniqueMonths: any) => {
+    let totalVolume = 0;
+    uniqueMonths.forEach((month: any) => {
+      const formattedMonth = month.replace(/\s/g, "");
+      if (rowData[formattedMonth]) {
+        totalVolume += parseFloat(rowData[formattedMonth]);
+      }
+    });
+    rowData["rowTotal"] = totalVolume;
+    return rowData;
+  };
+
   //get details Volume of caseTypes
   const getDetailsOfCaseTypesOfVolume = async (queryParams: any) => {
     setLoading(true);
@@ -73,7 +89,6 @@ const CaseTypeDetailsForFacilities = ({
         setHeaderMonths(uniqueMonths);
 
         const groupedData: any = {};
-        // Grouping the data by case_type_id and then by month
         response?.data?.forEach((item: any) => {
           const { case_type_id, case_type_name, month, total_cases } = item;
           if (!groupedData[case_type_id]) {
@@ -83,8 +98,9 @@ const CaseTypeDetailsForFacilities = ({
           const formattedMonth = month.replace(/\s/g, "");
 
           groupedData[case_type_id][formattedMonth] = total_cases;
+          calculateRowTotal(groupedData[case_type_id], uniqueMonths);
         });
-        // Converting object to array
+
         const sortedData = Object.values(groupedData).sort((a: any, b: any) => {
           return a.case_type_name.localeCompare(b.case_type_name);
         });
@@ -105,9 +121,14 @@ const CaseTypeDetailsForFacilities = ({
           // Add amount to the total_sum for the respective month
           groupedDataSum[formattedMonth] += amount;
         });
-
-        // Convert the object to an array
-        setTotalSumValues(groupedDataSum);
+        let rowVolumeSum = 0;
+        Object.values(groupedData).forEach((obj: any) => {
+          rowVolumeSum += obj.rowTotal;
+        });
+        setTotalSumValues({
+          ...groupedDataSum,
+          rowTotal: rowVolumeSum ? rowVolumeSum : 0,
+        });
       }
     } catch (err) {
       console.error(err);
@@ -160,11 +181,16 @@ const CaseTypeDetailsForFacilities = ({
           if (!groupedDataSum[formattedMonth]) {
             groupedDataSum[formattedMonth] = 0;
           }
-          // Add amount to the total_sum for the respective month
           groupedDataSum[formattedMonth] += amount;
         });
-        // Convert the object to an array
-        setTotalSumValues(groupedDataSum);
+        let rowVolumeSum = 0;
+        Object.values(groupedData).forEach((obj: any) => {
+          rowVolumeSum += obj.rowTotal;
+        });
+        setTotalSumValues({
+          ...groupedDataSum,
+          rowTotal: rowVolumeSum ? rowVolumeSum : 0,
+        });
       }
     } catch (err) {
       console.error(err);
@@ -195,6 +221,23 @@ const CaseTypeDetailsForFacilities = ({
   }));
 
   const graphColoumn = [
+    {
+      accessorFn: (row: any) => row.rowTotal,
+      id: "rowTotal",
+      enableSorting: true,
+      sortDescFirst: false,
+      header: () => <span style={{ whiteSpace: "nowrap" }}>Total</span>,
+      footer: (props: any) => props.column.id,
+      width: "100px",
+
+      cell: (info: any) => {
+        return (
+          <span style={{ cursor: "pointer" }}>
+            {info.row.original.rowTotal?.toLocaleString()}
+          </span>
+        );
+      },
+    },
     {
       accessorFn: (row: any) => row.actions,
       id: "actions",
@@ -293,7 +336,9 @@ const CaseTypeDetailsForFacilities = ({
             totalSumValues
           );
         }}
-        disabled={caseData?.length === 0 || tabValue == "Revenue" ? true : false}
+        disabled={
+          caseData?.length === 0 || tabValue == "Revenue" ? true : false
+        }
       ></ExportButton>
       <CaseTypesFacilitiesTable
         data={caseData}
@@ -305,35 +350,33 @@ const CaseTypeDetailsForFacilities = ({
         newFacilities={{}}
       />
 
-      {
-        loading ? (
-          <Backdrop
-            open={true}
-            style={{
-              zIndex: 9999,
-              color: "red",
-              position: "absolute",
-              top: 0,
-              left: 0,
-              right: 0,
-              bottom: 0,
-              display: "flex",
-              justifyContent: "center",
-              alignItems: "center",
-              background: "rgba(256,256,256,0.8)",
-            }}
-          >
-            <object
-              type="image/svg+xml"
-              data={"/core/loading.svg"}
-              width={150}
-              height={150}
-            />
-          </Backdrop>
-        ) : (
-          ""
-        )
-      }
+      {loading ? (
+        <Backdrop
+          open={true}
+          style={{
+            zIndex: 9999,
+            color: "red",
+            position: "absolute",
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            display: "flex",
+            justifyContent: "center",
+            alignItems: "center",
+            background: "rgba(256,256,256,0.8)",
+          }}
+        >
+          <object
+            type="image/svg+xml"
+            data={"/core/loading.svg"}
+            width={150}
+            height={150}
+          />
+        </Backdrop>
+      ) : (
+        ""
+      )}
       <GraphDialogForFacilities
         graphDialogOpen={graphDialogOpen}
         setGraphDialogOpen={setGraphDialogOpen}
@@ -342,7 +385,7 @@ const CaseTypeDetailsForFacilities = ({
         graphColor={graphColor}
         tabValue={tabValue}
       />
-    </div >
+    </div>
   );
 };
 export default CaseTypeDetailsForFacilities;

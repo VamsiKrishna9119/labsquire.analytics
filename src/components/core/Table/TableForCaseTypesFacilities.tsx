@@ -30,7 +30,7 @@ const CaseTypesFacilitiesTable: FC<pageProps> = ({
   loading,
   headerMonths,
   tabValue,
-  newFacilities
+  newFacilities,
 }) => {
   const [graphDialogOpen, setGraphDialogOpen] = useState<boolean>(false);
   const [newgraphDialogOpen, setNewGraphDialogOpen] = useState<boolean>(false);
@@ -141,20 +141,20 @@ const CaseTypesFacilitiesTable: FC<pageProps> = ({
                               />
                             ),
                           }[header.column.getIsSorted() as string] ?? (
-                              <Image
-                                src="/core/sort/un-sort.svg"
-                                height={8}
-                                width={8}
-                                alt="Unsorted"
-                                style={{
-                                  display:
-                                    header.id === "actions" ||
-                                      removeSortingForColumnIds.includes(header.id)
-                                      ? "none"
-                                      : "",
-                                }}
-                              />
-                            )}
+                            <Image
+                              src="/core/sort/un-sort.svg"
+                              height={8}
+                              width={8}
+                              alt="Unsorted"
+                              style={{
+                                display:
+                                  header.id === "actions" ||
+                                  removeSortingForColumnIds.includes(header.id)
+                                    ? "none"
+                                    : "",
+                              }}
+                            />
+                          )}
                         </div>
                       )}
                     </th>
@@ -257,6 +257,13 @@ const CaseTypesFacilitiesTable: FC<pageProps> = ({
               onClick={() => setGraphDialogOpen(true)}
               style={{ cursor: "pointer" }}
             >
+              {totalSumValues["rowTotal"]?.toLocaleString()}
+            </td>
+            <td
+              className="cell"
+              onClick={() => setGraphDialogOpen(true)}
+              style={{ cursor: "pointer" }}
+            >
               {headerMonths?.length ? (
                 <AreaGraphForFacilities
                   data={totalSumValues}
@@ -281,15 +288,31 @@ const CaseTypesFacilitiesTable: FC<pageProps> = ({
             >
               <td className="cell">Active Facilities</td>
               <td className="cell"></td>
-              {newFacilities && Object?.keys(newFacilities)?.length && headerMonths?.map((item: any, index: number) => {
-                return (
-                  <td key={index} className="cell">
-                    {tabValue == "Revenue"
-                      ? formatMoney(newFacilities[item])
-                      : newFacilities[item]?.toLocaleString()}
-                  </td>
-                );
-              })}
+              {newFacilities &&
+                Object?.keys(newFacilities)?.length &&
+                headerMonths?.map((item: any, index: number) => {
+                  return (
+                    <td key={index} className="cell">
+                      {tabValue == "Revenue"
+                        ? formatMoney(newFacilities[item])
+                        : newFacilities[item]?.toLocaleString()}
+                    </td>
+                  );
+                })}
+              <td
+                className="cell"
+                onClick={() => setNewGraphDialogOpen(true)}
+                style={{ cursor: "pointer" }}
+              >
+                {headerMonths?.length ? (
+                  <AreaGraphForFacilities
+                    data={newFacilities}
+                    graphColor={"blue"}
+                  />
+                ) : (
+                  ""
+                )}
+              </td>
               <td
                 className="cell"
                 onClick={() => setNewGraphDialogOpen(true)}

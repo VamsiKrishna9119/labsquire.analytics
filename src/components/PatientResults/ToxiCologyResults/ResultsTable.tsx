@@ -15,6 +15,20 @@ const ToxiCologyResultsTable = ({ toxicologyResults }: any) => {
     );
     return resultArrayWithDates;
   };
+  console.log(toxicologyResults, "toxicologyResults");
+  const showResultValue = (data: any, item: any) => {
+    if (data?.results[item]?.result) {
+      if (data?.lower_limit > data?.results[item]?.result) {
+        return `<${data?.lower_limit}`;
+      } else if (data?.upper_limit < data?.results[item]?.result) {
+        return `>${data?.upper_limit}`;
+      } else {
+        return `${data?.results[item]?.result}`;
+      }
+    } else {
+      return `--`;
+    }
+  };
   return (
     <table>
       <thead style={{ backgroundColor: "blue" }}>
@@ -84,9 +98,10 @@ const ToxiCologyResultsTable = ({ toxicologyResults }: any) => {
                         alignItems: "center",
                       }}
                     >
-                      {row.results[item]?.result
+                      <p>{showResultValue(row, item)}</p>
+                      {/* {row.results[item]?.result
                         ? row.results[item]?.result
-                        : "--"}
+                        : "--"} */}
 
                       <div
                         style={{

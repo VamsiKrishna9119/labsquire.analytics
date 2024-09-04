@@ -12,6 +12,7 @@ import styles from "./index.module.css";
 import CheckBoxForExcludeGenSales from "../core/CheckBoxForExcludeGenSales";
 import {
   AnalyticsNavBarOptions,
+  ArNavBArOptions,
   BillingNavBarOptions,
 } from "@/lib/constants/navbarOptions";
 
@@ -129,7 +130,25 @@ const NavBar: FC<pageProps> = ({ children }) => {
                               {item?.title}
                             </li>
                           ) : (
-                            ""
+                            ArNavBArOptions?.map((item: any, index: number) => {
+                              return (
+                                <li
+                                  key={index}
+                                  onClick={() => router.push(`/${item?.link}`)}
+                                  className={`text-white font-normal capitalize cursor-pointer hover:text-[#DD5050] leading-5 focus:text-white text-md hover:no-underline focus:no-underline text-sm ${
+                                    styles[
+                                      pathname?.includes(`/${item?.link}`) ||
+                                      (item.title == "Upload" &&
+                                        pathname?.includes("/upload-file"))
+                                        ? "activePagename"
+                                        : "active"
+                                    ]
+                                  }`}
+                                >
+                                  {item?.title}
+                                </li>
+                              );
+                            })
                           );
                         })}
                   </>
@@ -294,6 +313,26 @@ const NavBar: FC<pageProps> = ({ children }) => {
                 3. Volume analytics
               </MenuItem>
             )}
+            <MenuItem
+              className={styles.dropDownMenu}
+              id="admin-settings-menu-items"
+              onClick={() => {
+                window.open("/patient-results/re-agents", "_blank");
+                handleCloseAdminMenu();
+              }}
+            >
+              4. Reagents Tests
+            </MenuItem>
+            {/* <MenuItem
+              className={styles.dropDownMenu}
+              id="admin-settings-menu-items"
+              onClick={() => {
+                window.open("/ar-dashboard", "_blank");
+                handleCloseAdminMenu();
+              }}
+            >
+              5. Ar Dashboard
+            </MenuItem> */}
           </Menu>
 
           <Menu

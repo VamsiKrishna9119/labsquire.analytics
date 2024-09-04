@@ -1,4 +1,3 @@
-
 import AreaGraphForFacilities from "@/components/core/AreaGraph/AreaGraphForFacilities";
 import ExportButton from "@/components/core/ExportButton/ExportButton";
 import GraphDialogForFacilities from "@/components/core/GraphDilogForFacilities";
@@ -14,10 +13,10 @@ import {
   getVolumeDetailsOfFacilitiesBySalesRepIdAPI,
 } from "@/services/salesRepsAPIs";
 import { Backdrop, FormControlLabel, FormGroup } from "@mui/material";
-import Checkbox from '@mui/material/Checkbox';
+import Checkbox from "@mui/material/Checkbox";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 
 const Facilities = ({ searchParams, tabValue, selectedCaseValue }: any) => {
   const params = useSearchParams();
@@ -64,7 +63,20 @@ const Facilities = ({ searchParams, tabValue, selectedCaseValue }: any) => {
     }
   };
 
-  const groupDataForVolume = (data: any) => {
+  //get the total sum of the each row
+  const calculateRowTotal = (rowData: any, uniqueMonths: any) => {
+    let totalVolume = 0;
+    uniqueMonths.forEach((month: any) => {
+      const formattedMonth = month.replace(/\s/g, "");
+      if (rowData[formattedMonth]) {
+        totalVolume += parseFloat(rowData[formattedMonth]);
+      }
+    });
+    rowData["rowTotal"] = totalVolume;
+    return rowData;
+  };
+
+  const groupDataForVolume = (data: any, uniqueMonths: any) => {
     const groupedData: any = {};
     data?.forEach((item: any) => {
       const { facility_id, facility_name, month, total_cases } = item;
@@ -73,9 +85,10 @@ const Facilities = ({ searchParams, tabValue, selectedCaseValue }: any) => {
       }
       const formattedMonth = month.replace(/\s/g, "");
       groupedData[facility_id][formattedMonth] = total_cases;
+      calculateRowTotal(groupedData[facility_id], uniqueMonths);
     });
     return groupedData;
-  }
+  };
 
   // Grouping the data by month sum
   const groupDatasumValue = (data: any) => {
@@ -90,24 +103,36 @@ const Facilities = ({ searchParams, tabValue, selectedCaseValue }: any) => {
       groupedDataSum[formattedMonth] += amount;
     });
     return groupedDataSum;
-  }
+  };
 
   const calculateNewFacilitiesMonthWise = (modifieData: any) => {
     const counts: any = {};
     modifieData.forEach((obj: any) => {
       for (const key in obj) {
-        if (key !== "facility_id" && key !== "facility_name" && key !== "serial") {
+        if (
+          key !== "facility_id" &&
+          key !== "facility_name" &&
+          key !== "serial"
+        ) {
           counts[key] = (counts[key] || 0) + (obj[key] !== 0 ? 1 : 0);
         }
       }
     });
-    setNewFacilities(counts);
-  }
+    let rowNewFacilitiesSum = 0;
+    Object.values(counts).forEach((obj: any) => {
+      rowNewFacilitiesSum += obj;
+    });
+    setNewFacilities({ ...counts, rowTotal: rowNewFacilitiesSum });
+  };
 
   const filterDataByZeroValues = (data: any) => {
     return data.filter((item: any) => {
       for (const key in item) {
-        if (key !== "facility_id" && key !== "facility_name" && key !== "serial") {
+        if (
+          key !== "facility_id" &&
+          key !== "facility_name" &&
+          key !== "serial"
+        ) {
           if (parseFloat(item[key]) !== 0) {
             return true;
           }
@@ -131,17 +156,22 @@ const Facilities = ({ searchParams, tabValue, selectedCaseValue }: any) => {
       if (response?.status == 200 || response.status == 201) {
         let uniqueMonths = getUniqueMonths(response?.data);
         setHeaderMonths(uniqueMonths);
-        let groupedData = groupDataForVolume(response?.data)
-        // Sorting alphabetically based on case_type_name
+        let groupedData = groupDataForVolume(response?.data, uniqueMonths);
         const sortedData = Object.values(groupedData).sort((a: any, b: any) => {
           return a.facility_name.localeCompare(b.facility_name);
         });
         // Converting object to array
         const modifieData = addSerial(sortedData, 1, sortedData?.length);
-        calculateNewFacilitiesMonthWise(modifieData)
+        calculateNewFacilitiesMonthWise(modifieData);
         const groupedDataSum = groupDatasumValue(response?.data);
-        // Convert the object to an array
-        setTotalSumFacilityValues(groupedDataSum);
+        let rowVolumeSum = 0;
+        Object.values(groupedData).forEach((obj: any) => {
+          rowVolumeSum += obj.rowTotal;
+        });
+        setTotalSumFacilityValues({
+          ...groupedDataSum,
+          rowTotal: rowVolumeSum ? rowVolumeSum : 0,
+        });
         setFacilitiesData(modifieData);
       }
     } catch (err) {
@@ -243,6 +273,23 @@ const Facilities = ({ searchParams, tabValue, selectedCaseValue }: any) => {
 
   const graphColoumn = [
     {
+      accessorFn: (row: any) => row.rowTotal,
+      id: "rowTotal",
+      enableSorting: true,
+      sortDescFirst: false,
+      header: () => <span style={{ whiteSpace: "nowrap" }}>Total</span>,
+      footer: (props: any) => props.column.id,
+      width: "100px",
+
+      cell: (info: any) => {
+        return (
+          <span style={{ cursor: "pointer" }}>
+            {info.row.original.rowTotal?.toLocaleString()}
+          </span>
+        );
+      },
+    },
+    {
       accessorFn: (row: any) => row.actions,
       id: "actions",
       enableSorting: false,
@@ -291,10 +338,10 @@ const Facilities = ({ searchParams, tabValue, selectedCaseValue }: any) => {
           <ExpandMoreIcon />
           {(table
             .getSortedRowModel()
-            ?.flatRows?.findIndex((flatRow: any) => flatRow.id === row.id) || 0) +
-            1}
+            ?.flatRows?.findIndex((flatRow: any) => flatRow.id === row.id) ||
+            0) + 1}
         </span>
-      )
+      ),
     },
 
     {
@@ -346,13 +393,17 @@ const Facilities = ({ searchParams, tabValue, selectedCaseValue }: any) => {
         <ExportButton
           onClick={() => {
             exportToExcelMonthWiseFacilitiesVolume(
-              checkboxChecked ? filterDataByZeroValues(facilitiesData) : facilitiesData,
+              checkboxChecked
+                ? filterDataByZeroValues(facilitiesData)
+                : facilitiesData,
               headerMonths,
               totalSumFacilityValues,
               newFacilities
             );
           }}
-          disabled={facilitiesData?.length === 0 || tabValue == "Revenue" ? true : false}
+          disabled={
+            facilitiesData?.length === 0 || tabValue == "Revenue" ? true : false
+          }
         />
       </div>
       <div
@@ -378,7 +429,11 @@ const Facilities = ({ searchParams, tabValue, selectedCaseValue }: any) => {
       </div>
 
       <SingleSalesRepFacilitiesTable
-        data={checkboxChecked ? filterDataByZeroValues(facilitiesData) : facilitiesData}
+        data={
+          checkboxChecked
+            ? filterDataByZeroValues(facilitiesData)
+            : facilitiesData
+        }
         columns={addAddtionalColoumns}
         totalSumValues={totalSumFacilityValues}
         loading={loading}
