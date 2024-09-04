@@ -80,9 +80,9 @@ const SingleSalesRepFacilitiesTable: FC<pageProps> = ({
   };
 
   const handleExpandClose = () => {
-    setExpandedRowIndex(null)
+    setExpandedRowIndex(null);
     setSortingEnabled(false);
-  }
+  };
 
   return (
     <div
@@ -121,10 +121,13 @@ const SingleSalesRepFacilitiesTable: FC<pageProps> = ({
                         <div
                           // onClick={() => sortAndGetData(header)}
                           {...{
-                            className: header.column.getCanSort() && sortingEnabled
-                              ? "cursor-pointer select-none"
-                              : "",
-                            onClick: sortingEnabled ? undefined : header.column.getToggleSortingHandler(),
+                            className:
+                              header.column.getCanSort() && sortingEnabled
+                                ? "cursor-pointer select-none"
+                                : "",
+                            onClick: sortingEnabled
+                              ? undefined
+                              : header.column.getToggleSortingHandler(),
                           }}
                           style={{
                             display: "flex",
@@ -156,20 +159,23 @@ const SingleSalesRepFacilitiesTable: FC<pageProps> = ({
                               />
                             ),
                           }[header.column.getIsSorted() as string] ?? (
-                              <Image
-                                src="/core/sort/un-sort.svg"
-                                height={8}
-                                width={8}
-                                alt="Unsorted"
-                                style={{
-                                  display:
-                                    header.id === "actions" ||
-                                      removeSortingForColumnIds.includes(header.id) || sortingEnabled
-                                      ? "none"
-                                      : "",
-                                }}
-                              />
-                            )}
+                            <Image
+                              src="/core/sort/un-sort.svg"
+                              height={8}
+                              width={8}
+                              alt="Unsorted"
+                              style={{
+                                display:
+                                  header.id === "actions" ||
+                                  removeSortingForColumnIds.includes(
+                                    header.id
+                                  ) ||
+                                  sortingEnabled
+                                    ? "none"
+                                    : "",
+                              }}
+                            />
+                          )}
                         </div>
                       )}
                     </th>
@@ -189,9 +195,9 @@ const SingleSalesRepFacilitiesTable: FC<pageProps> = ({
                     className="table-row"
                     onClick={() => {
                       if (isExpanded) {
-                        handleExpandClose()
+                        handleExpandClose();
                       } else {
-                        handleRowClick(mainIndex)
+                        handleRowClick(mainIndex);
                       }
                     }}
                     style={{
@@ -295,6 +301,15 @@ const SingleSalesRepFacilitiesTable: FC<pageProps> = ({
               onClick={() => setGraphDialogOpen(true)}
               style={{ cursor: "pointer" }}
             >
+              {totalSumValues["rowTotal"]
+                ? totalSumValues["rowTotal"]?.toLocaleString()
+                : ""}
+            </td>
+            <td
+              className="cell"
+              onClick={() => setGraphDialogOpen(true)}
+              style={{ cursor: "pointer" }}
+            >
               {headerMonths?.length ? (
                 <AreaGraphForFacilities
                   data={totalSumValues}
@@ -329,6 +344,13 @@ const SingleSalesRepFacilitiesTable: FC<pageProps> = ({
                     </td>
                   );
                 })}
+              <td
+                className="cell"
+                onClick={() => setNewGraphDialogOpen(true)}
+                style={{ cursor: "pointer" }}
+              >
+                {newFacilities["rowTotal"]?.toLocaleString()}
+              </td>
               <td
                 className="cell"
                 onClick={() => setNewGraphDialogOpen(true)}

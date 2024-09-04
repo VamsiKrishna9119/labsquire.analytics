@@ -137,7 +137,7 @@ const SingleCaseTypeDetails = () => {
           queryParams?.search
         );
 
-        let groupedData = groupDataForVolume(data);
+        let groupedData = groupDataForVolume(data, uniqueMonths);
         let sortedData: any = Object.values(groupedData).sort(
           (a: any, b: any) => {
             return a.facility_name.localeCompare(b.facility_name);
@@ -153,7 +153,11 @@ const SingleCaseTypeDetails = () => {
         const modifieData = addSerial(sortedData, 1, sortedData?.length);
         let groupedDataSum = groupDatasumValue(data, queryParams);
         setCaseTypeFacilityDetails(modifieData);
-        setMonthWiseTotalSum(groupedDataSum);
+        let rowVolumeSum = 0;
+        Object.values(groupedData).forEach((obj: any) => {
+          rowVolumeSum += obj.rowTotal;
+        });
+        setMonthWiseTotalSum({ ...groupedDataSum, rowTotal: rowVolumeSum });
       }
     } catch (err) {
       console.error(err);
@@ -162,7 +166,19 @@ const SingleCaseTypeDetails = () => {
     }
   };
 
-  const groupDataForVolume = (data: any) => {
+  const calculateRowTotal = (rowData: any, uniqueMonths: any) => {
+    let totalVolume = 0;
+    uniqueMonths.forEach((month: any) => {
+      const formattedMonth = month.replace(/\s/g, "");
+      if (rowData[formattedMonth]) {
+        totalVolume += parseFloat(rowData[formattedMonth]);
+      }
+    });
+    rowData["rowTotal"] = totalVolume;
+    return rowData;
+  };
+
+  const groupDataForVolume = (data: any, uniqueMonths: any) => {
     const groupedData: any = {};
     data?.forEach((item: any) => {
       const {
@@ -185,6 +201,7 @@ const SingleCaseTypeDetails = () => {
       }
       const formattedMonth = month.replace(/\s/g, "");
       groupedData[facility_id][formattedMonth] = total_cases;
+      calculateRowTotal(groupedData[facility_id], uniqueMonths);
     });
     return groupedData;
   };
@@ -291,7 +308,7 @@ const SingleCaseTypeDetails = () => {
     let filteredData: any = [...completeData];
     filteredData = dataFilters(filteredData, orderBy, orderType, search);
 
-    let groupedData = groupDataForVolume(filteredData);
+    let groupedData = groupDataForVolume(filteredData, headerMonths);
     let sortedData: any = Object.values(groupedData).sort((a: any, b: any) => {
       return a.facility_name.localeCompare(b.facility_name);
     });
@@ -301,7 +318,11 @@ const SingleCaseTypeDetails = () => {
     const modifiedData = addSerial(sortedData, 1, sortedData?.length);
     let groupedDataSum = groupDatasumValue(filteredData, queryParams);
     setCaseTypeFacilityDetails(modifiedData);
-    setMonthWiseTotalSum(groupedDataSum);
+    let rowVolumeSum = 0;
+    Object.values(groupedData).forEach((obj: any) => {
+      rowVolumeSum += obj.rowTotal;
+    });
+    setMonthWiseTotalSum({ ...groupedDataSum, rowTotal: rowVolumeSum });
     setLoading(false);
   };
 

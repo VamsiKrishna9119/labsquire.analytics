@@ -1,5 +1,5 @@
 import * as XLSX from "xlsx-color";
-import { formatMonthYear } from "./apiHelpers";
+import { capitalizeAndRemoveUnderscore, formatMonthYear } from "./apiHelpers";
 import datePipe from "../Pipes/datePipe";
 import { momentWithTimezone } from "../Pipes/timeFormat";
 import dayjs from "dayjs";
@@ -102,7 +102,10 @@ export const exportToExcelMonthWiseFacilitiesVolume = (
     const sortedValues = Object.entries(obj)
       .filter(
         ([key, value]) =>
-          key !== "facility_id" && key !== "serial" && key !== "facility_name"
+          key !== "facility_id" &&
+          key !== "serial" &&
+          key !== "facility_name" &&
+          key !== "rowTotal"
       )
       .sort((a, b) => {
         const monthA = new Date(
@@ -114,12 +117,12 @@ export const exportToExcelMonthWiseFacilitiesVolume = (
         return monthA - monthB;
       })
       .map(([_, value]: any) => value.toLocaleString());
-    return [index + 1, obj.facility_name, ...sortedValues];
+    return [index + 1, obj.facility_name, ...sortedValues, obj.rowTotal];
   });
   let formatHeaderMonth = headerMonths?.map((item: any) =>
     formatMonthYear(item)
   );
-  let headers = ["Sl.No", "Facility Name", ...formatHeaderMonth];
+  let headers = ["Sl.No", "Facility Name", ...formatHeaderMonth, "Total"];
   const total: any = Object.entries(totalSumValues)
     .sort((a, b) => {
       const dateA: any = new Date(a[0].replace(/(^\w+)(\d{4}$)/i, "$2-$1"));
@@ -127,8 +130,9 @@ export const exportToExcelMonthWiseFacilitiesVolume = (
       return dateA - dateB;
     })
     .map(([_, value]: any) => value.toLocaleString());
-
-  const totalFacilites: any = Object.entries(newFacilities)
+  let newFacilitiesData = { ...newFacilities };
+  delete newFacilitiesData.rowTotal;
+  const totalFacilites: any = Object.entries(newFacilitiesData)
     .sort((a, b) => {
       const dateA: any = new Date(a[0].replace(/(^\w+)(\d{4}$)/i, "$2-$1"));
       const dateB: any = new Date(b[0].replace(/(^\w+)(\d{4}$)/i, "$2-$1"));
@@ -137,7 +141,12 @@ export const exportToExcelMonthWiseFacilitiesVolume = (
     .map(([_, value]: any) => value.toLocaleString());
 
   let totalSumSortedValues = ["Total", "", ...total];
-  let totalFacilitesValues = ["Active Facilties", "", ...totalFacilites];
+  let totalFacilitesValues = [
+    "Active Facilties",
+    "",
+    ...totalFacilites,
+    newFacilities?.rowTotal,
+  ];
 
   let totalData = [
     ...[headers],
@@ -1029,7 +1038,10 @@ export const exportToExcelCaseTypeTable = (
     const sortedValues = Object.entries(obj)
       .filter(
         ([key, value]) =>
-          key !== "case_type_name" && key !== "serial" && key !== "case_type_id"
+          key !== "case_type_name" &&
+          key !== "serial" &&
+          key !== "case_type_id" &&
+          key !== "rowTotal"
       )
       .sort((a, b) => {
         const monthA = new Date(
@@ -1041,13 +1053,15 @@ export const exportToExcelCaseTypeTable = (
         return monthA - monthB;
       })
       .map(([_, value]: any) => value);
-    return [index + 1, obj.case_type_name, ...sortedValues];
+    return [index + 1, obj.case_type_name, ...sortedValues, obj.rowTotal];
   });
   let formatHeaderMonth = headerMonths?.map((item: any) =>
     formatMonthYear(item)
   );
-  let headers = ["Sl.No", "Case Type Name", ...formatHeaderMonth];
-  const total: any = Object.entries(totalSumValues)
+  let headers = ["Sl.No", "Case Type Name", ...formatHeaderMonth, "Total"];
+  let totalSumDetails = { ...totalSumValues };
+  delete totalSumDetails["rowTotal"];
+  const total: any = Object.entries(totalSumDetails)
     .sort((a, b) => {
       const dateA: any = new Date(a[0].replace(/(^\w+)(\d{4}$)/i, "$2-$1"));
       const dateB: any = new Date(b[0].replace(/(^\w+)(\d{4}$)/i, "$2-$1"));
@@ -1055,9 +1069,13 @@ export const exportToExcelCaseTypeTable = (
     })
     .map(([_, value]: any) => value[0]);
 
-  let totalSumSortedValues = ["Total", "", ...total];
+  let totalSumSortedValues = [
+    "Total",
+    "",
+    ...total,
+    totalSumValues["rowTotal"],
+  ];
   let totalData = [...[headers], ...formattedData, ...[totalSumSortedValues]];
-
   const worksheet = XLSX.utils.aoa_to_sheet(totalData);
   for (let i = 0; i < headers.length; i++) {
     const cellAddress = XLSX.utils.encode_cell({ r: 0, c: i });
@@ -1093,7 +1111,14 @@ export const exportToExcelSingleCaseTypeFacilitiesTable = (
       const value = obj[month] || 0;
       return value;
     });
-    return [index + 1, obj.facility_name, obj.sales_rep_name, ...sortedValues];
+    const rowTotal = obj.rowTotal || 0;
+    return [
+      index + 1,
+      obj.facility_name,
+      obj.sales_rep_name,
+      ...sortedValues,
+      rowTotal,
+    ];
   });
 
   let formatHeaderMonth = headerMonths?.map((item: any) =>
@@ -1104,6 +1129,7 @@ export const exportToExcelSingleCaseTypeFacilitiesTable = (
     "Facility Name",
     "Marketer Name",
     ...formatHeaderMonth,
+    "Total",
   ];
 
   const total: any = headerMonths.map((month: string) => {
@@ -1111,9 +1137,24 @@ export const exportToExcelSingleCaseTypeFacilitiesTable = (
     return value;
   });
 
-  let totalSumSortedValues = ["Total", "", "", ...total];
+  const totalSumSortedValues = [
+    "Total",
+    "",
+    "",
+    ...total,
+    totalSumValues.rowTotal,
+  ];
 
   let totalData = [headers, ...formattedData, totalSumSortedValues];
+
+  const getTotalTargetsData = (targetsData: any) => {
+    let value: any = "";
+    value = Object.values(targetsData).reduce(
+      (total: any, arr: any) => total + arr[0],
+      0
+    );
+    return value;
+  };
 
   if (searchParams?.sales_rep && !searchParams?.search) {
     const targetsSum: any = headerMonths.map((month: string) => {
@@ -1121,7 +1162,14 @@ export const exportToExcelSingleCaseTypeFacilitiesTable = (
       return value;
     });
 
-    totalData.push(["Total Targets", "", "", ...targetsSum]);
+    const targetsSumRow = [
+      "Total Targets",
+      "",
+      "",
+      ...targetsSum,
+      getTotalTargetsData(targetsRowData),
+    ];
+    totalData.push(targetsSumRow);
   }
 
   const worksheet = XLSX.utils.aoa_to_sheet(totalData);
@@ -1159,6 +1207,7 @@ export const exportToExcelSingleCaseTypeFacilitiesTable = (
         "f0edff"
       );
     }
+
     const salesRepFooterRowIndex = totalData.length - 2;
 
     headerMonths.forEach((month: string, columnIndex: number) => {
@@ -1200,7 +1249,10 @@ export const exportToExcelMonthWiseCaseTypeFacilities = (
     const sortedValues = Object.entries(obj)
       .filter(
         ([key, value]) =>
-          key !== "case_type_name" && key !== "serial" && key !== "case_type_id"
+          key !== "case_type_name" &&
+          key !== "serial" &&
+          key !== "case_type_id" &&
+          key !== "rowTotal"
       )
       .sort((a, b) => {
         const monthA = new Date(
@@ -1212,12 +1264,12 @@ export const exportToExcelMonthWiseCaseTypeFacilities = (
         return monthA - monthB;
       })
       .map(([_, value]: any) => value);
-    return [index + 1, obj.case_type_name, ...sortedValues];
+    return [index + 1, obj.case_type_name, ...sortedValues, obj.rowTotal];
   });
   let formatHeaderMonth = headerMonths?.map((item: any) =>
     formatMonthYear(item)
   );
-  let headers = ["Sl.No", "Case Type Name", ...formatHeaderMonth];
+  let headers = ["Sl.No", "Case Type Name", ...formatHeaderMonth, "Total"];
   const total: any = Object.entries(totalSumValues)
     .sort((a, b) => {
       const dateA: any = new Date(a[0].replace(/(^\w+)(\d{4}$)/i, "$2-$1"));
@@ -1488,3 +1540,84 @@ export const exportReagentsTestsTable = (reagentsData: any) => {
   XLSX.utils.book_append_sheet(workbook, worksheet, "Reagents Tests");
   XLSX.writeFile(workbook, "reagents_tests.xlsx");
 };
+const showResultValue = (data: any, item: any) => {
+  if (data?.results[item]?.result) {
+    if (data?.lower_limit > data?.results[item]?.result) {
+      return `<${data?.lower_limit}`;
+    } else if (data?.upper_limit < data?.results[item]?.result) {
+      return `>${data?.upper_limit}`;
+    } else {
+      return `${data?.results[item]?.result}`;
+    }
+  } else {
+    return `--`;
+  }
+};
+
+export function exportToxicologyResultsToExcel(toxicologyResults: any) {
+  const wb = XLSX.utils.book_new();
+
+  const headers = [
+    "CONFIRMATION",
+    "CUTOFF",
+    "RANGES",
+    ...(toxicologyResults?.resultDates?.map((date: any) =>
+      momentWithTimezone(date)
+    ) || []),
+  ];
+
+  const rows =
+    toxicologyResults?.tableRows?.map((row: any) => {
+      return [
+        row?.test
+          ? row?.display_name
+          : capitalizeAndRemoveUnderscore(row?.category),
+        row?.cutoff ? `${row?.cutoff} ${row?.units || ""}` : "-",
+        row?.ref_range ? `${row?.ref_range} ${row?.units || ""}` : "-",
+        ...(toxicologyResults?.resultDates?.map((date: any) => {
+          const result = row.results[date];
+          const resultValue = showResultValue(row, date);
+
+          let cellColor = "F0EDFE";
+          if (result?.positive === "true") cellColor = "F2D2D7";
+          if (result?.positive === "false") cellColor = "CCE7D4";
+
+          return {
+            v: `${resultValue} ${getPrescribedAndConsistencyText(result)}`,
+            s: { fill: { fgColor: { rgb: cellColor } } },
+          };
+        }) || []),
+        {
+          v: "",
+          s: { fill: { fgColor: { rgb: "FFFFFF" } } },
+        },
+      ];
+    }) || [];
+
+  const ws = XLSX.utils.aoa_to_sheet([headers, ...rows]);
+
+  ws["!rows"] = [{ hpt: 20 }, { hpt: 20 }];
+  ws["!cols"] = headers.map(() => ({ wch: 20 }));
+
+  // Style headers
+  headers.forEach((_, index) => {
+    const cellRef = XLSX.utils.encode_cell({ r: 0, c: index });
+    ws[cellRef] = {
+      ...(ws[cellRef] || {}),
+      s: {
+        fill: { fgColor: { rgb: "1B2459" } },
+        font: { color: { rgb: "FFFFFF" } },
+      },
+    };
+  });
+
+  XLSX.utils.book_append_sheet(wb, ws, "Toxicology Results");
+
+  XLSX.writeFile(wb, "ToxicologyResults.xlsx");
+}
+
+function getPrescribedAndConsistencyText(result: any) {
+  let prescribedText = result?.prescribed === "true" ? "PR" : "NP";
+  let consistencyText = result?.consistent === "true" ? "CO" : "IN";
+  return `[${prescribedText}, ${consistencyText}]`;
+}
