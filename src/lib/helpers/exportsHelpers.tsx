@@ -1433,3 +1433,57 @@ export const exportPatientResultsTable = (patientResultsData: any) => {
   XLSX.utils.book_append_sheet(workbook, worksheet, "Patient Results");
   XLSX.writeFile(workbook, "patient_results.xlsx");
 };
+
+
+// export const exportReagentsTestsTable = (reagentsData: any) => {
+//   const formattedData: any = [];
+//   Object.keys(reagentsData).forEach((title, index) => {
+//     formattedData.push([title]);
+//     const headers = [
+//       "Result Code",
+//       "Ref Range & Units",
+//       ...reagentsData[title].map((result: any) =>
+//         momentWithTimezone(result.date)
+//       ),
+//     ];
+//     formattedData.push(headers);
+//     const testResults = reagentsData[title][0].results;
+//     testResults.forEach((test: any, testIndex: any) => {
+//       const row = [
+//         test.result_name,
+//         test.reference_range + " " + test.units,
+//         ...reagentsData[title].map(
+//           (result: any) =>
+//             result.results?.find(
+//               (ite: any) => ite.result_name == test.result_name
+//             )?.result || 0
+//         ),
+//       ];
+//       formattedData.push(row);
+//     });
+//     formattedData.push([]);
+//   });
+//   const worksheet = XLSX.utils.aoa_to_sheet(formattedData);
+//   formattedData.forEach((row: any, rowIndex: any) => {
+//     const cellValue = row[0];
+//     if (cellValue === "Result Code") {
+//       row.forEach((_: any, colIndex: any) => {
+//         const cellAddress = XLSX.utils.encode_cell({
+//           r: rowIndex,
+//           c: colIndex,
+//         });
+//         if (!worksheet[cellAddress]) {
+//           worksheet[cellAddress] = { t: "s", v: "", s: {} };
+//         }
+//         worksheet[cellAddress].s = {
+//           fill: {
+//             fgColor: { rgb: "f0edff" }, // Set foreground color here
+//           },
+//         };
+//       });
+//     }
+//   });
+//   const workbook = XLSX.utils.book_new();
+//   XLSX.utils.book_append_sheet(workbook, worksheet, "Patient Results");
+//   XLSX.writeFile(workbook, "patient_results.xlsx");
+// };

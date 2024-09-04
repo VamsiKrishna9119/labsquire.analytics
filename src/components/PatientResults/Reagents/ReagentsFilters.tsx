@@ -13,6 +13,7 @@ import AutocompleteForSelectTests from "@/components/core/AutocompleteForSelectT
 import { useSearchParams } from "next/navigation";
 import SelectLab from "@/components/core/SelectLab";
 import AutocompleteForSelectFacility from "@/components/core/AutoCompleteForSelectFacility";
+// import { exportReagentsTestsTable } from "@/lib/helpers/exportsHelpers";
 
 const ReagentsFilters = ({
   setDateFilterDefaultValue,
@@ -29,6 +30,12 @@ const ReagentsFilters = ({
   const [labId, setLabId] = useState<any>({});
   const [facilitiesData, setFacilitisData] = useState<any[]>([]);
   const [selectFacility, setSelectFacility] = useState<any>(null);
+
+  // const uniqueDates = Array.from(new Set(reagentsData.map((item: any) => item.date)));
+  //   const filteredKeys = Object.keys(reagentsData[0])
+  //       .filter(key => !['date', 'id', 'hospital_id', 'lab_id'].includes(key))
+  //       .map(key => key.split('_').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' '));
+        
 
   const downloadAsPdf = async () => {
     const downloadRefElement = (
@@ -308,6 +315,16 @@ const ReagentsFilters = ({
       >
         Export to pdf
       </Button>
+      {/* <Button
+        onClick={() => {
+          exportReagentsTestsTable(reagentsData);
+        }}
+        disabled={reagentsData?.length > 0 ? false : true}
+        variant="contained"
+        className="exportBtn"
+      >
+        Export as Excel
+      </Button> */}
     </div>
   );
 };
