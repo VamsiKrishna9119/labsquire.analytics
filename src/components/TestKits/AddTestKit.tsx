@@ -46,6 +46,8 @@ export const AddOrder = () => {
   const [singleOrderData, setSingleOrderData] = useState<any>({
     status: "REQUESTED",
   });
+  console.log(singleOrderData, "singleOrderData");
+  console.log(KitItemId, "KitItemId");
   const { order_id } = useParams();
   const pathname = usePathname();
   const router = useRouter();
@@ -157,7 +159,7 @@ export const AddOrder = () => {
         deliveryTrackNumber: singleOrderData?.deliveryTrackNumber,
         kitItemId: singleOrderData?.kitItemId,
         kitItemQty: singleOrderData?.kitItemQty,
-        status: singleOrderData?.value,
+        status: singleOrderData?.status,
         items: filteredKitItems,
       };
       const response = await UpdateSingleOrderAPI(order_id, body);
@@ -183,6 +185,7 @@ export const AddOrder = () => {
     try {
       const response = await getTestKitsItemsAPI();
       if (response?.status == 200 || response?.status == 201) {
+        console.log(response?.data);
         setKitItemId(response?.data);
       }
     } catch (err: any) {
@@ -255,20 +258,46 @@ export const AddOrder = () => {
   const midIndex = Math.ceil(KitItemId.length / 2);
   const firstHalf = KitItemId.slice(0, midIndex);
   const secondHalf = KitItemId.slice(midIndex);
+  console.log(firstHalf, "firstHalf");
+  console.log(secondHalf, "secondHalf");
 
-  const handleInputChange = (name: string, index: number, value: string) => {
-    if (name == "kitItemQty") {
+  // const handleInputChange = (name: string, index: number, value: string) => {
+  //   if (name == "kitItemQty") {
+  //     const newValue = value.replace(/[^0-9]/g, ""); // Ensure only numeric characters
+  //     setKitItemId((prevItems: any) =>
+  //       prevItems.map((item: any, i: number) =>
+  //         i === index ? { ...item, [name]: newValue } : item
+  //       )
+  //     );
+  //   } else {
+  //     const newValue = value.replace(/^\s+/, ""); // Ensure only numeric characters
+  //     setKitItemId((prevItems: any) =>
+  //       prevItems.map((item: any, i: number) =>
+  //         i === index ? { ...item, [name]: newValue } : item
+  //       )
+  //     );
+  //   }
+  // };
+  const handleInputChange = (
+    name: string,
+    index: number,
+    value: string,
+    isSecondHalf: boolean
+  ) => {
+    const actualIndex = isSecondHalf ? index + firstHalf.length : index; // Adjust index for the second half
+
+    if (name === "kitItemQty") {
       const newValue = value.replace(/[^0-9]/g, ""); // Ensure only numeric characters
       setKitItemId((prevItems: any) =>
         prevItems.map((item: any, i: number) =>
-          i === index ? { ...item, [name]: newValue } : item
+          i === actualIndex ? { ...item, [name]: newValue } : item
         )
       );
     } else {
-      const newValue = value.replace(/^\s+/, ""); // Ensure only numeric characters
+      const newValue = value.replace(/^\s+/, ""); // Trim leading whitespace
       setKitItemId((prevItems: any) =>
         prevItems.map((item: any, i: number) =>
-          i === index ? { ...item, [name]: newValue } : item
+          i === actualIndex ? { ...item, [name]: newValue } : item
         )
       );
     }
@@ -508,7 +537,9 @@ export const AddOrder = () => {
                 <Grid item xs={4}>
                   {/* {pathname?.includes("/test-kits/update-order") ? (
                     <> */}
-                  <label>Approved Date<span style={{ color: "red" }}>*</span></label>
+                  <label>
+                    Approved Date<span style={{ color: "red" }}>*</span>
+                  </label>
                   <DatePicker
                     style={{ width: "100%" }}
                     className="defaultTextField"
@@ -547,7 +578,9 @@ export const AddOrder = () => {
                 <Grid item xs={4}>
                   {/* {pathname?.includes("/test-kits/update-order") ? (
                     <> */}
-                  <label>Approved By<span style={{ color: "red" }}>*</span></label>
+                  <label>
+                    Approved By<span style={{ color: "red" }}>*</span>
+                  </label>
                   <TextField
                     className="defaultTextField"
                     placeholder="Enter Approved By"
@@ -580,7 +613,9 @@ export const AddOrder = () => {
                 <Grid item xs={4}>
                   {/* {pathname?.includes("/test-kits/update-order") ? (
                     <> */}
-                  <label>Delivered Date<span style={{ color: "red" }}>*</span></label>
+                  <label>
+                    Delivered Date<span style={{ color: "red" }}>*</span>
+                  </label>
                   <DatePicker
                     style={{ width: "100%" }}
                     className="defaultTextField"
@@ -620,7 +655,9 @@ export const AddOrder = () => {
                 <Grid item xs={4}>
                   {/* {pathname?.includes("/test-kits/update-order") ? ( */}
                   <>
-                    <label>Delivered By<span style={{ color: "red" }}>*</span></label>
+                    <label>
+                      Delivered By<span style={{ color: "red" }}>*</span>
+                    </label>
                     <TextField
                       className="defaultTextField"
                       placeholder="Enter Delivered By"
@@ -646,7 +683,10 @@ export const AddOrder = () => {
                 <Grid item xs={4}>
                   {/* {pathname?.includes("/test-kits/update-order") ? ( */}
                   <>
-                    <label>Delivery Track Number<span style={{ color: "red" }}>*</span></label>
+                    <label>
+                      Delivery Track Number
+                      <span style={{ color: "red" }}>*</span>
+                    </label>
                     <TextField
                       className="defaultTextField"
                       placeholder="Enter Delivery Track Number"
@@ -673,7 +713,7 @@ export const AddOrder = () => {
             ) : (
               ""
             )}
-            <Grid container spacing={2}>
+            {/* <Grid container spacing={2}>
               <Grid item xs={6}>
                 <table style={{ width: "100%", borderCollapse: "collapse" }}>
                   <thead>
@@ -690,59 +730,76 @@ export const AddOrder = () => {
                     </tr>
                   </thead>
                   <tbody>
-                    {firstHalf.map((item: any, index: any) => (
-                      <tr key={index}>
-                        <td
-                          style={{ border: "1px solid black", padding: "8px" }}
-                        >
-                          {item.lab_kit_items_name}
-                        </td>
-                        <td
-                          style={{ border: "1px solid black", padding: "8px" }}
-                        >
-                          <TextField
-                            variant="outlined"
-                            fullWidth
-                            placeholder="Enter Quantity"
-                            name="kitItemQty"
-                            value={item.kitItemQty}
-                            onChange={(e) =>
-                              handleInputChange(
-                                e.target.name,
-                                index,
-                                e.target.value
-                              )
-                            }
-                            inputProps={{
-                              inputMode: "numeric",
-                              pattern: "[0-9]*",
+                    {firstHalf?.map((item: any, index: any) => {
+                      const kitItem = singleOrderData?.kitItems?.find(
+                        (kitItem: any) =>
+                          kitItem?.kitItemId === item?.lab_kit_items_id
+                      );
+                      return (
+                        <tr key={index}>
+                          <td
+                            style={{
+                              border: "1px solid black",
+                              padding: "8px",
                             }}
-                          />
-                        </td>
-                        <td
-                          style={{ border: "1px solid black", padding: "8px" }}
-                        >
-                          <TextField
-                            variant="outlined"
-                            fullWidth
-                            placeholder="Enter Units"
-                            name="kitItemUnits"
-                            value={item.kitItemUnits}
-                            onChange={(e) =>
-                              handleInputChange(
-                                e.target.name,
-                                index,
-                                e.target.value
-                              )
-                            }
-                            // inputProps={{
-                            //   inputMode: "numeric",
-                            //   pattern: "[0-9]*",
-                            // }}
-                          />
-                        </td>
-                      </tr>
-                    ))}
+                          >
+                            {item.lab_kit_items_name}
+                          </td>
+                          <td
+                            style={{
+                              border: "1px solid black",
+                              padding: "8px",
+                            }}
+                          >
+                            <TextField
+                              variant="outlined"
+                              fullWidth
+                              placeholder="Enter Quantity"
+                              name="kitItemQty"
+                              value={
+                                kitItem ? kitItem.kitItemQty : item.kitItemQty
+                              }
+                              onChange={(e) =>
+                                handleInputChange(
+                                  e.target.name,
+                                  index,
+                                  e.target.value
+                                )
+                              }
+                              inputProps={{
+                                inputMode: "numeric",
+                                pattern: "[0-9]*",
+                              }}
+                            />
+                          </td>
+                          <td
+                            style={{
+                              border: "1px solid black",
+                              padding: "8px",
+                            }}
+                          >
+                            <TextField
+                              variant="outlined"
+                              fullWidth
+                              placeholder="Enter Units"
+                              name="kitItemUnits"
+                              value={
+                                kitItem
+                                  ? kitItem.kitItemUnits
+                                  : item.kitItemUnits
+                              }
+                              onChange={(e) =>
+                                handleInputChange(
+                                  e.target.name,
+                                  index,
+                                  e.target.value
+                                )
+                              }
+                            />
+                          </td>
+                        </tr>
+                      );
+                    })}
                   </tbody>
                 </table>
               </Grid>
@@ -762,59 +819,261 @@ export const AddOrder = () => {
                     </tr>
                   </thead>
                   <tbody>
-                    {secondHalf.map((item: any, index: any) => (
-                      <tr key={index}>
-                        <td
-                          style={{ border: "1px solid black", padding: "8px" }}
-                        >
-                          {item.lab_kit_items_name}
-                        </td>
-                        <td
-                          style={{ border: "1px solid black", padding: "8px" }}
-                        >
-                          <TextField
-                            variant="outlined"
-                            fullWidth
-                            placeholder="Enter Quantity"
-                            name="kitItemQty"
-                            value={item.quantity}
-                            onChange={(e) =>
-                              handleInputChange(
-                                e.target.name,
-                                index + midIndex,
-                                e.target.value
-                              )
-                            }
-                            inputProps={{
-                              inputMode: "numeric",
-                              pattern: "[0-9]*",
+                    {secondHalf?.map((item: any, index: any) => {
+                      const kitItem = singleOrderData?.kitItems?.find(
+                        (kitItem: any) =>
+                          kitItem?.kitItemId === item?.lab_kit_items_id
+                      );
+                      return (
+                        <tr key={index}>
+                          <td
+                            style={{
+                              border: "1px solid black",
+                              padding: "8px",
                             }}
-                          />
-                        </td>
-                        <td
-                          style={{ border: "1px solid black", padding: "8px" }}
-                        >
-                          <TextField
-                            variant="outlined"
-                            fullWidth
-                            placeholder="Enter Units"
-                            name="kitItemUnits"
-                            value={item.kitItemUnits}
-                            onChange={(e) =>
-                              handleInputChange(
-                                e.target.name,
-                                index,
-                                e.target.value
-                              )
-                            }
-                            // inputProps={{
-                            //   inputMode: "numeric",
-                            //   pattern: "[0-9]*",
-                            // }}
-                          />
-                        </td>
-                      </tr>
-                    ))}
+                          >
+                            {item.lab_kit_items_name}
+                          </td>
+                          <td
+                            style={{
+                              border: "1px solid black",
+                              padding: "8px",
+                            }}
+                          >
+                            <TextField
+                              variant="outlined"
+                              fullWidth
+                              placeholder="Enter Quantity"
+                              name="kitItemQty"
+                              value={
+                                kitItem ? kitItem.kitItemQty : item.kitItemQty
+                              }
+                              onChange={(e) =>
+                                handleInputChange(
+                                  e.target.name,
+                                  index,
+                                  e.target.value
+                                )
+                              }
+                              inputProps={{
+                                inputMode: "numeric",
+                                pattern: "[0-9]*",
+                              }}
+                            />
+                          </td>
+                          <td
+                            style={{
+                              border: "1px solid black",
+                              padding: "8px",
+                            }}
+                          >
+                            <TextField
+                              variant="outlined"
+                              fullWidth
+                              placeholder="Enter Units"
+                              name="kitItemUnits"
+                              value={
+                                kitItem
+                                  ? kitItem.kitItemUnits
+                                  : item.kitItemUnits
+                              }
+                              onChange={(e) =>
+                                handleInputChange(
+                                  e.target.name,
+                                  index,
+                                  e.target.value
+                                )
+                              }
+                            />
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </Grid>
+            </Grid> */}
+            <Grid container spacing={2}>
+              <Grid item xs={6}>
+                <table style={{ width: "100%", borderCollapse: "collapse" }}>
+                  <thead>
+                    <tr style={{ backgroundColor: "orange", color: "white" }}>
+                      <th style={{ border: "1px solid black", padding: "8px" }}>
+                        ITEM
+                      </th>
+                      <th style={{ border: "1px solid black", padding: "8px" }}>
+                        QTYNEEDED
+                      </th>
+                      <th style={{ border: "1px solid black", padding: "8px" }}>
+                        Units
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {firstHalf?.map((item: any, index: number) => {
+                      const kitItem = singleOrderData?.kitItems?.find(
+                        (kitItem: any) =>
+                          kitItem?.kitItemId === item?.lab_kit_items_id
+                      );
+                      return (
+                        <tr key={index}>
+                          <td
+                            style={{
+                              border: "1px solid black",
+                              padding: "8px",
+                            }}
+                          >
+                            {item.lab_kit_items_name}
+                          </td>
+                          <td
+                            style={{
+                              border: "1px solid black",
+                              padding: "8px",
+                            }}
+                          >
+                            <TextField
+                              variant="outlined"
+                              fullWidth
+                              placeholder="Enter Quantity"
+                              name="kitItemQty"
+                              value={
+                                kitItem ? kitItem.kitItemQty : item.kitItemQty
+                              }
+                              onChange={(e) =>
+                                handleInputChange(
+                                  e.target.name,
+                                  index,
+                                  e.target.value,
+                                  false
+                                )
+                              }
+                              inputProps={{
+                                inputMode: "numeric",
+                                pattern: "[0-9]*",
+                              }}
+                            />
+                          </td>
+                          <td
+                            style={{
+                              border: "1px solid black",
+                              padding: "8px",
+                            }}
+                          >
+                            <TextField
+                              variant="outlined"
+                              fullWidth
+                              placeholder="Enter Units"
+                              name="kitItemUnits"
+                              value={
+                                kitItem
+                                  ? kitItem.kitItemUnits
+                                  : item.kitItemUnits
+                              }
+                              onChange={(e) =>
+                                handleInputChange(
+                                  e.target.name,
+                                  index,
+                                  e.target.value,
+                                  false
+                                )
+                              }
+                            />
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </Grid>
+
+              <Grid item xs={6}>
+                <table style={{ width: "100%", borderCollapse: "collapse" }}>
+                  <thead>
+                    <tr style={{ backgroundColor: "orange", color: "white" }}>
+                      <th style={{ border: "1px solid black", padding: "8px" }}>
+                        ITEM
+                      </th>
+                      <th style={{ border: "1px solid black", padding: "8px" }}>
+                        QTYNEEDED
+                      </th>
+                      <th style={{ border: "1px solid black", padding: "8px" }}>
+                        Units
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {secondHalf?.map((item: any, index: number) => {
+                      const kitItem = singleOrderData?.kitItems?.find(
+                        (kitItem: any) =>
+                          kitItem?.kitItemId === item?.lab_kit_items_id
+                      );
+                      return (
+                        <tr key={index}>
+                          <td
+                            style={{
+                              border: "1px solid black",
+                              padding: "8px",
+                            }}
+                          >
+                            {item.lab_kit_items_name}
+                          </td>
+                          <td
+                            style={{
+                              border: "1px solid black",
+                              padding: "8px",
+                            }}
+                          >
+                            <TextField
+                              variant="outlined"
+                              fullWidth
+                              placeholder="Enter Quantity"
+                              name="kitItemQty"
+                              value={
+                                kitItem ? kitItem.kitItemQty : item.kitItemQty
+                              }
+                              onChange={(e) =>
+                                handleInputChange(
+                                  e.target.name,
+                                  index,
+                                  e.target.value,
+                                  true
+                                )
+                              }
+                              inputProps={{
+                                inputMode: "numeric",
+                                pattern: "[0-9]*",
+                              }}
+                            />
+                          </td>
+                          <td
+                            style={{
+                              border: "1px solid black",
+                              padding: "8px",
+                            }}
+                          >
+                            <TextField
+                              variant="outlined"
+                              fullWidth
+                              placeholder="Enter Units"
+                              name="kitItemUnits"
+                              value={
+                                kitItem
+                                  ? kitItem.kitItemUnits
+                                  : item.kitItemUnits
+                              }
+                              onChange={(e) =>
+                                handleInputChange(
+                                  e.target.name,
+                                  index,
+                                  e.target.value,
+                                  true
+                                )
+                              }
+                            />
+                          </td>
+                        </tr>
+                      );
+                    })}
                   </tbody>
                 </table>
               </Grid>
