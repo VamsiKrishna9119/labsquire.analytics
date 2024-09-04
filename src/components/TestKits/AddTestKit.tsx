@@ -254,7 +254,6 @@ export const AddOrder = () => {
   const selectedStatus = testKitsStatusConstants?.find(
     (item: any) => item?.value === singleOrderData?.status
   );
-  console.log(KitItemId, "KitItemId");
 
   return (
     <Container maxWidth="lg">

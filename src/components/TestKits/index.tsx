@@ -47,7 +47,6 @@ export const TestKits = () => {
     "Kititemname",
     "Status",
     "Approveddate",
-    "Kititemqty",
     "Requesteddate",
   ];
 
@@ -101,9 +100,15 @@ export const TestKits = () => {
     setLoading(true);
     try {
       let queryParams: any = {
-        page: page ? page : 1,
-        limit: limit ? limit : 10,
+        //  page: page ? page : 1,
+        //  limit: limit ? limit : 10,
       };
+      if (page) {
+        queryParams["page"] = page;
+      }
+      if (limit) {
+        queryParams["limit"] = limit;
+      }
       if (orderBy) {
         queryParams["order_by"] = orderBy;
       }
@@ -117,8 +122,8 @@ export const TestKits = () => {
       let queryString = prepareURLEncodedParams("", queryParams);
       router.push(`${pathname}${queryString}`);
       const response = await getAllTestKitsAPI(
-        queryParams.page,
-        queryParams?.limit,
+        queryParams.page ||1,
+        queryParams.limit ||10,
         queryParams
       );
       if (response.status !== 200) {
@@ -238,7 +243,7 @@ export const TestKits = () => {
             <IconButton
              onClick={() => {
               router.push(
-                `/test-kits/view-order/${info.row?.original?.labKitOrders}`
+                `/test-kits/view-order/${info.row?.original?.id}`
               );
             }}
             >
@@ -254,7 +259,7 @@ export const TestKits = () => {
                     },
                   }}
               onClick={() => {
-                setDeleteOrderID(info.row?.original?.labKitOrders);
+                setDeleteOrderID(info.row?.original?.id);
                 handleClickOpen();
               }}
             >
