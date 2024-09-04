@@ -1,3 +1,5 @@
+import formatMoney from "@/lib/Pipes/moneyFormat";
+
 export const monthWiseDashboardColumns = [
   {
     accessorFn: (row: any) => row.serial,
@@ -31,7 +33,7 @@ export const monthWiseDashboardColumns = [
     maxWidth: "220px",
     minWidth: "220px",
     cell: ({ getValue }: any) => {
-      return <span>{getValue()}</span>;
+      return <span>{formatMoney(getValue())}</span>;
     },
   },
   {
@@ -43,7 +45,7 @@ export const monthWiseDashboardColumns = [
     maxWidth: "200px",
     minWidth: "200px",
     cell: ({ getValue }: any) => {
-      return <span>{getValue()?.toLocaleString()}</span>;
+      return <span>{formatMoney(getValue())}</span>;
     },
   },
   {
@@ -55,7 +57,7 @@ export const monthWiseDashboardColumns = [
     maxWidth: "200px",
     minWidth: "200px",
     cell: ({ getValue }: any) => {
-      return <span>{getValue()?.toLocaleString()}</span>;
+      return <span>{formatMoney(getValue())}</span>;
     },
   },
   {
@@ -67,7 +69,7 @@ export const monthWiseDashboardColumns = [
     maxWidth: "200px",
     minWidth: "200px",
     cell: ({ getValue }: any) => {
-      return <span>{getValue()?.toLocaleString()}</span>;
+      return <span>{formatMoney(getValue())}</span>;
     },
   },
   {
@@ -79,7 +81,7 @@ export const monthWiseDashboardColumns = [
     maxWidth: "200px",
     minWidth: "200px",
     cell: ({ getValue }: any) => {
-      return <span>{getValue()?.toLocaleString()}</span>;
+      return <span>{formatMoney(getValue())}</span>;
     },
   },
   {
@@ -91,7 +93,7 @@ export const monthWiseDashboardColumns = [
     maxWidth: "200px",
     minWidth: "200px",
     cell: ({ getValue }: any) => {
-      return <span>{getValue()?.toLocaleString()}</span>;
+      return <span>{formatMoney(getValue())}</span>;
     },
   },
 ];
