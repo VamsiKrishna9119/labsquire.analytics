@@ -163,6 +163,7 @@ const SalesCaseTypeWiseTargets = () => {
         setHeaderMonths(uniqueMonths);
 
         let groupData: any = groupedTargetsData(response?.data);
+        console.log("groupData", groupData);
         setCompleteData(groupData);
 
         if (queryParams.search) {
@@ -650,7 +651,6 @@ const SalesCaseTypeWiseTargets = () => {
   }, [params]);
 
   return (
-    
     <div className="s-no-column" id="salesTarget">
       <div>
         <SalesRepsTargetsFilters
