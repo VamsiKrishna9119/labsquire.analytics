@@ -175,6 +175,16 @@ const SingleCaseTypeTable: FC<pageProps> = ({
     });
     return data;
   };
+
+  const getTotalTargetsData = (targetsData: any) => {
+    let value: any = "";
+    value = Object.values(targetsData).reduce(
+      (total: any, arr: any) => total + arr[0],
+      0
+    );
+    return value;
+  };
+
   return (
     <div
       style={{ width: "100%", overflowX: "auto" }}
@@ -323,7 +333,18 @@ const SingleCaseTypeTable: FC<pageProps> = ({
                 </td>
               );
             })}
-
+            <td
+              className={
+                useParams?.get("sales_rep") && !useParams?.get("search")
+                  ? getBackgroundColor(
+                      +totalSumValues["rowTotal"] || 0,
+                      +getTotalTargetsData(targetsRowData)
+                    )
+                  : ""
+              }
+            >
+              {totalSumValues["rowTotal"]?.toLocaleString()}
+            </td>
             <td
               className="cell"
               onClick={() => setGraphDialogOpen(true)}
@@ -364,6 +385,13 @@ const SingleCaseTypeTable: FC<pageProps> = ({
                   </td>
                 );
               })}
+              <td
+                className="cell"
+                onClick={() => setShowTargetsDialog(true)}
+                style={{ cursor: "pointer" }}
+              >
+                {getTotalTargetsData(targetsRowData)}
+              </td>
               <td
                 className="cell"
                 onClick={() => setShowTargetsDialog(true)}
