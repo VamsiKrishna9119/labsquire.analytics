@@ -32,7 +32,7 @@ export const MonthWiseInsurances = () => {
   const [dateFilterDefaultValue, setDateFilterDefaultValue] = useState<any>();
   const [headerMonths, setHeaderMonths] = useState([]);
   const [dataForTotalSum, setDataForTotalSum] = useState<any[]>([]);
-  const [totaSumlValues, setTotalSumValues] = useState<any[]>([]);
+  const [totalSumValues, setTotalSumValues] = useState<any[]>([]);
 
   const queryPreparations = async ({
     fromDate,
@@ -84,7 +84,6 @@ export const MonthWiseInsurances = () => {
         grouped[key][monthYear] = [
           entry.billed_count,
           entry.billed_amount,
-          entry.billed_amount,
           entry.payments_count,
           entry.payments_amount,
           entry.target_amount,
@@ -107,7 +106,7 @@ export const MonthWiseInsurances = () => {
         let uniqueHeaderMonths: any = getUniqueMonthsForArInsurances(
           response?.data
         );
-        setDataForTotalSum(response?.data);
+        // setDataForTotalSum(response?.data);
 
         setHeaderMonths(uniqueHeaderMonths);
         let sortedData = sortAndGetData(
@@ -118,6 +117,8 @@ export const MonthWiseInsurances = () => {
 
         let groupData = groupInsuranceData(response?.data);
         const modifieData = addSerial(groupData, 1, groupData?.length);
+        let result = calculateMonthlySums(modifieData, uniqueHeaderMonths);
+        setDataForTotalSum(result);
         setData(modifieData);
       }
     } catch (err: any) {
@@ -125,6 +126,29 @@ export const MonthWiseInsurances = () => {
     } finally {
       setLoading(false);
     }
+  };
+
+  const calculateMonthlySums = (data: any, headerMonths: any) => {
+    const result: any = {};
+    headerMonths.forEach((month: any) => {
+      // Find the max array length for the month
+      const maxLength = Math.max(
+        ...data.map((item: any) => item[month]?.length || 0)
+      );
+
+      // Initialize the sum array for each month with zeros
+      result[month] = Array(maxLength).fill(0);
+
+      data.forEach((item: any) => {
+        if (item[month]) {
+          item[month].forEach((value: any, index: any) => {
+            result[month][index] += value;
+          });
+        }
+      });
+    });
+
+    return [result];
   };
 
   useEffect(() => {
@@ -163,6 +187,8 @@ export const MonthWiseInsurances = () => {
         loading={loading}
         searchParams={searchParams}
         getData={monthWiseInsurances}
+        headerMonths={headerMonths}
+        totalSumValues={dataForTotalSum}
       />
       <LoadingComponent loading={loading} />
     </div>

@@ -1,3 +1,4 @@
+import formatMoney from "@/lib/Pipes/moneyFormat";
 import {
   flexRender,
   getCoreRowModel,
@@ -281,7 +282,7 @@ const ArCoreTable: FC<pageProps> = ({
             </tr>
           )}
         </tbody>
-        {/* <tfoot
+        <tfoot
           className="tfootRow"
           style={{
             fontSize: "clamp(12px, 0.62vw, 14px)",
@@ -304,7 +305,7 @@ const ArCoreTable: FC<pageProps> = ({
               );
             })}
           </tr>
-        </tfoot> */}
+        </tfoot>
       </table>
     </div>
   );

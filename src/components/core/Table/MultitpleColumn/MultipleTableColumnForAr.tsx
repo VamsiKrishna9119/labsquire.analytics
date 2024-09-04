@@ -24,6 +24,7 @@ interface pageProps {
   anotherSumValues?: any;
   paginationDetails?: any;
   totalSum?: any;
+  headerMonths?: any;
   // page?: string | number;
   // limit?: string | number;
 }
@@ -35,6 +36,8 @@ const MultipleColumnsTableForAr: FC<pageProps> = ({
   searchParams,
   getData,
   totalSum,
+  headerMonths,
+  totalSumValues,
 }) => {
   const [sorting, setSorting] = useState<SortingState>([]);
   let removeSortingForColumnIds = [
@@ -315,38 +318,18 @@ const MultipleColumnsTableForAr: FC<pageProps> = ({
           <tr className="radiusLastChild">
             <td className="cell">Total</td>
             <td className="cell"></td>
-            {totalSum?.map((item: any, index: number) => {
-              console?.log(item?.["01-2024"], "total sum item");
-              return (
-                <>
-                  {" "}
-                  <td key={index} className="cell">
-                    {item?.["01-2024"]?.[0]?.toLocaleString()}
-                  </td>
-                  <td key={index} className="cell">
-                    {item?.["01-2024"]?.[1]?.toLocaleString()}
-                  </td>
-                  <td key={index} className="cell">
-                    {item?.["01-2024"]?.[2]?.toLocaleString()}
-                  </td>
-                  <td key={index} className="cell">
-                    {item?.["01-2024"]?.[3]?.toLocaleString()}
-                  </td>
-                  <td key={index} className="cell">
-                    {item?.["01-2024"]?.[4]?.toLocaleString()}
-                  </td>
-                  <td key={index} className="cell">
-                    {item?.["01-2024"]?.[5]?.toLocaleString()}
-                  </td>
-                </>
-              );
-            })}
-            {/* <td className="cell">
-                {anotherSumValues?.[0]?.toLocaleString()}
-              </td> */}
-            {/* <td className="cell">
-                {anotherSumValues?.[1]?.toLocaleString()}
-              </td> */}
+
+            {headerMonths?.map((item: any, index: number) =>
+              totalSumValues[0]?.[item]?.map(
+                (month: any, MonthIndex: number) => {
+                  return (
+                    <td key={MonthIndex} className="cell">
+                      {formatMoney(month)}
+                    </td>
+                  );
+                }
+              )
+            )}
             <td className="cell"></td>
           </tr>
         </tfoot>

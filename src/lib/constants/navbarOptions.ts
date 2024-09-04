@@ -24,4 +24,6 @@ export const AnalyticsNavBarOptions = [
 
 export const ArNavBArOptions = [
   { title: "AR Dashboard", link: "ar-dashboard" },
+  { title: "AR Insurances", link: "ar-insurances" },
+  { title: "AR Case Type Wise", link: "ar-case-type-wise" },
 ];

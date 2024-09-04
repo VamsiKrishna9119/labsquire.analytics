@@ -131,8 +131,7 @@ export const MonthWiseCaseTypeDetails = () => {
       const response = await monthwiseCaseTypesAPI(queryParams);
       if (response.status == 200 || response.status == 201) {
         let uniqueMonths = response?.data?.map((item: any) => item?.month);
-        // await calculateMonthlySums(response?.data, uniqueMonths);
-        setHeaderMonths(response?.data?.map((item: any) => item?.month));
+        setHeaderMonths(uniqueMonths);
         let groupData = getGroupWiseCaseTypesData(response?.data);
         // let sortedData = sortAndGetData(
         //   data,
@@ -209,8 +208,9 @@ export const MonthWiseCaseTypeDetails = () => {
         columns={monthwiseCaseTypesColumns({ headerMonths })}
         loading={loading}
         searchParams={searchParams}
-        totalSum={totalSum}
+        totalSumValues={totalSum}
         getData={monthWiseCaseTypes}
+        headerMonths={headerMonths}
       />
       <LoadingComponent loading={loading} />
     </div>

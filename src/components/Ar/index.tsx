@@ -22,6 +22,7 @@ export const ArDashboard = () => {
   const [dateFilterDefaultValue, setDateFilterDefaultValue] = useState<Date[]>(
     []
   );
+  const [totalSumValues, setTotalSumValues] = useState<any>([]);
 
   const queryPreparations = async ({
     fromDate,
@@ -72,6 +73,42 @@ export const ArDashboard = () => {
         );
         const modifieData = addSerial(data, 1, data?.length);
         setData(modifieData);
+        const billedCount = data.reduce(
+          (sum: any, item: any) => sum + +item.billed_count,
+          0
+        );
+        const billedAmount = data.reduce(
+          (sum: any, item: any) => sum + +item.billed_amount,
+          0
+        );
+        const paymentCount = data.reduce(
+          (sum: any, item: any) => sum + +item.payments_count,
+          0
+        );
+        const paymentAmount = data.reduce(
+          (sum: any, item: any) => sum + +item.payments_amount,
+          0
+        );
+        const targetAmount = data.reduce(
+          (sum: any, item: any) => sum + +item.target_amount,
+          0
+        );
+        const pendingAmount = data.reduce(
+          (sum: any, item: any) => sum + +item.pending_amount,
+          0
+        );
+
+        const result: any = [
+          { value: "Total", dolorSymbol: false },
+          { value: "", dolorSymbol: false },
+          { value: billedCount, dolorSymbol: false },
+          { value: billedAmount, dolorSymbol: false },
+          { value: paymentCount, dolorSymbol: false },
+          { value: paymentAmount, dolorSymbol: false },
+          { value: targetAmount, dolorSymbol: false },
+          { value: pendingAmount, dolorSymbol: false },
+        ];
+        setTotalSumValues(result);
       }
     } catch (err: any) {
       console.log(err);
@@ -116,6 +153,7 @@ export const ArDashboard = () => {
         loading={loading}
         searchParams={searchParams}
         getData={monthWiseDashboard}
+        totalSumValues={totalSumValues}
       />
       <LoadingComponent loading={loading} />
     </div>
