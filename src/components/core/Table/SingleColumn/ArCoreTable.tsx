@@ -300,7 +300,7 @@ const ArCoreTable: FC<pageProps> = ({
                     ? item.value
                     : item.dolorSymbol
                     ? formatMoney(item.value)
-                    : formatMoney(item?.value)}
+                    : item?.value}
                 </td>
               );
             })}

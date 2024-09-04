@@ -12,6 +12,7 @@ interface QueryParamsProps {
   search: string;
   order_by: string;
   order_type: string;
+  insurance_id: string;
 }
 
 interface QueryPreparationProps {

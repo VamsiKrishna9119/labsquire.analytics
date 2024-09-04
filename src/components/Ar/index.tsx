@@ -101,12 +101,12 @@ export const ArDashboard = () => {
         const result: any = [
           { value: "Total", dolorSymbol: false },
           { value: "", dolorSymbol: false },
-          { value: billedCount, dolorSymbol: false },
-          { value: billedAmount, dolorSymbol: false },
-          { value: paymentCount, dolorSymbol: false },
-          { value: paymentAmount, dolorSymbol: false },
-          { value: targetAmount, dolorSymbol: false },
-          { value: pendingAmount, dolorSymbol: false },
+          { value: billedCount, dolorSymbol: true },
+          { value: billedAmount, dolorSymbol: true },
+          { value: paymentCount, dolorSymbol: true },
+          { value: paymentAmount, dolorSymbol: true },
+          { value: targetAmount, dolorSymbol: true },
+          { value: pendingAmount, dolorSymbol: true },
         ];
         setTotalSumValues(result);
       }
