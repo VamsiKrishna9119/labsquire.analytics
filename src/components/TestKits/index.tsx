@@ -4,8 +4,7 @@ import {
   getAllTestKitsAPI,
   getAllTestOrdersExportAPI,
 } from "@/services/testKitsAPI";
-import EditIcon from "@mui/icons-material/Edit";
-import DeleteIcon from "@mui/icons-material/Delete";
+import VisibilityIcon from '@mui/icons-material/Visibility';
 import { IconButton, Tooltip } from "@mui/material";
 import { addSerial } from "@/lib/Pipes/addSerial";
 import Image from "next/image";
@@ -48,7 +47,6 @@ export const TestKits = () => {
     "Kititemname",
     "Status",
     "Approveddate",
-    "Kititemqty",
     "Requesteddate",
   ];
 
@@ -240,25 +238,37 @@ export const TestKits = () => {
               </IconButton>
             </Tooltip>
 
+            <Tooltip title="View">
+            <IconButton
+             onClick={() => {
+              router.push(
+                `/test-kits/view-order/${info.row?.original?.id}`
+              );
+            }}
+            >
+           <VisibilityIcon/>
+          </IconButton>
+          </Tooltip>
+
             <Tooltip title="Delete">
-              <IconButton
-                sx={{
-                  ":hover": {
-                    backgroundColor: "transparent",
-                  },
-                }}
-                onClick={() => {
-                  setDeleteOrderID(info.row?.original?.labKitOrders);
-                  handleClickOpen();
-                }}
-              >
-                <Image
-                  alt="image"
-                  width={18}
-                  height={18}
-                  src="/delete-icon.svg"
-                />
-              </IconButton>
+            <IconButton
+                  sx={{
+                    ":hover": {
+                      backgroundColor: "transparent",
+                    },
+                  }}
+              onClick={() => {
+                setDeleteOrderID(info.row?.original?.id);
+                handleClickOpen();
+              }}
+            >
+              <Image
+            alt="image"
+            width={18}
+            height={18}
+        src="/delete-icon.svg"
+          />
+            </IconButton>
             </Tooltip>
           </span>
         );

@@ -2,9 +2,11 @@
 import MultipleColumnsTableForTargets from '@/components/core/Table/MultitpleColumn/MultipleColumnTableForTargets';
 import { prepareURLEncodedParams } from '@/components/utils/prepareUrlEncodedParams';
 import { addKitItemAPI,deleteKitItemAPI, getAllKitsItemsAPI, upadateKitItemIdAPI } from '@/services/testKitsAPI';
-import { Button, IconButton, Tooltip } from '@mui/material';
+import { Button, IconButton, TextField, Tooltip } from '@mui/material';
 import { DeleteDialog } from '@/components/core/Dialogs/DeleteDialog';
+import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { ArrowBack } from "@mui/icons-material";
 import React, { useEffect, useState } from 'react'
 import { kitsitemscolumns } from './kitsitemscolumns';
 import Image from "next/image";
@@ -18,11 +20,13 @@ const [loading, setLoading] = useState<boolean>(false);
 const [testKitsItemsData, setTestKitsItemsData] = useState([]);
 const[errors,setErrors]=useState({})
 const [deleteItemID, setDeleteItemID] = useState("");
+const [mount, setMount] = useState(false);
 const [updateItemID,setUpdateItemID]= useState<any>({})
 const params = useSearchParams();
 const pathname = usePathname();
 const router = useRouter()
 const [kitItemsDialogOpen, setKitItemsDialogOpen] = useState<boolean>(false);
+const [kitItemsName,setKitItemName]= useState<any>("")
 const [addKitItemDialogOpen,setAddKitItemDialogOpen]= useState<boolean>(false)
 const [name,setName]=useState("")
 const [uploading, setUploading] = useState<boolean>(false);
@@ -65,11 +69,13 @@ const handleClickAdd=()=>{
       };
 
 const handleBack = () => {
-         router.back()
+  router.push(`/test-kits`);
       };
-
+      
 const getAllKitsItems = async ({
         search_string = params.get("search_string") as string,
+        orderBy = params.get("order_by") as string,
+        orderType = params.get("order_type") as string,
       }: Partial<testKitTypeProps>) => {
         setLoading(true);
         try {
@@ -78,9 +84,15 @@ const getAllKitsItems = async ({
           if (search_string) {
             queryParams["search_string"] = search_string;
           }    
+          if (orderBy) {
+            queryParams["order_by"] = orderBy;
+          }
+          if (orderType) {
+            queryParams["order_type"] = orderType;
+          }
           let queryString = prepareURLEncodedParams("", queryParams);
           router.push(`${pathname}${queryString}`);
-          const response = await getAllKitsItemsAPI()
+          const response = await getAllKitsItemsAPI(queryParams)
           if (response.status !== 200) {
           } else {
             const { data, ...rest } = response;
@@ -131,7 +143,6 @@ const deleteKitItem = async () => {
            }
         } catch (err: any) {
           console.log(err);
-
         } finally {
         setUploading(false);
       }
@@ -178,6 +189,7 @@ const deleteKitItem = async () => {
                   <Tooltip title="Edit">
                 <IconButton
                    sx={{
+                    paddingLeft:"0",
                     ":hover": {
                       backgroundColor: "transparent",
                     },
@@ -223,19 +235,46 @@ const deleteKitItem = async () => {
           },
         },
       ];
-      
+     
       useEffect(() => {
+        const searchString = params.get("search_string") || "";
+        setKitItemName(searchString);
         getAllKitsItems({});
       }, []);
-      
+
+      useEffect(() => {
+        setSearchParams(
+          Object.fromEntries(new URLSearchParams(Array.from(params.entries())))
+        );
+      }, [params]);
+     
+       useEffect(() => {
+         if (mount) {
+           const debounce = setTimeout(() => {
+             getAllKitsItems({ search_string: kitItemsName });
+           }, 500);
+           return () => clearTimeout(debounce);
+         } else {
+           setKitItemName(params.get("search_string") || "");
+           setMount(true);
+         }
+       }, [kitItemsName]);
+     
+       const handleKitItemNameChange = async (event: any) => {
+        const kitItemName = event?.target?.value;
+        setKitItemName(kitItemName);
+        await getAllKitsItems({ search_string: kitItemName });
+      };
+    
+
   return (
     <div className='tableFiltersContainer'>
+   <IconButton onClick={handleBack}>
+  <ArrowBackIcon />
+</IconButton>
+
       <Button
-        onClick={handleBack}
-            >
-         Back
-      </Button>
-      <Button
+     className="defaultBtn itemBtn"
           onClick={() => {
           setName("")
           handleClickAdd()
@@ -243,6 +282,15 @@ const deleteKitItem = async () => {
             >
       Add Test Kit Item
       </Button>
+      <TextField
+                className="formItemInput"
+                id="outlined-basic"
+                placeholder="Search Kit Items"
+                variant="outlined"
+                onChange={handleKitItemNameChange}
+                type="search"
+                 value={kitItemsName}
+              />  
 
       <MultipleColumnsTableForTargets
           data={testKitsItemsData}
@@ -251,6 +299,7 @@ const deleteKitItem = async () => {
           getData={getAllKitsItems}
           searchParams={searchParams}
         />
+  
           <DeleteDialog
           open={open}
           label={"Are you sure? you want to delete item?"}

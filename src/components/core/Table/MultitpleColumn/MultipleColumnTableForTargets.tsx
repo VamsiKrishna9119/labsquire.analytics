@@ -40,13 +40,13 @@ const MultipleColumnsTableForTargets: FC<pageProps> = ({
 }) => {
   const [sorting, setSorting] = useState<SortingState>([]);
   let removeSortingForColumnIds=[
-      "id",
-      "facilityName",
-      "labName",
-      "salesRepName",
-      "kitItemName",
-      "actions",
-  ];
+        "id",
+        "facilityName",
+        "labName",
+        "salesRepName",
+        "kitItemName",
+        "actions",
+   ];
   const pathname = usePathname();
   const table = useReactTable({
     columns,

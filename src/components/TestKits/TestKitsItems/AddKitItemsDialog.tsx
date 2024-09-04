@@ -3,7 +3,6 @@ import Image from "next/image";
 
 const AddKitItemDialog=({
     addKitItemDialogOpen,
-    handleAddKitItemsOpen,
     handleAddKitItemsClose,
     addKitItems,
     name,
@@ -33,7 +32,7 @@ const AddKitItemDialog=({
         open={addKitItemDialogOpen}        
       >
         <DialogTitle className="popupHeader">
-         <div style={{display:"flex", flexDirection:'row'}}>
+      
           <h3 className="heading">ADD KIT ITEMS</h3>
           <IconButton
             aria-label="close"
@@ -54,12 +53,12 @@ const AddKitItemDialog=({
             />
             </div>
           </IconButton>
-          
-          </div>
+       
         </DialogTitle>
         <DialogContent className="popupBody">
 
            <TextField
+           className="defaultTextField"
             placeholder="Enter Kit Item Name"
             onChange={handleInputChange}
             value={name ||''}
@@ -70,7 +69,7 @@ const AddKitItemDialog=({
               },
             }}
           />
-         {name ? "":<p style={{ color: 'red',}}> {errors?.name}</p>}
+         {name ? "":<p style={{ color: 'red',fontSize:"12px",}}> {errors?.name}</p>}
         </DialogContent>
         <DialogActions className="popupFooter">
           <Button className="defaultBtn" autoFocus onClick={() => {

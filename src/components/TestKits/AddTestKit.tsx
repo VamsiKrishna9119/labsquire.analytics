@@ -56,12 +56,6 @@ export const AddOrder = () => {
     router.back();
   };
 
-  const today = new Date();
-
-  const shouldDisableDate = (date: Date) => {
-    return date < today;
-  };
-
   const getSalesRepIDs = async () => {
     try {
       const response = await getSalesRepIDsAPI();
@@ -207,17 +201,6 @@ export const AddOrder = () => {
     }
   };
 
-  //   const onFieldsChange = (event: any) => {
-  //     const { name, value } = event.target;
-  //     const orderValue = name === "kitItemQty"
-  //         ? value.replace(/\D/g, '').slice(0, 10)
-  //         : value.replace(/^\s+/, '');
-  //         setSingleOrderData({
-  //         ...singleOrderData,
-  //         [name]: orderValue,
-  //     });
-  // };
-
   const handleLabChange = (event: any, newValue: any) => {
     setSingleOrderData((prevData: any) => ({
       ...prevData,
@@ -332,9 +315,6 @@ export const AddOrder = () => {
     <Container maxWidth="lg">
       <div id="addOrder">
         <div className="header">
-          {/* <Button variant="contained" color="primary" onClick={handleClick}>
-      Back
-    </Button> */}
           <div
             onClick={handleClick}
             className="w-[30px] h-[30px] border border-[#BF1B39] flex items-center justify-center mr-5 rounded cursor-pointer hover:bg-#bf1b39"

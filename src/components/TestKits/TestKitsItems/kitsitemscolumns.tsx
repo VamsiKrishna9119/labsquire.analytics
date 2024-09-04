@@ -4,9 +4,9 @@ export const kitsitemscolumns=[
         id: "lab_kit_items_id",
         header: () => <span>Kit Items ID</span>,
         footer: (props: any) => props.column.id,
-        width: "60px",
-        minWidth: "60px",
-        maxWidth: "60px",
+        width: "90px",
+        minWidth: "90px",
+        maxWidth: "90px",
         cell: (info: any) => {
           return <span>{info.getValue()}</span>;
         },
@@ -14,12 +14,12 @@ export const kitsitemscolumns=[
       {
         accessorFn: (row: any) => row.lab_kit_items_name,
         id: "lab_kit_items_name",
-        enableSorting: false,
+        // enableSorting: false,
         header: () => <span>Kit Items Name</span>,
         footer: (props: any) => props.column.id,
-        width: "300px",
-        minWidth: "300px",
-        maxWidth: "300px",
+        width: "350px",
+        minWidth: "350px",
+        maxWidth: "350px",
         cell: (info: any) => {
           return <span>{info.getValue()}</span>;
         },

@@ -4,7 +4,7 @@ import dayjs from "dayjs";
 export const testKitCoulumns = [
   {
     accessorFn: (row: any) => row.serial,
-    id: "id",
+    id: "serial",
     enableSorting: false,
     header: () => <span>S.No</span>,
     footer: (props: any) => props.column.id,
@@ -13,9 +13,9 @@ export const testKitCoulumns = [
     maxWidth: "60px",
     cell: (info: any) => {
       return <span>{info.getValue()}</span>;
-    },
-      
+    },  
   },
+
   {
     accessorFn: (row: any) => row.orderId,
     id: "orderId",
@@ -67,35 +67,9 @@ export const testKitCoulumns = [
       return <span>{value != null ? value : '--'}</span>;
     },
   },
-  {
-    accessorFn: (row: any) => row.kitItemName,
-    id: "kitItemName",
-    header: () => <span>Kit item Name</span>,
-    footer: (props: any) => props.column.id,
-    width: "250px",
-    minWidth: "250px",
-    maxWidth: "250px",
-    cell: (info: any) => {
-      const value = info.getValue();
-      return <span>{value != null ? value : '--'}</span>;
-    },
-  },
 ];
 
 export const remainingColumns=[
-  {
-    accessorFn: (row: any) => row.kitItemQty,
-    id: "kitItemQty",
-    header: () => <span>Kit Quantitiy</span>,
-    footer: (props: any) => props.column.id,
-    width: "100px",
-    minWidth: "100px",
-    maxWidth: "100px",
-    cell: (info: any) => {
-    const value = info.getValue();
-    return <span>{value != null ? value : '--'}</span>;
-    },
-  },
   {
     accessorFn: (row: any) => row.approvedDate,
     id: "approvedDate",
@@ -113,6 +87,19 @@ export const remainingColumns=[
     },
   },
   {
+    accessorFn: (row: any) => row.approvedBy,
+    id: "requestedBy",
+    header: () => <span>Approved By</span>,
+    footer: (props: any) => props.column.id,
+    width: "100px",
+    minWidth: "100px",
+    maxWidth: "100px",
+    cell: (info: any) => {
+      const value = info.getValue();
+      return <span>{value != null ? value : '--'}</span>;
+    },
+  },
+  {
     accessorFn: (row: any) => row.requestedDate,
     id: "requestedDate",
     header: () => <span>Requested Date</span>,
@@ -122,6 +109,61 @@ export const remainingColumns=[
     maxWidth: "100px",
     cell: (info: any) => {
       return <span>{info.getValue()}</span>;
+    },
+  },
+  {
+    accessorFn: (row: any) => row.requestedBy,
+    id: "requestedBy",
+    header: () => <span>Requested By</span>,
+    footer: (props: any) => props.column.id,
+    width: "100px",
+    minWidth: "100px",
+    maxWidth: "100px",
+    cell: (info: any) => {
+      const value = info.getValue();
+    return <span>{value != null ? value : '--'}</span>;
+    },
+  },
+  {
+    accessorFn: (row: any) => row.deliveredDate,
+    id: "deliveredDate",
+    header: () => <span>Delivered Date</span>,
+    footer: (props: any) => props.column.id,
+    width: "100px",
+    minWidth: "100px",
+    maxWidth: "100px",
+    cell: (info: any) => {
+      return (
+        <span>
+          {info.getValue() ? dayjs(info.getValue()).format("MM-DD-YYYY") : "--"}
+        </span>
+      );
+    },
+  },
+  {
+    accessorFn: (row: any) => row.deliveredBy,
+    id: "deliveredBy",
+    header: () => <span>Delivered By</span>,
+    footer: (props: any) => props.column.id,
+    width: "100px",
+    minWidth: "100px",
+    maxWidth: "100px",
+    cell: (info: any) => {
+      const value = info.getValue();
+    return <span>{value != null ? value : '--'}</span>;
+    },
+  },
+  {
+    accessorFn: (row: any) => row.deliveryTrackNumber,
+    id: "deliveryTrackNumber",
+    header: () => <span>Delivery Track Number</span>,
+    footer: (props: any) => props.column.id,
+    width: "100px",
+    minWidth: "100px",
+    maxWidth: "100px",
+    cell: (info: any) => {
+    const value = info.getValue();
+    return <span>{value != null ? value : '--'}</span>;
     },
   },
 ];

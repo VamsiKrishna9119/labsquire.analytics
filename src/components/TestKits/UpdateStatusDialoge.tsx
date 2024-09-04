@@ -14,14 +14,14 @@ const UpdateStatusDialoge=({
   
     return(
         <Dialog
-        className="defaultPopup"
+        className="defaultPopup deletePopup"
         onClose={handleStatusOpen}
         aria-labelledby="alert-dialog-title"
         aria-describedby="alert-dialog-description"
         open={statusDialogOpen}  
       >
         <DialogTitle className="popupHeader">
-          <div style={{display:"flex"}}>
+      
           <h3 className="heading">UPDATE STATUS</h3>
           <IconButton
             aria-label="close"
@@ -37,14 +37,15 @@ const UpdateStatusDialoge=({
               alt="image"
               width={24}
               height={24}
-              src="/actions/close-icon.svg"
+              src="/close-icon.svg"
             />
           </IconButton>
-          </div>
+      
         </DialogTitle>
-        <DialogContent>
+        <DialogContent className="popupBody">
         <DialogContentText id="alert-dialog-description">
-            {label}
+    
+            <p style={{ margin: "0", fontSize: "14px" }}>{label}</p> 
           </DialogContentText>
         </DialogContent>
         <DialogActions className="popupFooter">
