@@ -2,6 +2,7 @@ import * as XLSX from "xlsx-color";
 import { formatMonthYear } from "./apiHelpers";
 import datePipe from "../Pipes/datePipe";
 import { momentWithTimezone } from "../Pipes/timeFormat";
+import dayjs from "dayjs";
 function sortChronological(data: any) {
   const keys = Object.keys(data).filter(
     (key) => Array.isArray(data[key]) && key !== "rowTotal"
@@ -1435,55 +1436,55 @@ export const exportPatientResultsTable = (patientResultsData: any) => {
 };
 
 
-// export const exportReagentsTestsTable = (reagentsData: any) => {
-//   const formattedData: any = [];
-//   Object.keys(reagentsData).forEach((title, index) => {
-//     formattedData.push([title]);
-//     const headers = [
-//       "Result Code",
-//       "Ref Range & Units",
-//       ...reagentsData[title].map((result: any) =>
-//         momentWithTimezone(result.date)
-//       ),
-//     ];
-//     formattedData.push(headers);
-//     const testResults = reagentsData[title][0].results;
-//     testResults.forEach((test: any, testIndex: any) => {
-//       const row = [
-//         test.result_name,
-//         test.reference_range + " " + test.units,
-//         ...reagentsData[title].map(
-//           (result: any) =>
-//             result.results?.find(
-//               (ite: any) => ite.result_name == test.result_name
-//             )?.result || 0
-//         ),
-//       ];
-//       formattedData.push(row);
-//     });
-//     formattedData.push([]);
-//   });
-//   const worksheet = XLSX.utils.aoa_to_sheet(formattedData);
-//   formattedData.forEach((row: any, rowIndex: any) => {
-//     const cellValue = row[0];
-//     if (cellValue === "Result Code") {
-//       row.forEach((_: any, colIndex: any) => {
-//         const cellAddress = XLSX.utils.encode_cell({
-//           r: rowIndex,
-//           c: colIndex,
-//         });
-//         if (!worksheet[cellAddress]) {
-//           worksheet[cellAddress] = { t: "s", v: "", s: {} };
-//         }
-//         worksheet[cellAddress].s = {
-//           fill: {
-//             fgColor: { rgb: "f0edff" }, // Set foreground color here
-//           },
-//         };
-//       });
-//     }
-//   });
-//   const workbook = XLSX.utils.book_new();
-//   XLSX.utils.book_append_sheet(workbook, worksheet, "Patient Results");
-//   XLSX.writeFile(workbook, "patient_results.xlsx");
-// };
+export const exportReagentsTestsTable = (reagentsData: any) => {
+  const uniqueDates = Array.from(new Set(reagentsData.map((item: any) => item.date)));
+  const filteredKeys = Object?.keys(reagentsData[0])
+    .filter(key => !['date', 'id', 'hospital_id', 'lab_id'].includes(key))
+    .map(key => key.split('_').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' '));
+  const formattedData: any = [];
+  const headers = [
+    "Tests",
+    ...uniqueDates.map((date: any) => dayjs(date).format('MM-DD-YYYY'))
+  ];
+  formattedData.push(headers);
+
+  filteredKeys.forEach((key, index) => {
+    const row = [
+      key,
+      ...uniqueDates.map(date => {
+        const item = reagentsData.find((data: any) => data.date === date);
+        return item ? item[key.toLowerCase().replace(/\s+/g, '_')] || '0' : '0';
+      })
+    ];
+    formattedData.push(row);
+  });
+
+  const worksheet = XLSX.utils.aoa_to_sheet(formattedData);
+
+  formattedData.forEach((row: any, rowIndex: any) => {
+    const cellValue = row[0];
+    if (rowIndex === 0) {
+      row.forEach((_: any, colIndex: any) => {
+        const cellAddress = XLSX.utils.encode_cell({
+          r: rowIndex,
+          c: colIndex,
+        });
+        if (!worksheet[cellAddress]) {
+          worksheet[cellAddress] = { t: "s", v: "", s: {} };
+        }
+        worksheet[cellAddress].s = {
+          fill: {
+            fgColor: { rgb: "ADD8E6" },
+          },
+          font: {
+            bold: true,
+          },
+        };
+      });
+    }
+  });
+
+  const workbook = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(workbook, worksheet, "Reagents Tests");
+  XLSX.writeFile(workbook, "reagents_tests.xlsx");
+};

@@ -13,7 +13,7 @@ import AutocompleteForSelectTests from "@/components/core/AutocompleteForSelectT
 import { useSearchParams } from "next/navigation";
 import SelectLab from "@/components/core/SelectLab";
 import AutocompleteForSelectFacility from "@/components/core/AutoCompleteForSelectFacility";
-// import { exportReagentsTestsTable } from "@/lib/helpers/exportsHelpers";
+import { exportReagentsTestsTable } from "@/lib/helpers/exportsHelpers";
 
 const ReagentsFilters = ({
   setDateFilterDefaultValue,
@@ -31,11 +31,6 @@ const ReagentsFilters = ({
   const [facilitiesData, setFacilitisData] = useState<any[]>([]);
   const [selectFacility, setSelectFacility] = useState<any>(null);
 
-  // const uniqueDates = Array.from(new Set(reagentsData.map((item: any) => item.date)));
-  //   const filteredKeys = Object.keys(reagentsData[0])
-  //       .filter(key => !['date', 'id', 'hospital_id', 'lab_id'].includes(key))
-  //       .map(key => key.split('_').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' '));
-        
 
   const downloadAsPdf = async () => {
     const downloadRefElement = (
@@ -265,6 +260,7 @@ const ReagentsFilters = ({
       getAllReagentsFacilities({});
     }
   }, [params.get("lab_id")]);
+  
 
   return (
     <div
@@ -305,7 +301,7 @@ const ReagentsFilters = ({
         onChangeData={onChangeData}
         dateFilterDefaultValue={dateFilterDefaultValue}
       />
-      <Button
+      {/* <Button
         onClick={() => {
           downloadAsPdf();
         }}
@@ -314,17 +310,17 @@ const ReagentsFilters = ({
         className="exportBtn"
       >
         Export to pdf
-      </Button>
-      {/* <Button
+      </Button> */}
+       <Button
         onClick={() => {
           exportReagentsTestsTable(reagentsData);
         }}
         disabled={reagentsData?.length > 0 ? false : true}
         variant="contained"
-        className="exportBtn"
+        className={reagentsData?.length > 0 ? "exportBtn":"exportBtnDisable"}
       >
-        Export as Excel
-      </Button> */}
+        Export
+      </Button>
     </div>
   );
 };
