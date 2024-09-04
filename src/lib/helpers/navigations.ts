@@ -148,7 +148,11 @@ export const gotoSingleBillingFacilityPage = (
 };
 
 //go to single sales rep page navigation event
-const gotoSingleSalesRepPage = (Id: string, searchParams: any, router: any) => {
+export const gotoSingleSalesTeamPage = (
+  Id: string,
+  searchParams: any,
+  router: any
+) => {
   let queryString = "";
   let thisMonth =
     dayjs(startOfMonth(new Date())).format("YYYY-MM-DD") ==
@@ -190,7 +194,7 @@ const gotoSingleSalesRepPage = (Id: string, searchParams: any, router: any) => {
     queryString = prepareURLEncodedParams("", queryParams);
   }
 
-  router.push(`/sales-representatives/${Id}${queryString}`);
+  router.push(`/sales-team/${Id}${queryString}`);
 };
 
 export const gotoSingleBillingInsurancePage = (
