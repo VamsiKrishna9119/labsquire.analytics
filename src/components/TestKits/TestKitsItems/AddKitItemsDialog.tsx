@@ -3,7 +3,6 @@ import Image from "next/image";
 
 const AddKitItemDialog=({
     addKitItemDialogOpen,
-    handleAddKitItemsOpen,
     handleAddKitItemsClose,
     addKitItems,
     name,

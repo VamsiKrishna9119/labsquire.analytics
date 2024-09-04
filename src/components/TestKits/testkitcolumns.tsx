@@ -68,7 +68,7 @@ export const testKitCoulumns = [
     },
   },
   {
-    accessorFn: (row: any) => row.kitItemName,
+    accessorFn: (row: any) => row.kitItems.kitItemName,
     id: "kitItemName",
     header: () => <span>Kit item Name</span>,
     footer: (props: any) => props.column.id,
@@ -116,6 +116,18 @@ export const remainingColumns=[
     accessorFn: (row: any) => row.requestedDate,
     id: "requestedDate",
     header: () => <span>Requested Date</span>,
+    footer: (props: any) => props.column.id,
+    width: "100px",
+    minWidth: "100px",
+    maxWidth: "100px",
+    cell: (info: any) => {
+      return <span>{info.getValue()}</span>;
+    },
+  },
+  {
+    accessorFn: (row: any) => row.requestedBy,
+    id: "requestedBy",
+    header: () => <span>Requested By</span>,
     footer: (props: any) => props.column.id,
     width: "100px",
     minWidth: "100px",
