@@ -1,4 +1,5 @@
 import { momentWithTimezone } from "@/lib/Pipes/timeFormat";
+import dayjs from "dayjs";
 
 const ReagentsTableForPriient = ({ reagentsData }: any) => {
 
@@ -13,7 +14,7 @@ const ReagentsTableForPriient = ({ reagentsData }: any) => {
                 <tr>
                     <th style={{ minWidth: "100px" }}>Tests</th>
                     {uniqueDates.map((date: any, index: any) => (
-                        <th key={index} style={{ minWidth: "100px" }}>{momentWithTimezone(date)}</th>
+                        <th key={index} style={{ minWidth: "100px" }}>{dayjs(date).format("MM-DD-YYYY")}</th>
                     ))}
                 </tr>
             </thead>

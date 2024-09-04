@@ -13,6 +13,7 @@ import AutocompleteForSelectTests from "@/components/core/AutocompleteForSelectT
 import { useSearchParams } from "next/navigation";
 import SelectLab from "@/components/core/SelectLab";
 import AutocompleteForSelectFacility from "@/components/core/AutoCompleteForSelectFacility";
+import { exportReagentsTestsTable } from "@/lib/helpers/exportsHelpers";
 
 const ReagentsFilters = ({
   setDateFilterDefaultValue,
@@ -29,6 +30,7 @@ const ReagentsFilters = ({
   const [labId, setLabId] = useState<any>({});
   const [facilitiesData, setFacilitisData] = useState<any[]>([]);
   const [selectFacility, setSelectFacility] = useState<any>(null);
+
 
   const downloadAsPdf = async () => {
     const downloadRefElement = (
@@ -258,6 +260,7 @@ const ReagentsFilters = ({
       getAllReagentsFacilities({});
     }
   }, [params.get("lab_id")]);
+  
 
   return (
     <div
@@ -298,7 +301,7 @@ const ReagentsFilters = ({
         onChangeData={onChangeData}
         dateFilterDefaultValue={dateFilterDefaultValue}
       />
-      <Button
+      {/* <Button
         onClick={() => {
           downloadAsPdf();
         }}
@@ -307,6 +310,16 @@ const ReagentsFilters = ({
         className="exportBtn"
       >
         Export to pdf
+      </Button> */}
+       <Button
+        onClick={() => {
+          exportReagentsTestsTable(reagentsData);
+        }}
+        disabled={reagentsData?.length > 0 ? false : true}
+        variant="contained"
+        className={reagentsData?.length > 0 ? "exportBtn":"exportBtnDisable"}
+      >
+        Export
       </Button>
     </div>
   );

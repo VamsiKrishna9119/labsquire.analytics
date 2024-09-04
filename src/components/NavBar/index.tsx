@@ -317,12 +317,22 @@ const NavBar: FC<pageProps> = ({ children }) => {
               className={styles.dropDownMenu}
               id="admin-settings-menu-items"
               onClick={() => {
+                window.open("/patient-results/re-agents", "_blank");
+                handleCloseAdminMenu();
+              }}
+            >
+              4. Reagents Tests
+            </MenuItem>
+            {/* <MenuItem
+              className={styles.dropDownMenu}
+              id="admin-settings-menu-items"
+              onClick={() => {
                 window.open("/ar-dashboard", "_blank");
                 handleCloseAdminMenu();
               }}
             >
-              4. Ar Dashboard
-            </MenuItem>
+              5. Ar Dashboard
+            </MenuItem> */}
           </Menu>
 
           <Menu
