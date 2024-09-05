@@ -45,29 +45,10 @@ export const TestKitsFilter = ({
               </Button>
             </li>
             <li className="eachFilterLists">
-              <Button
-              className="defaultBtn "
-                onClick={() => {
-                  router.push(`/test-kit-items`);
-                }}
-              >
-                Test Kit Items
-              </Button>
-            </li>
-            <li className="eachFilterLists">
-              {/* <Button
-               className="exportButton"
-                onClick={() => {
-                  getAllTestOrdersExport();
-                }}
-              >
-                Export{" "}
-              </Button> */}
               <ExportButton
                   onClick={() => {
                     getAllTestOrdersExport();
-                  }}
-             
+                  }}            
               />
             </li>
           </ul>

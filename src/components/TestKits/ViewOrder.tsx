@@ -55,12 +55,6 @@ const ViewOrder = () => {
           <Grid container spacing={2}>
             <Grid item xs={4}>
               <label>
-                Status<span style={{ color: "red" }}></span>
-              </label>
-              <p>{viewOrder.status}</p>
-            </Grid>
-            <Grid item xs={4}>
-              <label>
                 Select Lab<span style={{ color: "red" }}></span>
               </label>
               <p>
@@ -82,6 +76,12 @@ const ViewOrder = () => {
                 Select SalesRep<span style={{ color: "red" }}></span>
               </label>
               <p>{viewOrder.salesRepId}</p>
+            </Grid>
+            <Grid item xs={4}>
+              <label>
+                Status<span style={{ color: "red" }}></span>
+              </label>
+              <p>{viewOrder.status}</p>
             </Grid>
             <Grid item xs={4}>
               <label>

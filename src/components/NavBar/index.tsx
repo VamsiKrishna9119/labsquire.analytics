@@ -33,6 +33,9 @@ const NavBar: FC<pageProps> = ({ children }) => {
   const [anchorElUser, setAnchorElUser] = React.useState<null | HTMLElement>(
     null
   );
+  const [testkitsAchor,setTestKitsAchor]= React.useState<null | HTMLElement>(
+    null
+  );
   const [adminMenuanchorElUser, setAdminMenuAnchorElUser] =
     React.useState<null | HTMLElement>(null);
   const handleOpenAdminMenu = (event: React.MouseEvent<HTMLElement>) => {
@@ -46,8 +49,14 @@ const NavBar: FC<pageProps> = ({ children }) => {
     setAnchorElUser(event.currentTarget);
   };
 
+  const handleOpenTestKitsMenu = (event: React.MouseEvent<HTMLElement>) => {
+    setTestKitsAchor(event.currentTarget);
+  };
+
+
   const handleCloseUserMenu = () => {
     setAnchorElUser(null);
+    setTestKitsAchor(null)
   };
 
   const logout = () => {
@@ -153,6 +162,36 @@ const NavBar: FC<pageProps> = ({ children }) => {
                         })}
                   </>
                 )}
+                  {userType ? (
+                  <Box
+                    className={styles.navList}
+                    sx={{ display: { xs: "none", sm: "block" } }}
+                  >
+                    <div
+                      className={styles.profileBlock}
+                    >
+                      <div className={styles.adminCaption} style={{display:"flex",flexDirection:"row",alignItems:"center",gap:"0.6rem"}}>
+                      <div className={styles.adminCaption}>
+                        <Typography variant="subtitle1" onClick={()=>{
+                          router.push("/test-kits")
+                        }}>
+                         Test kits
+                          <Image
+                              onClick={handleOpenTestKitsMenu}
+                            src="/navbar/drop-down-icon.svg"
+                            alt="drop-down"
+                            width={15}
+                            height={15}
+                          />
+                        </Typography>
+                      </div>
+                      </div>
+                    </div>
+                  </Box>
+                ) : (
+                  ""
+                )}
+
                 {adminAccess() ? (
                   <Box
                     className={styles.navList}
@@ -216,6 +255,7 @@ const NavBar: FC<pageProps> = ({ children }) => {
               </ul>
             </Grid>
           </Grid>
+          
           <Menu
             className="admit-settings-menu"
             sx={{
@@ -362,6 +402,43 @@ const NavBar: FC<pageProps> = ({ children }) => {
           >
             <MenuItem className={styles.dropDownMenu} onClick={logout}>
               Log Out
+            </MenuItem>
+          </Menu>
+
+          <Menu
+            sx={{
+              mt: "45px",
+              display: userType ? "" : "none",
+              "& .MuiPaper-root": {
+                boxShadow: "none",
+                border: "1px solid  #CECECE",
+                borderRadius: "8px",
+                paddingInline: "1rem",
+              },
+            }}
+            id="menu-appbar"
+            anchorEl={testkitsAchor}
+            anchorOrigin={{
+              vertical: "top",
+              horizontal: "right",
+            }}
+            keepMounted
+            transformOrigin={{
+              vertical: "top",
+              horizontal: "right",
+            }}
+            open={Boolean(testkitsAchor)}
+            onClose={handleCloseUserMenu}
+          >
+            <MenuItem className={styles.dropDownMenu} onClick={()=>{
+            router.push("/test-kit-items")
+            }}>
+            Test Kit Items
+            </MenuItem>
+            <MenuItem className={styles.dropDownMenu} onClick={()=>{
+            router.push("/search-order")
+            }}>
+           Search Order Items
             </MenuItem>
           </Menu>
         </Container>

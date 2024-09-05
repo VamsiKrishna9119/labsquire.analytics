@@ -310,37 +310,6 @@ export const AddOrder = () => {
           <Grid container spacing={2}>
             <Grid item xs={4}>
               <label>
-                Select Status<span style={{ color: "red" }}>*</span>
-              </label>
-              <Autocomplete
-                className="defaultAutoComplete"
-                disablePortal
-                id="combo-box-demo"
-                options={
-                  testKitsStatusConstants?.length ? testKitsStatusConstants : []
-                }
-                getOptionLabel={(option: any) => option.title}
-                // disabled={!order_id}
-                onChange={handleStatus}
-                onFocus={getSalesRepIDs}
-                value={selectedStatus || null}
-                style={{ width: "100%" }}
-                renderInput={(params) => (
-                  <TextField {...params} placeholder="Select Status" />
-                )}
-              />
-              {singleOrderData?.status ? (
-                ""
-              ) : (
-                <p style={{ color: "red", fontSize: "12px" }}>
-                  {" "}
-                  {errors?.status}
-                </p>
-              )}
-            </Grid>
-
-            <Grid item xs={4}>
-              <label>
                 Select Lab<span style={{ color: "red" }}>*</span>
               </label>
               <Autocomplete
@@ -418,6 +387,36 @@ export const AddOrder = () => {
                 <p style={{ color: "red", fontSize: "12px" }}>
                   {" "}
                   {errors?.salesRepId}
+                </p>
+              )}
+            </Grid>
+            <Grid item xs={4}>
+              <label>
+                Select Status<span style={{ color: "red" }}>*</span>
+              </label>
+              <Autocomplete
+                className="defaultAutoComplete"
+                disablePortal
+                id="combo-box-demo"
+                options={
+                  testKitsStatusConstants?.length ? testKitsStatusConstants : []
+                }
+                getOptionLabel={(option: any) => option.title}
+                // disabled={!order_id}
+                onChange={handleStatus}
+                onFocus={getSalesRepIDs}
+                value={selectedStatus || null}
+                style={{ width: "100%" }}
+                renderInput={(params) => (
+                  <TextField {...params} placeholder="Select Status" />
+                )}
+              />
+              {singleOrderData?.status ? (
+                ""
+              ) : (
+                <p style={{ color: "red", fontSize: "12px" }}>
+                  {" "}
+                  {errors?.status}
                 </p>
               )}
             </Grid>
