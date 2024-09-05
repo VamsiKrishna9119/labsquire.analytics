@@ -220,7 +220,7 @@ export const TestKits = () => {
                   }}
               onClick={() => {
                 router.push(
-                  `/test-kits/update-order/${info.row?.original?.labKitOrders}`
+                  `/test-kits/update-order/${info.row?.original?.id}`
                 );
               }}
             >
