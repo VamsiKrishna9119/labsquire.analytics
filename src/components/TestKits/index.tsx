@@ -100,8 +100,8 @@ export const TestKits = () => {
     setLoading(true);
     try {
       let queryParams: any = {
-        // page: page ? page : 1,
-        // limit: limit ? limit : 10,
+        //  page: page ? page : 1,
+        //  limit: limit ? limit : 10,
       };
       if (page) {
         queryParams["page"] = page;
@@ -122,8 +122,8 @@ export const TestKits = () => {
       let queryString = prepareURLEncodedParams("", queryParams);
       router.push(`${pathname}${queryString}`);
       const response = await getAllTestKitsAPI(
-        queryParams.page || 1,
-        queryParams?.limit || 10,
+        queryParams.page ||1,
+        queryParams.limit ||10,
         queryParams
       );
       if (response.status !== 200) {
@@ -216,26 +216,27 @@ export const TestKits = () => {
       cell: (info: any) => {
         return (
           <span style={{ display: "flex" }}>
-            <Tooltip title="Edit">
-              <IconButton
-                sx={{
-                  ":hover": {
-                    backgroundColor: "transparent",
-                  },
-                }}
-                onClick={() => {
-                  router.push(
-                    `/test-kits/update-order/${info.row?.original?.id}`
-                  );
-                }}
-              >
-                <Image
-                  alt="image"
-                  width={18}
-                  height={18}
-                  src="/action-edit-icon.svg"
-                />
-              </IconButton>
+             <Tooltip title="Edit">
+            <IconButton
+                  sx={{
+                    paddingLeft:"0",
+                    ":hover": {
+                      backgroundColor: "transparent",
+                    },
+                  }}
+              onClick={() => {
+                router.push(
+                  `/test-kits/update-order/${info.row?.original?.labKitOrders}`
+                );
+              }}
+            >
+              <Image
+            alt="image"
+            width={18}
+            height={18}
+        src="/action-edit-icon.svg"
+          />
+            </IconButton>
             </Tooltip>
 
             <Tooltip title="View">
@@ -279,7 +280,7 @@ export const TestKits = () => {
   const capturePageNum = (value: string) => {
     getAllTestKits({
       ...searchParams,
-      limit: (searchParams.limit as string) || 10,
+      limit: searchParams.limit as string,
       page: value,
     });
   };
@@ -346,7 +347,7 @@ export const TestKits = () => {
           totalSumValues={[]}
         />
         <div
-          className="listingPagination"
+        className="listingPagination"
           // style={{
           //   display: "flex",
           //   justifyContent: "flex-end",
