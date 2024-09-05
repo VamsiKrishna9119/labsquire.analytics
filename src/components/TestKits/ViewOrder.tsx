@@ -132,7 +132,7 @@ const ViewOrder = () => {
                   <thead>
                     <tr style={{ backgroundColor: "orange", color: "white" }}>
                       <th style={{ border: "1px solid black", padding: "8px" }}>
-                        Kit Item Id
+                        Kit Item Name
                       </th>
                       <th style={{ border: "1px solid black", padding: "8px" }}>
                         Kit Item Qty
@@ -148,7 +148,7 @@ const ViewOrder = () => {
                         <td
                           style={{ border: "1px solid black", padding: "8px" }}
                         >
-                          <p>{item.kitItemId ? item.kitItemId : "--"}</p>
+                          <p>{item.kitItemName?item.kitItemName:"--"}</p>
                         </td>
                         <td
                           style={{ border: "1px solid black", padding: "8px" }}

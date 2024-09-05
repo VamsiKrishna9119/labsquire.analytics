@@ -100,15 +100,9 @@ export const TestKits = () => {
     setLoading(true);
     try {
       let queryParams: any = {
-        //  page: page ? page : 1,
-        //  limit: limit ? limit : 10,
+          page: page ? page : 1,
+          limit: limit ? limit : 10,
       };
-      if (page) {
-        queryParams["page"] = page;
-      }
-      if (limit) {
-        queryParams["limit"] = limit;
-      }
       if (orderBy) {
         queryParams["order_by"] = orderBy;
       }
@@ -300,28 +294,21 @@ export const TestKits = () => {
   }, [params]);
 
   useEffect(() => {
-    getAllTestKits({});
-  }, []);
-
+    setOrderID(searchParams?.search_string as string);
+  }, [searchParams?.search_string]);
   useEffect(() => {
-    if (mount) {
-      let debounce = setTimeout(() => {
-        getAllTestKits({
-          page: 1,
-          search_string: orderID,
-        });
-      }, 500);
-      return () => clearInterval(debounce);
-    } else {
-      setOrderID(
-        params.get("search_string")
-          ? (params.get("search_string") as string)
-          : ""
-      );
-      setMount(true);
-    }
+    let debounce = setTimeout(() => {
+      callGetAllOrdersFunction();
+    }, 500);
+    return () => clearInterval(debounce);
   }, [orderID]);
 
+  const callGetAllOrdersFunction = () => {
+    getAllTestKits({
+      search_string: orderID,
+    })
+  }
+  
   return (
     <div id="testKits">
       <TestKitsFilter

@@ -28,11 +28,13 @@ const UpdateKitItemsDialoge=({
         open={kitItemsDialogOpen}        
       >
         <DialogTitle className="popupHeader">
-    
           <h3 className="heading">UPDATE KIT ITEMS</h3>
           <IconButton
             aria-label="close"
-            onClick={handleKitItemsClose}
+            onClick={() => {
+              handleKitItemsClose();
+              setErrors(null);
+              }}
             sx={{
               padding: "0",
               ":hover": {

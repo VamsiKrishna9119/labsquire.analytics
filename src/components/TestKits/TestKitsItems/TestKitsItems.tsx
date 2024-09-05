@@ -6,8 +6,7 @@ import { Button, IconButton, TextField, Tooltip } from '@mui/material';
 import { DeleteDialog } from '@/components/core/Dialogs/DeleteDialog';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { ArrowBack } from "@mui/icons-material";
-import React, { useEffect, useState } from 'react'
+import React, { ChangeEvent, useEffect, useState } from 'react'
 import { kitsitemscolumns } from './kitsitemscolumns';
 import Image from "next/image";
 import { toast, Toaster } from 'sonner';
@@ -20,7 +19,6 @@ const [loading, setLoading] = useState<boolean>(false);
 const [testKitsItemsData, setTestKitsItemsData] = useState([]);
 const[errors,setErrors]=useState({})
 const [deleteItemID, setDeleteItemID] = useState("");
-const [mount, setMount] = useState(false);
 const [updateItemID,setUpdateItemID]= useState<any>({})
 const params = useSearchParams();
 const pathname = usePathname();
@@ -73,13 +71,14 @@ const handleBack = () => {
       };
       
 const getAllKitsItems = async ({
-        search_string = params.get("search_string") as string,
         orderBy = params.get("order_by") as string,
         orderType = params.get("order_type") as string,
+        search_string = params.get("search_string") as string,
       }: Partial<testKitTypeProps>) => {
         setLoading(true);
-        try {
+        try{
           let queryParams: any = {
+
           };
           if (search_string) {
             queryParams["search_string"] = search_string;
@@ -95,7 +94,7 @@ const getAllKitsItems = async ({
           const response = await getAllKitsItemsAPI(queryParams)
           if (response.status !== 200) {
           } else {
-            const { data, ...rest } = response;
+             const { data, ...rest } = response;
             setTestKitsItemsData(response.data);
           }
         } catch (err: any) {
@@ -235,12 +234,34 @@ const deleteKitItem = async () => {
           },
         },
       ];
-     
+
+      const onUpdateData = ({
+        search_string= searchParams?.search_string,
+      }: Partial<{
+        search_string: string;
+      }>) => {
+        let queryParams: any = {};
+        if (search_string) {
+          queryParams["search_string"] = search_string;
+        }
+        router.push(`${pathname}${prepareURLEncodedParams("", queryParams)}`);
+        let data = [...testKitsItemsData];
+        if (search_string) {
+          data = data.filter((item: any) =>
+            item.lab_kit_items_name
+              ?.toLowerCase()
+              ?.includes(search_string?.toLowerCase()?.trim())
+          );
+        }
+        setTestKitsItemsData(data)
+      }
       useEffect(() => {
-        const searchString = params.get("search_string") || "";
-        setKitItemName(searchString);
-        getAllKitsItems({});
-      }, []);
+         getAllKitsItems({});
+       }, []);
+
+       useEffect(() => {
+        setKitItemName(params.get("search_string") || "");
+      }, [params]);
 
       useEffect(() => {
         setSearchParams(
@@ -248,25 +269,6 @@ const deleteKitItem = async () => {
         );
       }, [params]);
      
-       useEffect(() => {
-         if (mount) {
-           const debounce = setTimeout(() => {
-             getAllKitsItems({ search_string: kitItemsName });
-           }, 500);
-           return () => clearTimeout(debounce);
-         } else {
-           setKitItemName(params.get("search_string") || "");
-           setMount(true);
-         }
-       }, [kitItemsName]);
-     
-       const handleKitItemNameChange = async (event: any) => {
-        const kitItemName = event?.target?.value;
-        setKitItemName(kitItemName);
-        await getAllKitsItems({ search_string: kitItemName });
-      };
-    
-
   return (
     <div className='tableFiltersContainer'>
    <IconButton onClick={handleBack}>
@@ -287,9 +289,12 @@ const deleteKitItem = async () => {
                 id="outlined-basic"
                 placeholder="Search Kit Items"
                 variant="outlined"
-                onChange={handleKitItemNameChange}
                 type="search"
                  value={kitItemsName}
+                 onChange={(e: ChangeEvent<HTMLInputElement>) => {
+                  setKitItemName(e.target.value);
+                  onUpdateData({ search_string: e.target.value });
+                }}
               />  
 
       <MultipleColumnsTableForTargets

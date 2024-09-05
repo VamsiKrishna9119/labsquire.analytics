@@ -36,7 +36,10 @@ const AddKitItemDialog=({
           <h3 className="heading">ADD KIT ITEMS</h3>
           <IconButton
             aria-label="close"
-            onClick={handleAddKitItemsClose}
+            onClick={() => {
+              handleAddKitItemsClose();
+              setErrors(null);
+              }}
             sx={{
               padding: "0",
               ":hover": {

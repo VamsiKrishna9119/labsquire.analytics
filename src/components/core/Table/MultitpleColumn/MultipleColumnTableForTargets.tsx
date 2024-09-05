@@ -40,10 +40,7 @@ const MultipleColumnsTableForTargets: FC<pageProps> = ({
 }) => {
   const [sorting, setSorting] = useState<SortingState>([]);
   let removeSortingForColumnIds=[
-        "id",
-        "facilityName",
-        "labName",
-        "salesRepName",
+        "serial",
         "kitItemName",
         "actions",
    ];
