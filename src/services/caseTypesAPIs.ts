@@ -111,6 +111,24 @@ export const getMonthWiseVolumeCaseTypesForSinglePageAPI = async ({
   }
 };
 
+export const getMonthWiseVolumeCaseTypesForSingleTeamAPI = async ({
+  id,
+  queryParams,
+}: any) => {
+  try {
+    const { success, data } = await $fetch.get(
+      `/team-wise-stats/${id}/case-types/months/volume-targets`,
+      queryParams
+    );
+    if (!success) {
+      return handleAPIErrorResponse(data);
+    }
+    return data;
+  } catch (err) {
+    console.error(err);
+  }
+};
+
 export const getMonthWiseRevenueCaseTypesForSinglePageAPI = async ({
   pageName,
   id,

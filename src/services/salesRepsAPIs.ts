@@ -63,6 +63,24 @@ export const getSingleSalesRepCaseTypesRevenueAPI = async (
   }
 };
 
+export const getSingleSalesTeamCaseTypesVolumeAPI = async (
+  id: string,
+  queryParams: any
+) => {
+  try {
+    const { success, data } = await $fetch.get(
+      `/team-wise-stats/${id}/case-types-volume-targets`,
+      queryParams
+    );
+    if (!success) {
+      return handleAPIErrorResponse(data);
+    }
+    return data;
+  } catch (err) {
+    throw err;
+  }
+};
+
 export const getSingleRepDeatilsAPI = async (salerep_id: string) => {
   try {
     const { success, data } = await $fetch.get(`/sales-reps/${salerep_id}`);
@@ -133,6 +151,27 @@ export const getTrendsForVolumeBySalesRepIdAPI = async ({
   }
 };
 
+export const getTrendsForVolumeBySalesTeamIdAPI = async ({
+  id,
+  queryParams,
+}: {
+  id: string;
+  queryParams: any;
+}) => {
+  try {
+    const { success, data } = await $fetch.get(
+      `/team-wise-stats/${id}/trends/volume-targets`,
+      queryParams
+    );
+    if (!success) {
+      return handleAPIErrorResponse(data);
+    }
+    return data;
+  } catch (err) {
+    throw err;
+  }
+};
+
 export const getVolumeDetailsOfFacilitiesBySalesRepIdAPI = async ({
   id,
   queryParams,
@@ -143,6 +182,27 @@ export const getVolumeDetailsOfFacilitiesBySalesRepIdAPI = async ({
   try {
     const { success, data } = await $fetch.get(
       `/sales-reps/${id}/facilities/volume-month-wise`,
+      queryParams
+    );
+    if (!success) {
+      return handleAPIErrorResponse(data);
+    }
+    return data;
+  } catch (err) {
+    console.error(err);
+  }
+};
+
+export const getVolumeDetailsOfFacilitiesBySalesTeamIdAPI = async ({
+  id,
+  queryParams,
+}: {
+  id: string;
+  queryParams: any;
+}) => {
+  try {
+    const { success, data } = await $fetch.get(
+      `/team-wise-stats/${id}/facilities/volume-month-wise`,
       queryParams
     );
     if (!success) {
@@ -187,6 +247,27 @@ export const getVolumeInsurancePayorsBySalesRepIdAPI = async ({
   try {
     const { success, data } = await $fetch.get(
       `/${pageName}/${id}/insurance-payors/volume`,
+      queryParams
+    );
+    if (!success) {
+      return handleAPIErrorResponse(data);
+    }
+    return data;
+  } catch (err) {
+    console.error(err);
+  }
+};
+
+export const getVolumeInsurancePayorsBySalesTeamIdAPI = async ({
+  id,
+  queryParams,
+}: {
+  id: string;
+  queryParams: any;
+}) => {
+  try {
+    const { success, data } = await $fetch.get(
+      `/team-wise-stats/${id}/insurance-payors/volume`,
       queryParams
     );
     if (!success) {

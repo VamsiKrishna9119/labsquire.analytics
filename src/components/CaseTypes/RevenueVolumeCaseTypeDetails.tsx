@@ -2,7 +2,7 @@ import { addSerial } from "@/lib/Pipes/addSerial";
 import formatMoney from "@/lib/Pipes/moneyFormat";
 import { graphColors } from "@/lib/constants";
 import { Backdrop, Button, Tooltip } from "@mui/material";
-import { useParams } from "next/navigation";
+import { useParams, usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import AreaGraph from "../core/AreaGraph";
 import GraphDialog from "../core/GraphDialog";
@@ -10,6 +10,7 @@ import CaseTypesColumnTable from "./caseTypesColumnTable";
 import {
   getMonthWiseRevenueCaseTypesForSinglePageAPI,
   getMonthWiseVolumeCaseTypesForSinglePageAPI,
+  getMonthWiseVolumeCaseTypesForSingleTeamAPI,
 } from "@/services/caseTypesAPIs";
 import {
   formatDateToMonthName,
@@ -29,6 +30,7 @@ const VolumeCaseTypesDetails = ({
   setCaseTypeValue,
 }: any) => {
   const { id } = useParams();
+  const pathName = usePathname();
   const [loading, setLoading] = useState<boolean>(true);
   const [caseData, setCaseData] = useState<any>([]);
   const [totalSumValues, setTotalSumValues] = useState<any>({});
@@ -134,11 +136,19 @@ const VolumeCaseTypesDetails = ({
   const getDetailsOfCaseTypesOfVolume = async (queryParams: any) => {
     setLoading(true);
     try {
-      const response = await getMonthWiseVolumeCaseTypesForSinglePageAPI({
-        pageName,
-        id,
-        queryParams,
-      });
+      let response: any;
+      if (pathName?.includes("sales-team")) {
+        response = await getMonthWiseVolumeCaseTypesForSingleTeamAPI({
+          id,
+          queryParams,
+        });
+      } else {
+        response = await getMonthWiseVolumeCaseTypesForSinglePageAPI({
+          pageName,
+          id,
+          queryParams,
+        });
+      }
       if (response.status == 200 || response.status == 201) {
         let uniqueMonths = getUniqueMonths(response?.data);
         setHeaderMonths(uniqueMonths);

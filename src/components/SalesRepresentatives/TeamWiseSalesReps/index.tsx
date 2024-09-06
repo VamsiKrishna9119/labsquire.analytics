@@ -13,6 +13,8 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import SalesRepsFilters from "../SalesRepsFilters";
+import { Button } from "@mui/material";
+import { gotoSingleSalesTeamPage } from "@/lib/helpers/navigations";
 
 const TeamWiseSalesReps = () => {
   const router = useRouter();
@@ -366,7 +368,20 @@ const TeamWiseSalesReps = () => {
       maxWidth: "120px",
       minWidth: "120px",
       cell: (info: any) => {
-        return <span style={{ marginLeft: "20px" }}>----</span>;
+        return (
+          <Button
+            className="actionButton"
+            onClick={() => {
+              gotoSingleSalesTeamPage(
+                info.row.original.sales_rep_id,
+                searchParams,
+                router
+              );
+            }}
+          >
+            view
+          </Button>
+        );
       },
     },
   ];
