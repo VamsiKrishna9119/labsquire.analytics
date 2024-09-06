@@ -30,6 +30,11 @@ const ViewOrder = () => {
       setLoading(false);
     }
   };
+
+  const midIndex = Math.ceil(viewOrder?.kitItems?.length / 2);
+  const firstHalf = viewOrder?.kitItems?.slice(0, midIndex);
+  const secondHalf = viewOrder?.kitItems?.slice(midIndex);
+
   useEffect(() => {
     getSingleViewOrder();
   }, []);
@@ -143,12 +148,50 @@ const ViewOrder = () => {
                     </tr>
                   </thead>
                   <tbody>
-                    {viewOrder?.kitItems?.map((item: any, index: any) => (
+                    {firstHalf?.map((item: any, index: number) => (
                       <tr key={index}>
                         <td
                           style={{ border: "1px solid black", padding: "8px" }}
                         >
-                          <p>{item.kitItemName?item.kitItemName:"--"}</p>
+                          <p>{item.kitItemName ? item.kitItemName : "--"}</p>
+                        </td>
+                        <td
+                          style={{ border: "1px solid black", padding: "8px" }}
+                        >
+                          <p>{item?.kitItemQty ? item?.kitItemQty : "--"}</p>
+                        </td>
+                        <td
+                          style={{ border: "1px solid black", padding: "8px" }}
+                        >
+                          <p>{item.kitItemUnits ? item.kitItemUnits : "--"}</p>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </Grid>
+              <Grid item xs={6}>
+                <table style={{ width: "100%", borderCollapse: "collapse" }}>
+                  <thead>
+                    <tr style={{ backgroundColor: "orange", color: "white" }}>
+                      <th style={{ border: "1px solid black", padding: "8px" }}>
+                        Kit Item Name
+                      </th>
+                      <th style={{ border: "1px solid black", padding: "8px" }}>
+                        Kit Item Qty
+                      </th>
+                      <th style={{ border: "1px solid black", padding: "8px" }}>
+                        Kit Item Units
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {secondHalf?.map((item: any, index: number) => (
+                      <tr key={index}>
+                        <td
+                          style={{ border: "1px solid black", padding: "8px" }}
+                        >
+                          <p>{item.kitItemName ? item.kitItemName : "--"}</p>
                         </td>
                         <td
                           style={{ border: "1px solid black", padding: "8px" }}
