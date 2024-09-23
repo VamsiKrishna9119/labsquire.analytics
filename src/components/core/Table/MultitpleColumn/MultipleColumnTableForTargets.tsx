@@ -253,6 +253,7 @@ const MultipleColumnsTableForTargets: FC<pageProps> = ({
                 <div
                   style={{
                     display: "flex",
+                    flexDirection: "column",
                     justifyContent: "center",
                     alignItems: "center",
                     height: "40vh",
@@ -264,6 +265,7 @@ const MultipleColumnsTableForTargets: FC<pageProps> = ({
                     height={150}
                     width={250}
                   />
+                     <h1 className=" font-[600] py-2 text-2xl">NO DATA</h1>
                 </div>
               </td>
             </tr>
