@@ -4,7 +4,7 @@ import {
   getAllTestKitsAPI,
   getAllTestOrdersExportAPI,
 } from "@/services/testKitsAPI";
-import VisibilityIcon from '@mui/icons-material/Visibility';
+import VisibilityIcon from "@mui/icons-material/Visibility";
 import { IconButton, Tooltip } from "@mui/material";
 import { addSerial } from "@/lib/Pipes/addSerial";
 import Image from "next/image";
@@ -100,8 +100,8 @@ export const TestKits = () => {
     setLoading(true);
     try {
       let queryParams: any = {
-          page: page ? page : 1,
-          limit: limit ? limit : 10,
+        page: page ? page : 1,
+        limit: limit ? limit : 10,
       };
       if (orderBy) {
         queryParams["order_by"] = orderBy;
@@ -116,8 +116,8 @@ export const TestKits = () => {
       let queryString = prepareURLEncodedParams("", queryParams);
       router.push(`${pathname}${queryString}`);
       const response = await getAllTestKitsAPI(
-        queryParams.page ||1,
-        queryParams.limit ||10,
+        queryParams.page || 1,
+        queryParams.limit || 10,
         queryParams
       );
       if (response.status !== 200) {
@@ -131,7 +131,7 @@ export const TestKits = () => {
         setTestKitsData(modifieData);
         setPaginationDetails(rest);
       }
-    } catch (err: any) {
+    } catch (err) {
       console.log(err);
     } finally {
       setLoading(false);
@@ -145,7 +145,7 @@ export const TestKits = () => {
       const response: any = await getAllTestOrdersExportAPI(queryParams);
       setExportData(response);
       await downloadCSV(response, "");
-    } catch (err: any) {
+    } catch (err) {
       console.log(err);
     } finally {
       setLoading(false);
@@ -190,7 +190,7 @@ export const TestKits = () => {
         getAllTestKits({});
         toast.error(response?.message || "Failed to delete Order");
       }
-    } catch (err: any) {
+    } catch (err) {
       console.log(err);
     } finally {
       setUploading(false);
@@ -204,66 +204,71 @@ export const TestKits = () => {
       enableSorting: false,
       header: () => <span>Actions</span>,
       footer: (props: any) => props.column.id,
-      width: "60px",
-      minWidth: "60px",
-      maxWidth: "60px",
+      width: "100px",
+      minWidth: "100px",
+      maxWidth: "100px",
       cell: (info: any) => {
         return (
           <span style={{ display: "flex" }}>
-             <Tooltip title="Edit">
-            <IconButton
-                  sx={{
-                    paddingLeft:"0",
-                    ":hover": {
-                      backgroundColor: "transparent",
-                    },
-                  }}
-              onClick={() => {
-                router.push(
-                  `/test-kits/update-order/${info.row?.original?.id}`
-                );
-              }}
-            >
-              <Image
-            alt="image"
-            width={18}
-            height={18}
-        src="/action-edit-icon.svg"
-          />
-            </IconButton>
+            <Tooltip title="Edit">
+              <IconButton
+                sx={{
+                  paddingLeft: "0",
+                  ":hover": {
+                    backgroundColor: "transparent",
+                  },
+                }}
+                onClick={() => {
+                  router.push(
+                    `/test-kits/update-order/${info.row?.original?.id}`
+                  );
+                }}
+              >
+                <Image
+                  alt="image"
+                  width={18}
+                  height={18}
+                  src="/action-edit-icon.svg"
+                />
+              </IconButton>
             </Tooltip>
 
             <Tooltip title="View">
-            <IconButton
-             onClick={() => {
-              router.push(
-                `/test-kits/view-order/${info.row?.original?.id}`
-              );
-            }}
-            >
-           <VisibilityIcon/>
-          </IconButton>
-          </Tooltip>
+              <IconButton
+                sx={{
+                  ":hover": {
+                    backgroundColor: "transparent",
+                  },
+                }}
+                onClick={() => {
+                  router.push(
+                    `/test-kits/view-order/${info.row?.original?.id}`
+                  );
+                }}
+              >
+                <VisibilityIcon />
+              </IconButton>
+            </Tooltip>
 
             <Tooltip title="Delete">
-            <IconButton
-                  sx={{
-                    ":hover": {
-                      backgroundColor: "transparent",
-                    },
-                  }}
-              onClick={() => {
-                setDeleteOrderID(info.row?.original?.id);
-                handleClickOpen();
-              }}
-            >
-              <Image
-            alt="image"
-            width={18}
-            height={18}
-        src="/delete-icon.svg"
-          />
-            </IconButton>
+              <IconButton
+                sx={{
+                  ":hover": {
+                    backgroundColor: "transparent",
+                  },
+                }}
+                onClick={() => {
+                  setDeleteOrderID(info.row?.original?.id);
+                  handleClickOpen();
+                }}
+              >
+                <Image
+                  alt="image"
+                  width={18}
+                  height={18}
+                  src="/delete-icon.svg"
+                />
+              </IconButton>
             </Tooltip>
           </span>
         );
@@ -306,9 +311,9 @@ export const TestKits = () => {
   const callGetAllOrdersFunction = () => {
     getAllTestKits({
       search_string: orderID,
-    })
-  }
-  
+    });
+  };
+
   return (
     <div id="testKits">
       <TestKitsFilter
@@ -334,7 +339,7 @@ export const TestKits = () => {
           totalSumValues={[]}
         />
         <div
-        className="listingPagination"
+          className="listingPagination"
           // style={{
           //   display: "flex",
           //   justifyContent: "flex-end",

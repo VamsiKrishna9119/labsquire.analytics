@@ -158,9 +158,9 @@ export const remainingColumns=[
     id: "deliveryTrackNumber",
     header: () => <span>Delivery Track Number</span>,
     footer: (props: any) => props.column.id,
-    width: "100px",
-    minWidth: "100px",
-    maxWidth: "100px",
+    width: "150px",
+    minWidth: "150px",
+    maxWidth: "150px",
     cell: (info: any) => {
     const value = info.getValue();
     return <span>{value != null ? value : '--'}</span>;

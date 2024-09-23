@@ -285,7 +285,7 @@ export const AddOrder = () => {
   );
 
   return (
-    <Container maxWidth="lg">
+    <Container maxWidth="xl">
       <div id="addOrder">
         <div className="header">
           <div
@@ -661,7 +661,7 @@ export const AddOrder = () => {
             ) : (
               ""
             )}
-            <Grid container spacing={2}>
+            <Grid container spacing={2} className="pt-4 pl-4">
               <Grid item xs={6}>
                 <table style={{ width: "100%", borderCollapse: "collapse" }}>
                   <thead>
@@ -700,6 +700,7 @@ export const AddOrder = () => {
                             }}
                           >
                             <TextField
+                            className="defaultTextField "
                               variant="outlined"
                               fullWidth
                               placeholder="Enter Quantity"
@@ -728,6 +729,7 @@ export const AddOrder = () => {
                             }}
                           >
                             <TextField
+                            className="defaultTextField "
                               variant="outlined"
                               fullWidth
                               placeholder="Enter Units"
@@ -791,6 +793,7 @@ export const AddOrder = () => {
                             }}
                           >
                             <TextField
+                            className="defaultTextField "
                               variant="outlined"
                               fullWidth
                               placeholder="Enter Quantity"
@@ -819,6 +822,7 @@ export const AddOrder = () => {
                             }}
                           >
                             <TextField
+                            className="defaultTextField "
                               variant="outlined"
                               fullWidth
                               placeholder="Enter Units"
