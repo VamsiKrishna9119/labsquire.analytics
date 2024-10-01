@@ -14,6 +14,7 @@ import { caseTypesData } from "@/lib/constants";
 import { usePathname } from "next/navigation";
 import { TablePaginationComponent } from "./TablePagination";
 
+
 interface pageProps {
   columns: any[];
   data: any[];
@@ -23,6 +24,7 @@ interface pageProps {
   getData?: any;
   anotherSumValues?: any;
   paginationDetails?: any;
+  removeSortingForColumnIds?:any;
   // page?: string | number;
   // limit?: string | number;
 }
@@ -37,15 +39,12 @@ const MultipleColumnsTableForTargets: FC<pageProps> = ({
   paginationDetails,
 }) => {
   const [sorting, setSorting] = useState<SortingState>([]);
-  let removeSortingForColumnIds = [
-    "id",
-    "actions",
-    "1_revenue_generated_amount",
-    "",
-  ];
-
+  let removeSortingForColumnIds=[
+        "serial",
+        "kitItemName",
+        "actions",
+   ];
   const pathname = usePathname();
-
   const table = useReactTable({
     columns,
     data,
@@ -157,24 +156,6 @@ const MultipleColumnsTableForTargets: FC<pageProps> = ({
     });
   };
 
-  const capturePageNum = (value: string) => {
-    getData({
-      ...searchParams,
-      limit: searchParams.limit as string,
-      pageSize: searchParams.pageSize as string,
-      page: value,
-    });
-  };
-
-  const captureRowPerItems = (value?: number) => {
-    getData({
-      ...searchParams,
-      limit: value,
-      pageSize: value,
-      page: 1,
-    });
-  };
-
   return (
     <div
       className="tableContainer"
@@ -272,6 +253,7 @@ const MultipleColumnsTableForTargets: FC<pageProps> = ({
                 <div
                   style={{
                     display: "flex",
+                    flexDirection: "column",
                     justifyContent: "center",
                     alignItems: "center",
                     height: "40vh",
@@ -283,6 +265,7 @@ const MultipleColumnsTableForTargets: FC<pageProps> = ({
                     height={150}
                     width={250}
                   />
+                     <h1 className=" font-[600] py-2 text-2xl">NO DATA</h1>
                 </div>
               </td>
             </tr>
@@ -301,7 +284,8 @@ const MultipleColumnsTableForTargets: FC<pageProps> = ({
             </tr>
           )}
         </tbody>
-        {!pathname?.includes("/test-kits") ? (
+        {!pathname?.includes("/test") ||
+        !pathname?.includes("/test-kit-items") ? (
           <tfoot
             className="tfootRow"
             style={{
@@ -316,7 +300,9 @@ const MultipleColumnsTableForTargets: FC<pageProps> = ({
               <td className="cell">Total</td>
               <td className="cell"></td>
 
-              {caseTypesData.length && !pathname?.includes("/test-kits")
+              {(caseTypesData.length &&
+                !pathname?.includes("/test-kit-items")) ||
+              (caseTypesData.length && !pathname?.includes(`/test-kit-items`))
                 ? caseTypesData?.map((item: any, index: number) => {
                     return (
                       <td key={index} className="cell">
@@ -335,11 +321,7 @@ const MultipleColumnsTableForTargets: FC<pageProps> = ({
             </tr>
           </tfoot>
         ) : (
-          <TablePaginationComponent
-            captureRowPerItems={captureRowPerItems}
-            capturePageNum={capturePageNum}
-            paginationDetails={paginationDetails}
-          />
+          ""
         )}
       </table>
     </div>

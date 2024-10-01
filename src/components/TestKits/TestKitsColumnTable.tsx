@@ -184,6 +184,7 @@ const TestKitsColumnTable: FC<pageProps> = ({ columns, data, loading }) => {
                 <div
                   style={{
                     display: "flex",
+                    flexDirection: "column",
                     justifyContent: "center",
                     alignItems: "center",
                     height: "40vh",
@@ -195,6 +196,7 @@ const TestKitsColumnTable: FC<pageProps> = ({ columns, data, loading }) => {
                     height={150}
                     width={250}
                   />
+                  <h1 className="text-red font-[600] text-2xl">NO DATA</h1>
                 </div>
               </td>
             </tr>

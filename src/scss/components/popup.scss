@@ -1,0 +1,136 @@
+.defaultPopup {
+    .MuiPaper-root {
+      width: 600px;
+      margin: 0 auto 5rem;
+      border-radius: 10px;
+    }
+    &.deletePopup {
+      .MuiPaper-root {
+        width: 400px;
+      }
+    }
+    .popupHeader {
+      padding: 10px 15px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      .heading {
+        color: #0d0d0d;
+        font-size: 1rem;
+        font-weight: 500;
+        margin: 0;
+      }
+    }
+    .popupBody {
+      padding: 15px;
+      .fieldBlock {
+        .label {
+          margin: 0;
+          font-size: 14px;
+          color: #606266;
+        }
+        .errormsg {
+          font-size: 12px;
+          color: #e41d1d;
+          margin: 0;
+        }
+      }
+      .uploadSection {
+        display: block;
+        text-align: center;
+        height: 110px;
+        width: 100%;
+        border: 1px dashed #1b2459;
+        border-radius: 8px;
+        background-color: #f2f6fb;
+        .uploadImage {
+          padding: 0.5rem 0;
+        }
+        .title {
+          color: #000;
+          font-size: 14px;
+          margin: 0;
+        }
+        .title {
+          cursor: pointer;
+        }
+        .titleText {
+          position: relative;
+          line-height: 100%;
+          margin: 0;
+          span {
+            text-decoration-line: underline;
+          }
+        }
+        .innerInput {
+          display: none;
+        }
+      }
+      .submittedDetails {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        .fileName {
+          font-size: 14px;
+          margin: 0;
+          color: #242634;
+          font-weight: 600;
+        }
+      }
+    }
+    .popupFooter {
+      padding: 10px 15px;
+    }
+  }
+
+  .defaultBtn {
+    border-radius: 6px !important;
+    border: 1px solid #bf1b39 !important;
+    background: #bf1b39 !important;
+    color: #ffffff !important;
+    height: 32px !important;
+    font-size: 14px !important;
+    text-transform: capitalize !important;
+    padding: 0 10px !important;
+    &.w-100 {
+      width: 100px;
+    }
+    &:hover {
+      background: #bf1b39 !important;
+    }
+    &:disabled {
+      color: #ffffff;
+    }
+    &.itemBtn {
+        background-color: #28b4a6 !important;
+        border: 1px solid #28b4a6 !important;
+        color: #fff;
+      }
+    &.withIcon {
+      border: 1px solid #d0d5dd !important;
+      background-color: #ffffff !important;
+      color: #344054 !important;
+      font-size: 14px;
+      img {
+        padding-right: 5px;
+      }
+    }
+    &.addPlayor {
+      border-radius: 6px;
+      background: #1b2459 !important;
+      border: 1px solid #1b2459 !important;
+  
+      &:hover {
+        background: #1b2459 !important;
+      }
+    }
+    &.prioritybadge {
+      border-radius: 5px !important;
+  
+      padding: 5px 20px !important;
+      margin: 0 !important;
+      font-size: 14px !important;
+      min-width: 80px !important;
+      cursor: pointer;
+    }
+  }

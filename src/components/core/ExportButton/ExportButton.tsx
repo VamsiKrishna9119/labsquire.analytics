@@ -11,7 +11,6 @@ const ExportButton = ({
         Export
         <Image alt="export button" className="w-5 ml-2" src="/log-out.svg" height={20} width={20} />
       </button>
-
     </div>
   );
 }

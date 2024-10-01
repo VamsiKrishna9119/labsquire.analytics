@@ -1,17 +1,23 @@
 import {
   getRevenueInsurancePayorsBySalesRepIdAPI,
   getVolumeInsurancePayorsBySalesRepIdAPI,
+  getVolumeInsurancePayorsBySalesTeamIdAPI,
 } from "@/services/salesRepsAPIs";
-import { useParams, useRouter, useSearchParams } from "next/navigation";
+import {
+  useParams,
+  usePathname,
+  useRouter,
+  useSearchParams,
+} from "next/navigation";
 import { useEffect, useState } from "react";
 
+import { exportToExcelInsurancePayorsVolumeTable } from "@/lib/helpers/exportsHelpers";
 import { addSerial } from "@/lib/Pipes/addSerial";
 import formatMoney from "@/lib/Pipes/moneyFormat";
 import { Backdrop } from "@mui/material";
+import ExportButton from "../core/ExportButton/ExportButton";
 import SingleColumnTable from "../core/Table/SingleColumn/SingleColumnTable";
 import { prepareURLEncodedParams } from "../utils/prepareUrlEncodedParams";
-import ExportButton from "../core/ExportButton/ExportButton";
-import { exportToExcelInsurancePayorsVolumeTable } from "@/lib/helpers/exportsHelpers";
 
 const InsurancePayorsForSalesRep = ({
   searchParams,
@@ -20,6 +26,7 @@ const InsurancePayorsForSalesRep = ({
   selectedCaseValue,
 }: any) => {
   const { id } = useParams();
+  const pathName = usePathname();
   const [insuranceData, setInsuranceData] = useState([]);
   const [totalInsurancePayors, setTortalInsurancePayors] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -59,11 +66,19 @@ const InsurancePayorsForSalesRep = ({
   const getVolumeDetailsOfInsrancePayors = async (queryParams: any) => {
     setLoading(true);
     try {
-      let response = await getVolumeInsurancePayorsBySalesRepIdAPI({
-        pageName,
-        id: id as string,
-        queryParams,
-      });
+      let response: any;
+      if (pathName?.includes("sales-team")) {
+        response = await getVolumeInsurancePayorsBySalesTeamIdAPI({
+          id: id as string,
+          queryParams,
+        });
+      } else {
+        response = await getVolumeInsurancePayorsBySalesRepIdAPI({
+          pageName,
+          id: id as string,
+          queryParams,
+        });
+      }
 
       if (response?.status == 200 || response?.status == 201) {
         const modifieData = addSerial(

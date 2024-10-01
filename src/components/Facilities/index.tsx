@@ -233,7 +233,7 @@ const FacilitiesList = () => {
           <span
             style={{ cursor: "pointer" }}
             onClick={() => {
-              // gotoSingleFacilityPage(info.row.original.facility_id)
+              gotoSingleFacilityPage(info.row.original.facility_id)
               handleClickOpen();
               setFacilityName(info.row.original.facility_name);
               setFacilityId(info.row.original.facility_id);
@@ -257,7 +257,7 @@ const FacilitiesList = () => {
           <span
             style={{ cursor: "pointer" }}
             onClick={() => {
-              // gotoSingleFacilityPage(info.row.original.facility_id)
+              gotoSingleFacilityPage(info.row.original.facility_id)
               handleClickOpen();
               setFacilityName(info.row.original.facility_name);
               setFacilityId(info.row.original.facility_id);

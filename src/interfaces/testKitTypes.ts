@@ -1,7 +1,13 @@
 interface testKitTypeProps {
   page: string | number;
   limit: string | number;
-  order_by: string;
-  order_type: string;
+  orderBy: string;
+  fromDate: string;
+  toDate: string;
+  dateField: string;
+  labKitId: string;
+  orderType: string;
+  sortBy: string;
+  sortType:string;
   search_string: string;
 }

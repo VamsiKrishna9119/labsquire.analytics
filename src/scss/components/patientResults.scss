@@ -136,6 +136,14 @@
       border: 1px solid #273480;
       background-color: #273480;
     }
+    .exportBtnDisable {
+      text-transform: capitalize;
+      font-family: $font-poppins;
+      padding: 3.5px 10px;
+      font-size: 12px;
+      color: #fff;
+      cursor:not-allowed;
+    }
   }
 
   .navBarFiltersBlock {

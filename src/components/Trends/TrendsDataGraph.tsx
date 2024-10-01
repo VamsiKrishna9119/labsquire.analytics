@@ -3,12 +3,13 @@ import {} from "@/services/revenueAPIs";
 import {
   getTrendsForRevenueBySalesRepIdAPI,
   getTrendsForVolumeBySalesRepIdAPI,
+  getTrendsForVolumeBySalesTeamIdAPI,
 } from "@/services/salesRepsAPIs";
 import { Backdrop, CircularProgress } from "@mui/material";
 import Highcharts from "highcharts";
 import HighchartsReact from "highcharts-react-official";
 import Image from "next/image";
-import { useParams } from "next/navigation";
+import { useParams, usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 const TrendsDataGraph = ({
@@ -21,7 +22,7 @@ const TrendsDataGraph = ({
   pageName: string;
 }) => {
   const [trendsData, setTrendsData] = useState<any>([]);
-
+  const pathName = usePathname();
   const { id } = useParams();
   const [loading, setLoading] = useState(false);
 
@@ -46,11 +47,18 @@ const TrendsDataGraph = ({
         });
         setTrendsData(response?.data);
       } else if (graphType == "volume") {
-        response = await getTrendsForVolumeBySalesRepIdAPI({
-          pageName,
-          id: id as string,
-          queryParams,
-        });
+        if (pathName?.includes("sales-team")) {
+          response = await getTrendsForVolumeBySalesTeamIdAPI({
+            id: id as string,
+            queryParams,
+          });
+        } else {
+          response = await getTrendsForVolumeBySalesRepIdAPI({
+            pageName,
+            id: id as string,
+            queryParams,
+          });
+        }
         setTrendsData(response?.mergedData);
       }
     } catch (err) {

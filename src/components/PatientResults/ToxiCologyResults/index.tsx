@@ -202,12 +202,10 @@ const ToxiCologyResults = () => {
       for (const date in row.results) {
         const result = row.results[date];
         let matchCriteria = true;
-
         if (criteria.hasOwnProperty("positive")) {
           matchCriteria =
             matchCriteria && result.positive === criteria.positive;
         }
-
         if (criteria.hasOwnProperty("prescribed")) {
           matchCriteria =
             matchCriteria && result.prescribed === criteria.prescribed;
@@ -221,7 +219,6 @@ const ToxiCologyResults = () => {
           matchCriteria =
             matchCriteria && row.category.toLowerCase().includes(searchTerm);
         }
-
         if (matchCriteria) {
           filteredResults[date] = result;
         }

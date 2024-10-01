@@ -33,6 +33,7 @@ class FetchService {
     if (includeHeaders) {
       config.headers = {
         "Content-Type": "application/json; charset=utf-8",
+        
       };
     } else {
       config.headers = {};

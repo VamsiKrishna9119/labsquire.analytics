@@ -1,16 +1,15 @@
 import AreaGraphForFacilities from "@/components/core/AreaGraph/AreaGraphForFacilities";
 import GraphDialogForFacilities from "@/components/core/GraphDilogForFacilities";
+import LoadingComponent from "@/components/core/LoadingComponent";
 import SingleCaseTypeTable from "@/components/core/Table/SingleCaseTypeTable";
 import { colorCodes } from "@/lib/constants";
 import {
   formatMonthYear,
   getAcesdingOrderMonthsForGraphs,
 } from "@/lib/helpers/apiHelpers";
-import { Backdrop } from "@mui/material";
-import { useParams, usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import { singleCasetypeColumns } from "./SingleCaseTypeDetailsColumns";
-import LoadingComponent from "@/components/core/LoadingComponent";
 
 const SingleCaseTypeFacilitiesTable = ({
   searchParams,
@@ -58,6 +57,22 @@ const SingleCaseTypeFacilitiesTable = ({
   };
 
   const graphColoumn = [
+    {
+      accessorFn: (row: any) => row.rowTotal,
+      id: "rowTotal",
+      enableSorting: true,
+      header: () => <span style={{ whiteSpace: "nowrap" }}>Total</span>,
+      footer: (props: any) => props.column.id,
+      width: "100px",
+
+      cell: (info: any) => {
+        return (
+          <span style={{ cursor: "pointer" }}>
+            {info.row.original.rowTotal?.toLocaleString()}
+          </span>
+        );
+      },
+    },
     {
       accessorFn: (row: any) => row.actions,
       enableSorting: false,

@@ -88,3 +88,10 @@ export const colorCodes = [
   "#800080",
   "#00ff00",
 ];
+
+export const testKitsStatusConstants = [
+  { title: "Requested", value: "REQUESTED" },
+  { title: "Approved", value: "APPROVED" },
+  { title: "Rejected", value: "REJECTED" },
+  { title: "Delivered", value: "DELIVERED" },
+];

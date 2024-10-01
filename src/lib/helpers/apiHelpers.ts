@@ -1,4 +1,5 @@
 import dayjs from "dayjs";
+import { testKitsStatusConstants } from "../constants";
 
 export const getUniqueMonths = (data: any) => {
   let monthArray = data?.map((item: any) => item.month.replace(/\s/g, ""));
@@ -429,6 +430,11 @@ export const formatTeamWiseSalesRepsData = (data: any) => {
     };
   });
   return formatData;
+};
+
+export const testKitsStatus = (row:any)=>{
+    const obj = testKitsStatusConstants.find((item:any) =>item.value==row?.status);
+    return obj ? obj?.title:""
 };
 export const capitalizeAndRemoveUnderscore = (text: any) => {
   return text

@@ -438,3 +438,18 @@ export const salariesYearOptions = [
     label: "2024"
   }
 ]
+
+export const labConstants = [
+  {
+    title: "Microgen Health",
+    id: 1,
+  },
+  {
+    title: "DLW HomeWood",
+    id: 2,
+  },
+  {
+    title: "DLW - The Colony",
+    id: 3,
+  },
+];
